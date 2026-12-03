@@ -1483,3 +1483,172 @@ f6a47e7fc08f029423301bfed1fe196547374fa6,
 docs/progress/daily-log.md. Exact-head PR run #134 completed successfully on
 9ad4eea7381835020bb0b53352c6601dac159fde with Node 22.12.0, Node 26, and
 Docker Compose all successful.
+
+## 2026-11-28 — Morning feature increment (08:30 IST)
+
+Morning run: the previous shared PR #18 was created and last updated on 27 November. It was
+open, non-draft, up to date with main, and GitHub reported it mergeable. The full PR diff
+changed only docs/progress/daily-log.md. There were no submitted reviews, review threads,
+inline comments, or conversation comments. Exact-head PR run #135 passed Node 22.12.0,
+Node 26, and Docker Compose on fc318348def664e6dd11eaa02d5188028b04bb8d. Under the
+owner's conditional-merge authorization, PR #18 was squash-merged with that exact
+expected head. GitHub confirmed merge commit
+513783521eda504ba08a1713b25778002b0ace15.
+
+Main branch: the new main SHA is 513783521eda504ba08a1713b25778002b0ace15. Its diff
+changes only docs/progress/daily-log.md. Push run #136 completed successfully on this
+exact SHA. The Node 22.12.0 and Node 26 verification jobs and the Docker Compose
+build/runtime job all passed. The preceding main run #129 passed all three required
+jobs on 52d743158cea50b740b7f9c2985b510cca5efb15.
+
+Outcome: no additional framework-independent domain/application feature was safe to
+introduce. The existing Identity RegisterIdentity use case already validates the
+request shape, normalizes EmailAddress, enforces the 15–128 Unicode-code-point
+password policy with NFC normalization and malformed UTF-16 rejection, hashes before
+persistence, and propagates the duplicate-email domain conflict. Identity aggregate
+invariants, PasswordHash redaction, IdentityRepository and PasswordHasher ports, and
+focused unit tests are already present. Tenant, Project, and Billing remain process
+shells without business use cases. Adding login/session behavior before a persisted
+credential lookup, vetted password verifier, session lifecycle, and revocation policy
+would be speculative. The next real milestone is the existing registration
+persistence slice, not another application use case.
+
+Files changed this run: docs/progress/daily-log.md only. No application, domain, API,
+test, dependency, migration, infrastructure, or workflow files changed. No feature
+or roadmap item is claimed complete; no application/code commit was made.
+Initial run-record append commit: `2755f1137ef3e4ff445bc93c86b71c67c564c8aa`.
+
+Inspection and validation: reviewed README.md, Development Standards, system
+architecture, service boundaries, ADR-0001/0002/0003, roadmap, CI workflow, root and
+Identity package scripts, Identity domain/application files and tests, recent main
+history, the complete PR #18 diff, review submissions, review threads, conversation
+comments, branch comparison, and exact-head Actions runs. PR #18 run #135 passed all
+three required jobs. Main run #136 remains in progress on the exact new main SHA.
+No local npm ci, typecheck, build, tests, Prettier, audit, Docker, migration, or
+PostgreSQL repository-integration command was run because this execution has GitHub
+repository operations but no checked-out shell/npm/Docker environment. No tests were
+authored or locally executed in this slot.
+
+Midday handoff — existing RegisterIdentity use case: continue with
+IdentityRepository.create(NewIdentity): Promise<Identity>; do not add a parallel
+registration use case. Implement one atomic insert into Identity-owned identity_db,
+returning the persisted aggregate with generated ID and creation timestamp. Enforce
+uniqueness on normalized EmailAddress.value with a database constraint rather than
+a read-before-write check, and translate only that matching uniqueness violation
+into IdentityEmailAlreadyRegisteredError. One local transaction is sufficient; no
+distributed transaction is required. Run migrations as identity_owner and keep
+identity_app DML-only. No other service may access this database. The adapter,
+migration, npm-managed PostgreSQL driver, and real disposable-PostgreSQL repository
+tests remain unimplemented. Keep registration unexposed until a vetted adaptive
+password hasher, compromised-password screening, bounded HTTP validation, effective
+rate limiting, and repository integration coverage are implemented and verified.
+
+Blockers / next action: this GitHub-only execution cannot install a PostgreSQL driver
+through npm, regenerate and verify package-lock.json, run local tests, or execute
+repository integration tests against disposable PostgreSQL. The highest-value next
+step is to provide the midday slot with an npm-capable Node/npm/Docker checkout so it
+can complete the existing Identity persistence adapter and migration with real
+database tests in CI. Do not hand-edit the lockfile or treat the Compose role-isolation
+smoke as application repository coverage.
+
+## 2026-11-28 — Evening documentation and daily review (20:30 IST)
+
+Evening run: automation run ID `12ff73e8-14b0-8324-adea-e84be87472b7` was scheduled
+for 20:30 IST and started at 20:47:58 IST. At the time of this repository update,
+the automation runtime still reported the run as in progress, with no completion
+timestamp.
+
+Main branch: latest main remains
+`513783521eda504ba08a1713b25778002b0ace15`. The 28 November main history contains
+one commit: the squash merge of PR #18. Its diff changes only
+`docs/progress/daily-log.md`. Exact-head main run [#136](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/46102471868)
+completed successfully on that SHA. Node 22.12.0, Node 26, and Docker Compose all
+passed.
+
+Morning slot: automation run
+`604d0882-b018-8329-9a6e-b2d8f3a961b0` was scheduled for 08:30 IST, started at
+08:50:33 IST, and completed at 08:54:33 IST (about 20 minutes late). It verified
+the conditional-merge requirements and squash-merged PR #18. Main merge commit:
+`513783521eda504ba08a1713b25778002b0ace15`. It then created shared PR
+[#19](https://github.com/Saurabh11Sharma/saas-platform-backend/pull/19) on
+`automation/saas-platform-2026-11-28`. The two branch commits
+`2755f1137ef3e4ff445bc93c86b71c67c564c8aa` and
+`14f660f857796feb30b001194500b36e74ddff1d` changed only
+`docs/progress/daily-log.md`. No domain/application source or tests were added.
+
+Midday slot: the service/API automation is disabled. Its last recorded execution
+was 26 November; there is no 28 November midday run, commit, changed path, test,
+or validation result. Identity persistence did not advance today.
+
+Evening review: inspected README.md, Development Standards, system architecture,
+service boundaries, ADR-0003, roadmap, CI workflow and guide, Compose configuration,
+root package scripts and lockfile, and the Identity workspace layout. README.md,
+`docs/ci-cd.md`, and `docs/roadmap.md` accurately distinguish runnable process
+shells, the Identity application slice, infrastructure containers, and unimplemented
+application persistence/messaging. No roadmap checkbox or capability claim needed
+changing. Only `docs/progress/daily-log.md` was updated.
+
+PR #19 review: the shared branch is two commits ahead of main and zero commits
+behind. Its only changed path before this evening update was
+`docs/progress/daily-log.md`. There are no submitted reviews, inline review threads,
+or conversation comments. The exact-head PR run [#137](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/46102633210)
+on `14f660f857796feb30b001194500b36e74ddff1d` failed in the formatting step.
+Both Node jobs completed locked installation, typecheck, build, and all 28 configured
+workspace tests (Gateway 4/4 and Identity 24/24), then Prettier reported
+`docs/progress/daily-log.md` as unformatted; dependency audit and process smoke
+were skipped after that failure. The Docker Compose build/runtime job passed.
+The inspected defect was an extra blank line between the 27 November closing entry
+and the 28 November morning heading. This evening update removes that redundant
+blank line and records the now-completed main CI result. No CI gate was changed.
+
+Tests and validation: no tests were authored. No local `npm ci`, typecheck, build,
+test, Prettier, audit, Docker, migration, or PostgreSQL repository-integration
+command was executed; this run has GitHub repository operations but no checked-out
+project environment. Main run #136 executed and passed all three required CI jobs.
+PR run #137 executed and passed the 28 existing unit tests on both Node versions
+and passed the Compose job, but the overall PR run failed at Prettier as described
+above. The new evening head must be judged only by its own exact-head CI result.
+
+Container and architecture boundaries: the five runnable NestJS processes remain
+Gateway, Identity, Tenant, Project, and Billing. Compose also starts PostgreSQL,
+MongoDB, Redis, and RabbitMQ; its health checks and successful startup do not mean
+backend applications use those dependencies. The PostgreSQL role-isolation smoke
+is a real database privilege/DML check, not an Identity migration or repository
+integration test. No service-owned application migration, PostgreSQL adapter,
+concrete password hasher, registration HTTP endpoint, RabbitMQ application
+integration, Next.js app, Notification/Audit app, tenant authorization, or
+OpenTelemetry instrumentation is implemented. No cross-service database access
+was found in the inspected architecture or Compose setup.
+
+Blockers and next action: the midday automation remains disabled, and this run
+cannot install npm-managed dependencies or execute a disposable-PostgreSQL
+repository test locally. The single highest-value next action is to restore an
+npm-capable Node/npm/Docker environment for the midday slot and complete the
+existing Identity-owned migration and atomic repository adapter with real
+PostgreSQL integration tests executed in CI. Keep registration unexposed until
+the password-hashing and HTTP abuse-control requirements are also verified.
+
+## 2026-12-02 — Morning feature increment (08:30 IST)
+
+- **Main branch and CI:** Main remains `513783521eda504ba08a1713b25778002b0ace15`; the inspected recent history contains no newer main commit. Exact-head push run [#136](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/46102471868) completed successfully on that SHA. Node 22.12.0, Node 26, and Docker Compose all passed.
+- **Shared PR #19:** Reused `automation/saas-platform-2026-11-28`; before this run it was three commits ahead and zero behind main, non-draft, and reported mergeable. There were no submitted reviews, review threads, inline comments, or conversation comments. Exact-head PR run [#138](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/46159435397) on `4ccb579b294769aca0fca8b24512e0b0dd35c72c` failed: both Node jobs passed `npm ci`, typecheck, build, and all 28 configured tests, then failed Prettier on this daily log; dependency audit and service smoke were skipped. Docker Compose build/runtime passed. The PR is not eligible for the authorized conditional merge because both required Node jobs failed. No merge was attempted.
+- **Outcome:** No additional user-facing domain/application feature was safe to add. Identity already has the framework-independent `RegisterIdentity` use case, normalized `EmailAddress`, aggregate invariants, redaction-safe `PasswordHash`, repository and hasher ports, duplicate-email conflict, password policy, and focused unit tests. Tenant, Project, and Billing remain service shells. Adding login/session behavior before persisted credential lookup, a vetted verifier, session lifecycle, and revocation policy would be speculative. The next product milestone remains completing the existing Identity registration persistence slice.
+- **Files changed:** `docs/progress/daily-log.md` only (this run record and correction of the missing blank line before this heading, identified after PR run #139). No application, domain, API, test, migration, dependency, Compose, or CI files changed. No application/code commit was made and no tests were authored.
+- **Run-record commit:** `059b8c0a17d349bc65a0c4c15f996baa87cb5dbc` added this entry; the current commit records the exact-head formatting follow-up.
+- **Exact-head CI follow-up:** Formatting commit `7ca3c5a422b8019b112f63c8075d1d86ff703b59` was validated by PR run [#140](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/46801068297) on that exact SHA. Both Node jobs passed locked installation, typecheck, build, all 28 configured tests, Prettier, high-severity audit, and service smoke. Docker Compose configuration, build/runtime, PostgreSQL role isolation, readiness/Gateway integration, and cleanup also passed.
+- **Validation:** Main run #136 passed all three required jobs on its exact main SHA. PR run #139 on `059b8c0a17d349bc65a0c4c15f996baa87cb5dbc` completed with failure: both Node jobs passed `npm ci`, typecheck, build, and all 28 configured tests, then failed Prettier on this file; dependency audit and service smoke were skipped. Docker Compose build/runtime passed. The job logs identify only `docs/progress/daily-log.md`; inspection found the missing blank line immediately before this heading, corrected in the current commit. No local repository commands were executed because this environment has no checked-out repository and cannot resolve `github.com`.
+- **Midday handoff — existing `RegisterIdentity` use case:** Continue with `IdentityRepository.create(NewIdentity): Promise<Identity>`; do not add a parallel registration use case. Implement one atomic insert into Identity-owned `identity_db`, returning the aggregate with generated ID and creation timestamp. Enforce uniqueness on normalized `EmailAddress.value` with an Identity-owned database constraint, not a read-before-write check. Translate only the matching uniqueness violation into `IdentityEmailAlreadyRegisteredError`. One local transaction is sufficient; no distributed transaction is required. Run migrations as `identity_owner`, keep `identity_app` DML-only, and prohibit all other services from accessing this database. The PostgreSQL driver, migration, adapter, and real disposable-PostgreSQL repository tests remain unimplemented. Keep registration unexposed until vetted adaptive password hashing, compromised-password screening, bounded HTTP validation, effective rate limiting, and repository integration coverage are verified.
+- **Blockers / next action:** The midday service/API automation remains disabled, and this run has no repository checkout or npm-capable dependency environment with which to implement and verify the persistence adapter. Restore an npm-capable Node/npm/Docker checkout for the midday slot; do not hand-edit the lockfile or mark the registration flow complete based on the existing PostgreSQL role-isolation smoke.
+
+## 2026-12-02 — Evening quality, documentation, and daily review (20:30 IST)
+
+- **Evening run record:** Automation run `1cfcd3dc-7990-8332-8a73-79794e261ac2` was scheduled for 20:30 IST and started at 20:36:53 IST. The latest run record still showed `in_progress` with no completion timestamp when checked. The latest completed-result payload belongs to 1 December and is not attributed to this run.
+- **Main branch and same-day history:** Main remains `513783521eda504ba08a1713b25778002b0ace15`; its latest commit is dated 28 November and changes only `docs/progress/daily-log.md`. No 2 December commit appears in the inspected main history. Exact-main run [#136](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/46102471868) completed successfully on that exact SHA. Node 22.12.0, Node 26, and Docker Compose all passed. This is the latest main CI evidence, not a new 2 December main commit.
+- **Morning slot (08:30 IST):** Automation run `32d5ea45-de2c-8323-8a91-b55364e15061` was scheduled for 08:30, started at 08:37:59 IST, and completed at 08:48:04 IST. It made no domain/application or test change. It added the 2 December Identity assessment and corrected daily-log formatting on the shared PR. The three verified 2 December branch commits — `059b8c0a17d349bc65a0c4c15f996baa87cb5dbc`, `7ca3c5a422b8019b112f63c8075d1d86ff703b59`, and `4039689ccade60e10400eb1773eaf30ff589bac8` — each change only this daily log. Exact-head PR run [#141](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/46801297319) completed successfully on `4039689ccade60e10400eb1773eaf30ff589bac8`; all three required jobs passed.
+- **Midday slot (11:30 IST):** The service/API automation is disabled. Its last recorded run was 26 November (`bc12399d-3e74-8330-b766-815cd8ec4d5e`); there is no 2 December midday run, commit, changed path, test, or validation result. Identity persistence did not advance today.
+- **Evening review and changes:** Reviewed README.md, development standards, system architecture, service boundaries, ADRs, roadmap, CI workflow and guide, Compose configuration, root package scripts, main history, full shared PR diff, reviews, review threads, conversation comments, branch comparison, and exact-head Actions jobs. README.md, `docs/ci-cd.md`, and `docs/roadmap.md` match the implementation and its limits; no roadmap checkbox or capability claim needed changing. No separate source, test, dependency, migration, Compose, or workflow improvement was safe without a checked-out Node/npm/Docker project environment. The evening slot changed only `docs/progress/daily-log.md` through the initial review record, two formatting follow-ups, and exact-head CI evidence updates; no feature or roadmap item is claimed complete.
+- **Evening commits and shared PR #19:** The evening review record commit is `77e78c17e116f211e79ae49700d87680213d8037`; the first formatting follow-up is `d3f6ad472309ebbfedb1c92a92070195d865fe05`; the formatting correction is `f20a2494cd5b351bce5e9adfd914e5385d297c21`; and the exact-head CI evidence update is `3965bb5ca5eff30d928e1bb70fc0aa02394bdbf1`. All four change only `docs/progress/daily-log.md`. After these updates PR [#19](https://github.com/Saurabh11Sharma/saas-platform-backend/pull/19) was open, non-draft, ten commits ahead and zero behind main, and GitHub reported it mergeable. The complete PR diff changes only this daily log. There are no submitted reviews, review threads, inline comments, or conversation comments. The evening slot did not merge it.
+- **CI and validation:** Main run #136 passed all three jobs on the exact main SHA. PR run #141 passed Node 22.12.0, Node 26, and Docker Compose on the previous PR head `4039689ccade60e10400eb1773eaf30ff589bac8`. Run [#142](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/46911214019) on `77e78c17e116f211e79ae49700d87680213d8037` completed with failure: both Node jobs passed `npm ci`, typecheck, build, and all 28 configured tests, then failed `npm run format:check` on `docs/progress/daily-log.md`; dependency audit and service readiness smoke were skipped. Docker Compose passed configuration validation, image build/startup, PostgreSQL role-isolation smoke, readiness/Gateway integration, and cleanup. Run [#143](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/46911762140) on `d3f6ad472309ebbfedb1c92a92070195d865fe05` also failed both Node jobs at Prettier because the attempted manual reflow split list text into one word per line; `npm ci`, typecheck, build, and all 28 tests passed before formatting failed. Its Docker Compose job passed. This follow-up restores the established one-line-per-bullet style and removes the extra blank line before the evening heading. Exact-head PR run [#144](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/46912136040) passed on `f20a2494cd5b351bce5e9adfd914e5385d297c21`. Run [#145](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/46912483345) also passed on exact head `3965bb5ca5eff30d928e1bb70fc0aa02394bdbf1`: Node 22.12.0, Node 26, and Docker Compose all succeeded. This log update creates a new head that requires its own CI verification.
+- **Tests authored versus executed:** No tests were authored by the morning or evening slots. CI executed the existing 28 unit tests (24 Identity and 4 Gateway) in both Node jobs on runs #141 through #145; they passed. The Compose PostgreSQL script is a real role/privilege/DML smoke against disposable PostgreSQL, not an Identity migration or application repository integration test. No Identity repository integration test exists or ran. No local `npm ci`, typecheck, build, tests, Prettier, audit, Docker, migration, or repository-integration command was executed in this evening run.
+- **Container and architecture boundaries:** Compose CI built and started the Gateway and four runnable downstream services (Identity, Tenant, Project, Billing) plus PostgreSQL, MongoDB, Redis, and RabbitMQ. Notification, Audit, and Web remain planned and are not runnable containers. Backend services still do not connect to PostgreSQL, MongoDB, Redis, or RabbitMQ, so readiness remains process-level. Identity domain/application code remains framework independent and uses outbound ports; Compose database roles preserve an Identity-owned database boundary, and no cross-service database access was found. No service migration, PostgreSQL repository adapter, concrete password hasher, registration HTTP endpoint, tenant authorization/isolation, RabbitMQ application integration, OpenTelemetry instrumentation, or AWS deployment is implemented. Lint is not a CI gate.
+- **Blockers / highest-value next action:** The midday automation remains disabled, and this GitHub-only execution has no checked-out npm-capable Node/npm/Docker project environment. Restore that execution capability for the midday slot and complete the existing Identity-owned migration and atomic repository adapter with real disposable-PostgreSQL integration tests executed in CI. Keep registration unexposed until vetted credential hashing, compromised-password screening, bounded HTTP validation, and effective rate limiting are also verified.
