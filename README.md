@@ -1,6 +1,6 @@
 # SaaS Platform — Distributed Systems Reference Implementation
 
-A TypeScript SaaS platform repository being developed toward an independently deployable, multi-tenant microservices architecture. The current runnable slice is the NestJS API Gateway plus Identity, Tenant, Project, and Billing service processes, packaged independently and exercised by GitHub Actions. The web application, business APIs, PostgreSQL persistence, RabbitMQ integration, audit read model, OpenTelemetry instrumentation, and AWS deployment are not implemented yet; see the [delivery roadmap](docs/roadmap.md) for verified status.
+A TypeScript SaaS platform repository being developed toward an independently deployable, multi-tenant microservices architecture. The current runnable slice is the NestJS API Gateway plus Identity, Tenant, Project, and Billing service processes, packaged independently and exercised by GitHub Actions. Identity now has a service-owned PostgreSQL migration and repository adapter with real integration coverage. The public registration endpoint, adaptive password hashing, remaining business APIs, RabbitMQ integration, audit read model, OpenTelemetry instrumentation, and AWS deployment remain unimplemented; see the [delivery roadmap](docs/roadmap.md) for verified status.
 
 ## Target technology stack
 
