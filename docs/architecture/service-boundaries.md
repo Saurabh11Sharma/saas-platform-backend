@@ -1,20 +1,24 @@
 # Service Boundaries and Ownership
 
-| Deployable        | Owns                                                | Primary store                      | Responsibilities                    |
-| ----------------- | --------------------------------------------------- | ---------------------------------- | ----------------------------------- |
-| Web (Next.js)     | UI and presentation                                 | None                               | User experience                     |
-| API Gateway / BFF | Edge policies and frontend composition              | No business database               | Public REST API                     |
-| Identity          | Credentials, sessions, refresh-token families       | PostgreSQL                         | Authentication and account security |
-| Tenant            | Organizations, memberships, invitations, roles      | PostgreSQL                         | Tenant lifecycle and authorization  |
-| Project           | Projects, tasks, assignments                        | PostgreSQL                         | Project/task domain                 |
-| Billing           | Plans, subscriptions, invoices, provider references | PostgreSQL                         | Billing and webhook processing      |
-| Notification      | Templates, preferences, delivery attempts           | PostgreSQL + Redis transient state | Notification delivery               |
-| Audit             | Append-oriented audit records and query model       | MongoDB                            | Audit ingestion and activity search |
+This table records the **target ownership model**, not a claim that every deployable, database, or workflow is implemented. The status column reflects the current repository baseline.
+
+| Deployable | Current status | Owns / target capability | Primary store (target) |
+| --- | --- | --- | --- |
+| Web (Next.js) | Planned; no runnable workspace | UI and presentation | None |
+| API Gateway / BFF | Partial; runnable NestJS process and health aggregation | Edge policies, public API boundary, frontend composition | No business database |
+| Identity | Partial; domain/application slice plus PostgreSQL migration and repository adapter implemented | Identity records and credentials; sessions and token lifecycle remain future work | PostgreSQL (`identity_db` implemented) |
+| Tenant | Service shell; no business persistence | Organizations, memberships, invitations, roles | PostgreSQL (target) |
+| Project | Service shell; no business persistence | Projects, tasks, assignments | PostgreSQL (target) |
+| Billing | Service shell; no business persistence | Plans, subscriptions, invoices, provider references | PostgreSQL (target) |
+| Notification | Planned; no runnable workspace | Templates, preferences, delivery attempts | PostgreSQL + Redis transient state (target) |
+| Audit | Planned; no runnable workspace | Append-oriented audit records and query model | MongoDB (target) |
+
+Only Identity currently connects to its service-owned PostgreSQL database. Tenant, Project, and Billing are runnable process shells; their target stores are not provisioned as application persistence. MongoDB, Redis, and RabbitMQ are currently local infrastructure dependencies, not integrated backend capabilities.
 
 ## Boundary rules
 
-- A service is the sole writer and schema owner for its business data.
-- Shared packages contain contracts and technical utilities, not shared domain entities or repositories.
+- A service is the sole writer and schema owner for its business data. Identity is the only service with implemented business persistence today.
+- Shared packages contain contracts and technical utilities, not shared domain entities or repositories. Capability ports belong to the application/service that owns the use case; infrastructure adapters stay within that service.
 - A service may keep a local projection of another service's published facts; that projection is not the source of truth.
 - The gateway must not become a second domain layer. Business decisions stay in owning services.
 - Cross-service workflows use events or sagas; never distributed database transactions.
@@ -30,4 +34,4 @@
 - Audit consumes security and business events and builds an append-oriented searchable activity model.
 - Billing consumes tenant lifecycle events and owns provider webhooks, subscription state, and reconciliation.
 
-These are target interactions. A flow is complete only after implementation and tests.
+These are target interactions, not evidence of completed integrations. At present, Identity PostgreSQL persistence is the implemented data path; the listed cross-service API/event workflows remain planned until their owning services, contracts, and tests exist.
