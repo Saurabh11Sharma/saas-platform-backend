@@ -50,13 +50,13 @@ Do not move service-owned ports or domain entities into a shared infrastructure 
 
 The current Identity slice shows the intended separation:
 
-| Concern | Repository location | Responsibility |
-| --- | --- | --- |
-| Application persistence port | `apps/services/identity/src/application/ports/identity-repository.ts` | Defines the Identity-owned `create` capability |
-| Application hashing port | `apps/services/identity/src/application/ports/password-hasher.ts` | Defines the current `hash` capability |
-| PostgreSQL adapter | `apps/services/identity/src/infrastructure/postgres-identity-repository.ts` | Maps the application contract to a parameterized PostgreSQL INSERT and translates the exact email-unique violation |
-| PostgreSQL client | `apps/services/identity/src/infrastructure/postgres-client.ts` | Creates and configures the `postgres.js` client |
-| Composition root | `apps/services/identity/src/app.module.ts` | Binds `IDENTITY_SQL` and `IDENTITY_REPOSITORY` through NestJS custom providers |
+| Concern                      | Repository location                                                         | Responsibility                                                                                                     |
+| ---------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Application persistence port | `apps/services/identity/src/application/ports/identity-repository.ts`       | Defines the Identity-owned `create` capability                                                                     |
+| Application hashing port     | `apps/services/identity/src/application/ports/password-hasher.ts`           | Defines the current `hash` capability                                                                              |
+| PostgreSQL adapter           | `apps/services/identity/src/infrastructure/postgres-identity-repository.ts` | Maps the application contract to a parameterized PostgreSQL INSERT and translates the exact email-unique violation |
+| PostgreSQL client            | `apps/services/identity/src/infrastructure/postgres-client.ts`              | Creates and configures the `postgres.js` client                                                                    |
+| Composition root             | `apps/services/identity/src/app.module.ts`                                  | Binds `IDENTITY_SQL` and `IDENTITY_REPOSITORY` through NestJS custom providers                                     |
 
 The application owns `IdentityRepository`; infrastructure owns `PostgresIdentityRepository` and the concrete driver. The repository adapter keeps SQL rows and PostgreSQL error codes at the boundary. The migration is owned by Identity, and the runtime process connects with the least-privilege `identity_app` role rather than the migration owner.
 
