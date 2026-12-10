@@ -25,7 +25,7 @@ export class PostgresIdentityRepository implements IdentityRepository {
 
   async create(input: NewIdentity): Promise<Identity> {
     try {
-      const rows = await this.sql`
+      const rows = await this.sql<PersistedIdentityRow[]>`
         INSERT INTO identity.identities (email, password_hash)
         VALUES (${input.email.value}, ${input.passwordHash.encoded})
         RETURNING id::text AS id, email, created_at
