@@ -24,6 +24,27 @@ The migration is transactional and records its version in
 application code does not execute DDL and the `identity_app` role cannot
 create schema objects.
 
+## Application and infrastructure boundary
+
+The Identity application owns the `IdentityRepository` port in
+`apps/services/identity/src/application/ports/identity-repository.ts`.
+The concrete `PostgresIdentityRepository` lives in Infrastructure and uses
+`postgres.js` through `postgres-client.ts`. Identity's `AppModule` is the
+composition root: it binds `IDENTITY_SQL` and `IDENTITY_REPOSITORY` through
+NestJS custom providers. The application contract does not expose SQL rows,
+driver types, or PostgreSQL error codes.
+
+This is an implemented Ports-and-Adapters boundary for the current PostgreSQL
+provider; it does not claim that another database adapter exists or that
+PostgreSQL, MySQL, and MongoDB are interchangeable. The `PasswordHasher`
+application port currently exposes `hash` only. Its concrete adaptive
+implementation and the verification capability required by a future
+authentication flow remain separate work.
+
+See [Hexagonal Architecture and Adapters](architecture/hexagonal-and-adapters.md)
+and [ADR-0004](architecture/decisions/0004-hexagonal-architecture-and-adapter-selection.md)
+for the platform-wide dependency and adapter-selection rules.
+
 ## Repository guarantees
 
 - A single parameterized INSERT creates the aggregate and returns its database-generated UUID and timestamp.
