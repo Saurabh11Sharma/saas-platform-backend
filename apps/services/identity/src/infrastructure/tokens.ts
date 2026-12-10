@@ -1,0 +1,2 @@
+export const IDENTITY_SQL = Symbol('IDENTITY_SQL');
+export const IDENTITY_REPOSITORY = Symbol('IDENTITY_REPOSITORY');

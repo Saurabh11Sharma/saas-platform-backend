@@ -7,12 +7,14 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "tsx --test src/domain/email-address.spec.ts src/domain/identity.spec.ts src/application/register-identity.spec.ts"
+    "test": "tsx --test src/domain/email-address.spec.ts src/domain/identity.spec.ts src/application/register-identity.spec.ts",
+    "test:integration": "node --test dist/infrastructure/postgres-identity-repository.integration.spec.js"
   },
   "dependencies": {
     "@nestjs/common": "12.4.2",
     "@nestjs/core": "12.4.2",
     "@nestjs/platform-express": "12.4.2",
+    "postgres": "3.4.9",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   }

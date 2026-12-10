@@ -58,6 +58,15 @@ jobs:
       - name: Run all configured workspace tests
         run: npm test
 
+      - name: Start Identity PostgreSQL for application verification
+        run: docker compose up --detach --wait --wait-timeout 120 postgres
+
+      - name: Verify Identity PostgreSQL role isolation
+        run: bash scripts/ci/smoke-postgres-identity-isolation.sh
+
+      - name: Verify Identity migration and repository integration
+        run: bash scripts/ci/smoke-postgres-identity-repository.sh
+
       - name: Check formatting
         run: npm run format:check
 
@@ -66,6 +75,17 @@ jobs:
 
       - name: Start implemented services and verify readiness
         run: npm run smoke:services
+        env:
+          IDENTITY_DB_HOST: 127.0.0.1
+          IDENTITY_DB_PORT: '5432'
+          IDENTITY_DB_NAME: identity_db
+          IDENTITY_DB_USER: identity_app
+          IDENTITY_DB_PASSWORD: change_me_for_local_development
+          IDENTITY_DB_SSL: 'false'
+
+      - name: Stop PostgreSQL and remove CI-only volumes
+        if: always()
+        run: docker compose down --volumes --remove-orphans
 
   container-smoke:
     name: Docker Compose build and runtime
@@ -89,6 +109,9 @@ jobs:
 
       - name: Verify Identity PostgreSQL role isolation
         run: bash scripts/ci/smoke-postgres-identity-isolation.sh
+
+      - name: Verify Identity migration and repository integration
+        run: bash scripts/ci/smoke-postgres-identity-repository.sh
 
       - name: Verify container readiness and gateway integration
         run: npm run smoke:compose
