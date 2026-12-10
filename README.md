@@ -1,44 +1,43 @@
 # SaaS Platform — Distributed Systems Reference Implementation
 
-A TypeScript SaaS platform repository being developed toward an independently deployable, multi-tenant microservices architecture. The current runnable slice is the NestJS API Gateway plus Identity, Tenant, Project, and Billing service processes, packaged independently and exercised by GitHub Actions. Identity now has a service-owned PostgreSQL migration and repository adapter with real integration coverage. The public registration endpoint, adaptive password hashing, remaining business APIs, RabbitMQ integration, audit read model, OpenTelemetry instrumentation, and AWS deployment remain unimplemented; see the [delivery roadmap](docs/roadmap.md) for verified status.
+A TypeScript SaaS platform repository being developed toward an independently deployable, multi-tenant microservices architecture. The current runnable slice is the NestJS API Gateway plus Identity, Tenant, Project, and Billing service processes, packaged independently and exercised by GitHub Actions. Identity now has service-owned PostgreSQL persistence through a versioned migration and a `postgres.js` repository adapter, with real PostgreSQL integration coverage in CI. The public registration endpoint, concrete adaptive password-hashing adapter, remaining business APIs, RabbitMQ application integration, audit read model, OpenTelemetry instrumentation, and AWS deployment remain unimplemented; see the [delivery roadmap](docs/roadmap.md) for verified status.
 
 ## Target technology stack
 
-| Area            | Technology                               | Responsibility                                    |
-| --------------- | ---------------------------------------- | ------------------------------------------------- |
-| Web             | Next.js App Router, React, TypeScript    | SaaS user experience                              |
-| Backend         | NestJS, TypeScript                       | Independently deployable domain services          |
-| Edge            | API Gateway / BFF                        | Routing, request policies, frontend composition   |
-| Relational data | PostgreSQL, Prisma                       | Service-owned transactional data                  |
-| Document data   | MongoDB                                  | Audit/activity read models where appropriate      |
-| Cache           | Redis                                    | Caching, rate limits, distributed coordination    |
-| Messaging       | RabbitMQ                                 | Domain events and background work                 |
-| Contracts       | OpenAPI, versioned event schemas         | Explicit service contracts                        |
-| Runtime         | Docker, Docker Compose                   | Reproducible local environment                    |
-| Cloud           | AWS                                      | Container hosting, managed data, storage, secrets |
-| CI/CD           | GitHub Actions                           | CI gates; deployment not configured               |
-| Testing         | node:test via tsx; more planned          | Unit tests now; integration/e2e planned           |
-| Observability   | OpenTelemetry, Prometheus, Grafana, Loki | Traces, metrics, logs                             |
+| Area            | Technology                                       | Responsibility                                                               |
+| --------------- | ------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Web             | Next.js App Router, React, TypeScript            | SaaS user experience                                                         |
+| Backend         | NestJS, TypeScript                               | Independently deployable domain services                                     |
+| Edge            | API Gateway / BFF                                | Routing, request policies, frontend composition                              |
+| Relational data | PostgreSQL (Identity currently uses postgres.js) | Service-owned transactional data                                             |
+| Document data   | MongoDB                                          | Audit/activity read models where appropriate                                 |
+| Cache           | Redis                                            | Caching, rate limits, distributed coordination                               |
+| Messaging       | RabbitMQ                                         | Domain events and background work                                            |
+| Contracts       | OpenAPI, versioned event schemas                 | Explicit service contracts                                                   |
+| Runtime         | Docker, Docker Compose                           | Reproducible local environment                                               |
+| Cloud           | AWS                                              | Container hosting, managed data, storage, secrets                            |
+| CI/CD           | GitHub Actions                                   | CI gates; deployment not configured                                          |
+| Testing         | node:test via tsx; PostgreSQL integration        | Unit and Identity repository integration tests; broader contract/e2e planned |
+| Observability   | OpenTelemetry, Prometheus, Grafana, Loki         | Traces, metrics, logs                                                        |
 
 The table describes the target stack, not a claim that every component is integrated. Current implementation and validation status are tracked in the [delivery roadmap](docs/roadmap.md). RabbitMQ is the selected broker. Kafka is not added alongside it without a concrete streaming requirement; operating two brokers would add unnecessary complexity.
 
-## High-level architecture
+## Target high-level architecture
 
-Next.js Web → NestJS API Gateway/BFF → independently deployable NestJS services → service-owned databases.
-Services publish and consume integration events through RabbitMQ. PostgreSQL is the default transactional store; MongoDB is reserved for the audit/activity document read model; Redis is for cache and ephemeral coordination.
+Next.js Web → NestJS API Gateway/BFF → independently deployable NestJS services → service-owned databases. Services are intended to publish and consume integration events through RabbitMQ. PostgreSQL is the default transactional store; MongoDB is reserved for an audit/activity document read model; Redis is for cache and ephemeral coordination. This is the target topology: currently, only Identity has an application persistence adapter, and no service has RabbitMQ application integration.
 
-See [System Architecture](docs/architecture/system-architecture.md) and [Service Boundaries](docs/architecture/service-boundaries.md).
+See [System Architecture](docs/architecture/system-architecture.md), [Service Boundaries](docs/architecture/service-boundaries.md), and [Hexagonal Architecture and Adapters](docs/architecture/hexagonal-and-adapters.md).
 
 ## Service boundaries and current implementation status
 
 - **API Gateway / BFF — partial:** a runnable NestJS process with liveness/readiness endpoints and aggregate downstream health checks. The aggregate accepts a downstream response only when it is HTTP-successful JSON with the expected `service` name and `status: "ready"`. Invalid or empty bodies, mismatched service names, non-ready statuses, HTTP errors, network failures, and timeouts are reported as unavailable. Public business routing, authentication context, throttling, and frontend composition are not implemented.
-- **Identity — registration application slice in progress:** a runnable NestJS process plus framework-independent `EmailAddress` and `Identity` domain models, a redaction-safe `PasswordHash` value object, the `RegisterIdentity` use case, and outbound `IdentityRepository` / `PasswordHasher` ports. The configured unit-test suite contains 28 tests (24 Identity and 4 Gateway). Identity tests cover domain invariants, use-case orchestration, rejection of unexpected registration fields, rejection of inherited, custom-prototype, or accessor-backed credential input, and the 15–128 Unicode-code-point password policy with NFC normalization before hashing. Valid supplementary-plane characters count as one code point; unpaired UTF-16 surrogates are rejected before hashing or persistence. Invalid password types, lengths, and malformed UTF-16 are rejected before either outbound dependency is invoked. Gateway tests cover contract-compliant aggregation, unavailable downstream services (including malformed or empty responses, mismatched service names, and non-ready statuses), and timeout handling. No concrete password-hashing adapter, PostgreSQL repository or migration, registration HTTP endpoint, sessions, or tokens are implemented.
+- **Identity — partial registration foundation:** a runnable NestJS process plus framework-independent `EmailAddress` and `Identity` domain models, a redaction-safe `PasswordHash` value object, the `RegisterIdentity` use case, and outbound `IdentityRepository` / `PasswordHasher` ports. Identity owns `identity_db`, applies a versioned PostgreSQL migration as `identity_owner`, and persists through a parameterized `postgres.js` adapter using the DML-only `identity_app` runtime role. Both Node CI matrix jobs and the Docker Compose job run the real PostgreSQL migration/repository integration test. The configured unit-test suite contains 28 tests (24 Identity and 4 Gateway). Identity unit tests cover domain invariants, use-case orchestration, registration-input validation, and the 15–128 Unicode-code-point password policy with NFC normalization. The concrete adaptive password-hashing adapter, public registration HTTP endpoint, sessions, and tokens are not implemented.
 - **Tenant — service shell:** a runnable NestJS process with health endpoints; tenant lifecycle, memberships, roles, authorization, and persistence are not implemented.
 - **Project — service shell:** a runnable NestJS process with health endpoints; project/task APIs and persistence are not implemented.
 - **Billing — service shell:** a runnable NestJS process with health endpoints; subscription workflows, provider integration, and persistence are not implemented.
 - **Web, Notification, and Audit — planned:** no runnable workspace or container is present yet.
 
-The intended ownership model remains service-owned data and versioned integration events. No current service-to-service database access is implemented; persistence and messaging integrations remain future work.
+The intended ownership model remains service-owned data and versioned integration events. Identity persistence is implemented as described above; Tenant, Project, and Billing still have service shells without business persistence. No service-to-service database access or application messaging integration is implemented.
 
 ## Repository layout
 
@@ -64,7 +63,7 @@ scripts/
 
 1. Bounded contexts: each service owns a business capability and its domain model.
 2. Database per service: no shared-table integration.
-3. Hexagonal Architecture: domain and application logic do not depend on NestJS, Prisma, AWS, or RabbitMQ.
+3. Hexagonal Architecture: domain and application logic depend on capability-oriented ports, not NestJS or vendor SDKs. Infrastructure adapters implement those ports and each service composition root wires the selected adapters. Identity currently uses a PostgreSQL adapter built with postgres.js.
 4. DDD where useful: aggregates, value objects, domain events, and ubiquitous language.
 5. Reliable messaging: transactional outbox/inbox, idempotent consumers, retries, dead-letter queues, and schema versioning.
 6. Tenant isolation: derive tenant identity from verified authentication context and enforce it at every data boundary.
@@ -80,7 +79,7 @@ scripts/
 - [x] Docker Compose infrastructure and local developer experience for the five runnable NestJS processes
 - [x] NestJS liveness/readiness endpoints and Gateway platform-health aggregation with strict downstream readiness-contract validation
 - [ ] Next.js web shell
-- [ ] Identity registration: domain/application use case and outbound ports are in progress; Identity-owned PostgreSQL persistence, concrete password hashing, validated HTTP API, and database integration tests remain outstanding
+- [ ] Identity registration: domain/application use case, outbound ports, Identity-owned PostgreSQL migration/repository adapter, and real database integration tests are implemented; concrete adaptive password hashing, validated HTTP API, rate limiting, and safe account lifecycle remain outstanding
 - [ ] Identity: credentials, access/refresh tokens, rotation, revocation
 - [ ] Tenant: organizations, memberships, invitations, RBAC
 - [ ] Project: tenant-scoped project/task workflows
@@ -108,9 +107,9 @@ npm run smoke:compose
 
 The applications use separate images built from `infra/docker/node-service.Dockerfile`. The runtime stage contains compiled application output and production dependencies, runs as the unprivileged `node` user, and defines a readiness health check. Host ports are bound to `127.0.0.1` by default. Local development credentials can be overridden with environment variables or a local `.env` file; never reuse the defaults outside a local development environment.
 
-The PostgreSQL initializer creates an `identity_owner` database owner and a separate `identity_app` runtime role. Within this Compose cluster, the runtime role can connect only to `identity_db`; it has schema usage but no schema-creation privilege, with table and sequence DML grants for objects created by `identity_owner`. The initializer revokes `PUBLIC` connection access from the current service and maintenance databases. Override `IDENTITY_DB_USER` and `IDENTITY_DB_PASSWORD` for local development. Their defaults are disposable-local-only and must never be reused in production. PostgreSQL initialization scripts run only for a new data directory; for an existing volume, apply the script with `docker compose exec -T postgres bash /docker-entrypoint-initdb.d/10-init-databases.sh`, then run `bash scripts/ci/smoke-postgres-identity-isolation.sh`. Do not remove the volume unless you intend to discard local database data. The Docker Compose CI job runs this role-isolation smoke against its disposable PostgreSQL container before the application readiness smoke. It verifies the runtime role's database/schema privileges, denial of connections to other initialized databases, INSERT/UPDATE/SELECT/DELETE on a disposable table and sequence created by `identity_owner`, and denial of schema-object creation. This is a real PostgreSQL role/privilege integration smoke, not a repository or migration test; it does not prove that a backend process connects to PostgreSQL or persists application records.
+The PostgreSQL initializer creates an `identity_owner` database owner and a separate `identity_app` runtime role. The Identity process connects only with `identity_app`; migrations run with the owner/migration principal. The runtime role can connect to `identity_db`, has schema usage without schema-creation privilege, and receives DML grants for objects created by `identity_owner`. The initializer revokes `PUBLIC` connection access from the current service and maintenance databases. Override `IDENTITY_DB_USER` and `IDENTITY_DB_PASSWORD` for local development; defaults are disposable-local-only and must never be reused in production. PostgreSQL initialization scripts run only for a new data directory. For an existing volume, apply the initializer with `docker compose exec -T postgres bash /docker-entrypoint-initdb.d/10-init-databases.sh`. Do not remove the volume unless you intend to discard local database data. The Node CI matrix and Docker Compose CI job both run `scripts/ci/smoke-postgres-identity-repository.sh`, which applies the versioned Identity migration and exercises the real repository adapter, including persistence, database-generated fields, redaction, and concurrent duplicate-email handling. The separate `smoke-postgres-identity-isolation.sh` check verifies role/database/schema privileges and DML grants; it is a privilege smoke, not a substitute for the repository integration test.
 
-The Web, Notification, and Audit applications are not runnable implementations yet and are not included in Compose. The gateway therefore reports a degraded platform while Notification and Audit are unavailable. The current backend applications do not yet connect to PostgreSQL, MongoDB, Redis, or RabbitMQ. Compose verifies infrastructure/container startup and application readiness, not persistence or messaging integration.
+The Web, Notification, and Audit applications are not runnable implementations yet and are not included in Compose. The gateway therefore reports a degraded platform while Notification and Audit are unavailable. Identity is the only backend service currently connected to its service-owned PostgreSQL database. Tenant, Project, and Billing do not yet have business persistence; no backend application currently connects to MongoDB, Redis, or RabbitMQ. Compose verifies infrastructure/container startup and application readiness, while the separate Identity CI integration step verifies its actual PostgreSQL migration and repository behavior.
 
 Stop the stack with `docker compose down`. Persistent volumes are retained. Use `docker compose down --volumes` only when you intend to delete local database data.
 
@@ -128,7 +127,7 @@ npm audit --audit-level=high
 npm run smoke:services
 ```
 
-The smoke test starts the implemented Identity, Tenant, Project, Billing, and API Gateway applications and checks their readiness and gateway aggregation. It does not require database or broker containers. Identity's registration use case is application code only: its outbound ports have no concrete adapters, so it does not create persisted accounts or expose an HTTP registration endpoint. See [CI and delivery](docs/ci-cd.md) for workflow coverage and the current deployment status.
+The service smoke test starts the implemented Identity, Tenant, Project, Billing, and API Gateway applications and checks their readiness and gateway aggregation. Identity readiness includes PostgreSQL connectivity when database configuration is supplied. The repository integration test is separate and requires PostgreSQL: start the Compose PostgreSQL service, then run `bash scripts/ci/smoke-postgres-identity-repository.sh`. Identity's registration use case still has no concrete password-hashing adapter or public HTTP endpoint, so persisted identities are not yet available through a public registration flow. See [CI and delivery](docs/ci-cd.md) for workflow coverage and the current deployment status.
 
 Never commit real credentials. Production secrets belong in AWS Secrets Manager or an equivalent secret store.
 
