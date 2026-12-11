@@ -19,7 +19,4 @@
   "remoteUser": "node",
   "privileged": true,
   "init": true,
-  "mounts": [
-    "source=/var/lib/docker,target=/var/lib/docker,type=volume"
-  ]
 }
