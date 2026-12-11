@@ -113,6 +113,10 @@ The Web, Notification, and Audit applications are not runnable implementations y
 
 Stop the stack with `docker compose down`. Persistent volumes are retained. Use `docker compose down --volumes` only when you intend to delete local database data.
 
+## GitHub Codespaces
+
+A preconfigured cloud development environment is available through [GitHub Codespaces](docs/development/codespaces.md). It installs the repository-pinned npm version and dependencies, and provides Docker Engine for Compose integration and native-container validation.
+
 ## Development
 
 Use Node.js 22.12.0 or newer and npm 11.6.2 for the same toolchain as CI. Install the committed dependency graph and run the current backend verification suite:
