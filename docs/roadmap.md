@@ -1,54 +1,71 @@
 # Delivery Roadmap
 
-This roadmap distinguishes verified implementation from the intended target architecture. A checkbox is complete only when the corresponding behavior exists and the relevant CI or integration evidence is available.
+This roadmap separates verified implementation from target architecture. A checkbox is complete only when behavior exists and relevant automated or manual verification evidence is available. The [Project Engineering Wiki](wiki/README.md) explains the project process and quality rules.
 
 ## Verified baseline
 
-- **npm workspaces and CI — implemented:** the committed lockfile, strict TypeScript builds, Prettier checks, high-severity dependency audit, and Node 22.12.0 / Node 26 matrix use `npm ci`.
-- **Five runnable NestJS processes — implemented as service shells:** API Gateway, Identity, Tenant, Project, and Billing build and start independently. Identity now also has a framework-independent registration domain/application slice in progress; Gateway has bounded-timeout aggregate health behavior.
-- **Liveness/readiness and gateway aggregate health — implemented:** process smoke tests and the Compose smoke test exercise readiness. The Gateway accepts only successful JSON responses with the expected service name and `status: "ready"`; malformed, empty, mismatched, non-ready, HTTP-error, network-error, and timed-out responses are unavailable. The aggregate reports service availability without returning internal service URLs.
-- **Local Docker Compose stack — implemented for the current runnable slice:** five application containers plus PostgreSQL, MongoDB, Redis, and RabbitMQ start in CI. Infrastructure health does not mean application persistence or messaging integration.
-- **Identity email-address invariant — implemented:** framework-independent value object and focused Node test-runner coverage.
-- **Identity registration application slice — in progress:** Identity aggregate, redaction-safe PasswordHash value object, RegisterIdentity use case, and IdentityRepository / PasswordHasher outbound ports are implemented and covered by 24 Identity unit tests (28 total across Identity and Gateway). Coverage includes the 15–128 Unicode-code-point password policy, NFC normalization, and rejection of unpaired UTF-16 surrogates before outbound dependencies. The PostgreSQL adapter and migration now persist identities with database-enforced normalized-email uniqueness and real integration coverage. A concrete adaptive password hasher, compromised-password screening, validated registration HTTP endpoint, rate limiting, and token/session lifecycle remain outstanding.
-- **Identity PostgreSQL role isolation — implemented on main:** Compose provisions a non-login `identity_owner` and a dedicated `identity_app` runtime role. Docker CI verifies the runtime role is limited to `identity_db`, has schema USAGE without CREATE, has no elevated role attributes, and cannot connect to the other initialized databases. Docker CI also verifies owner-created table DML grants and schema-object creation denial. These checks verify access control, not service persistence.
-- **Hexagonal Architecture and adapter selection — adopted:** Identity demonstrates an application-owned repository port, an infrastructure-owned PostgreSQL adapter, and explicit service-local dependency wiring. The guide and ADR distinguish replaceable adapters from a true third-party plugin runtime; no general plugin loader or alternate provider is implemented. See [Hexagonal Architecture and Adapters](architecture/hexagonal-and-adapters.md) and [ADR-0004](architecture/decisions/0004-hexagonal-architecture-and-adapter-selection.md).
-- **Identity PostgreSQL persistence foundation — implemented and CI verified:** Identity now connects to its own `identity_db` using the DML-only `identity_app` role, applies a versioned schema migration as `identity_owner`, and persists through an atomic repository adapter. The database enforces canonical email and a named unique constraint; CI tests persistence and concurrent duplicate-email handling against real PostgreSQL. Persistence for Tenant, Project, Billing, and other services remains planned.
-- **RabbitMQ publishing/consuming and versioned event contracts — planned:** RabbitMQ is selected and containerized, but applications do not connect to it.
-- **Next.js Web, Notification, and Audit applications — planned:** no runnable workspaces or containers exist for these applications.
-- **OpenTelemetry instrumentation and AWS deployment — planned:** no verified instrumentation, infrastructure-as-code deployment target, or CD workflow exists.
+- **Repository foundation — implemented:** npm workspaces, shared TypeScript configuration, lockfile, Prettier formatting, and GitHub Actions CI.
+- **Five runnable NestJS processes — implemented as service shells:** API Gateway, Identity, Tenant, Project, and Billing build and start independently.
+- **Gateway health aggregation — implemented:** strict downstream readiness contract validation, bounded timeouts, failure reporting, and no exposure of internal service URLs.
+- **Identity domain/application — implemented foundation:** EmailAddress and Identity domain models, PasswordHash value object, RegisterIdentity use case, and application-owned repository/password-hashing ports. Unit tests cover validation, NFC normalization, Unicode-code-point policy, use-case orchestration, and redaction.
+- **Identity PostgreSQL persistence — implemented and CI verified:** service-owned database, versioned migration, DML-only runtime identity, parameterized repository adapter, database-enforced normalized-email uniqueness, and real PostgreSQL integration tests including concurrent duplicate handling.
+- **Hexagonal Architecture — adopted:** application-owned ports, infrastructure-owned adapters, explicit composition roots, provider-specific integration tests, and no arbitrary runtime plugin loader. See [ADR-0004](architecture/decisions/0004-hexagonal-architecture-and-adapter-selection.md).
+- **Codespaces environment — added and manually validated:** Node 22 Bookworm development container, pinned npm, Docker-in-Docker, dependency installation, unit/build checks, database isolation/persistence checks, and Compose smoke checks. Exact-head CI remains the final merge gate.
+- **Engineering handbook — documented in this change:** source-controlled wiki covering product scope, technology policy, architecture, coding, testing, security, data, integration, operations, environments, and project delivery. This does not claim planned application capabilities are implemented.
 
-## Service implementation status
+## Current service status
 
-- **Gateway:** process health, readiness, and bounded-timeout aggregate downstream health checks are implemented. The aggregate validates the versioned readiness response's service identity and `ready` status before reporting a downstream service healthy. Public business routing, authentication/authorization policies, request correlation, and BFF composition remain future work.
-- **Identity:** `EmailAddress`, the Identity aggregate, PasswordHash value object, and framework-independent `RegisterIdentity` use case are implemented. The use case and domain are covered by 24 Identity unit tests (28 total across Identity and Gateway), including the 15–128 Unicode-code-point password policy and NFC normalization. Identity now connects to its own PostgreSQL database through a concrete repository adapter; a versioned migration creates the identities table and migration ledger, and PostgreSQL enforces normalized-email uniqueness. Both Node CI jobs and the Compose job execute real repository integration coverage for persistence and concurrent duplicate conflicts. Runtime access remains DML-only and readiness checks database connectivity. No registration HTTP endpoint is exposed. A vetted adaptive password hasher, compromised-password screening, request validation, rate limiting, and token/session lifecycle remain outstanding.
-- **Tenant:** runnable process and health endpoints only. Tenant lifecycle, membership, role/permission checks, and tenant-isolation tests remain future work.
-- **Project:** runnable process and health endpoints only. Project/task use cases, persistence, and tenant authorization remain future work.
-- **Billing:** runnable process and health endpoints only. Subscription/entitlement workflows, webhook verification, idempotency, and provider adapters remain future work.
-- **Web, Notification, Audit:** planned; do not represent them as runnable services.
+| Area | Status | Verified boundary |
+| --- | --- | --- |
+| API Gateway | Partial | Readiness and aggregate health only; no public business routing/auth policy |
+| Identity | Partial | Domain/application registration slice and PostgreSQL persistence; no concrete hasher or public registration endpoint in merged baseline |
+| Tenant | Shell | Health endpoint only; no memberships, authorization, or persistence |
+| Project | Shell | Health endpoint only; no project/task workflows or persistence |
+| Billing | Shell | Health endpoint only; no subscriptions or provider integration |
+| Web | Planned | No runnable workspace |
+| Notification | Planned | No runnable workspace or delivery adapter |
+| Audit | Planned | No runnable workspace or read model |
+| Messaging | Infrastructure only | RabbitMQ container exists; no application publisher/consumer |
+| Cache | Infrastructure only | Redis container exists; no application integration |
+| Document store | Infrastructure only | MongoDB container exists; no application integration |
+| Observability | Planned | No OpenTelemetry implementation or dashboards |
+| Deployment | Planned | No infrastructure-as-code, registry publishing, or production CD |
 
-## Next end-to-end milestone
+## Delivery priorities
 
-**Complete the public Identity registration vertical slice on top of the verified persistence foundation.**
+### 1. Identity credential foundation
 
-Acceptance criteria:
+Complete the vetted adaptive password hashing adapter and verification capability behind the application-owned port. Keep PHC parsing, resource caps, native dependencies, and provider errors in Infrastructure. Preserve NFC normalization, password length rules, and credential redaction. Do not expose registration until the full security and abuse-control design is complete.
 
-1. Keep registration rules and application orchestration framework-independent; define only the repository ports needed by the use case. **Complete.**
-2. Add an explicit, repeatable Identity-owned schema migration and repository adapter. No other service may read or write the Identity database. **Complete.**
-3. Implement vetted adaptive password hashing and verification, compromised-password screening, a validated HTTP boundary, effective rate limiting, and token/session behavior before exposing registration. **Outstanding.**
-4. Add domain/application unit tests and integration tests against a disposable real PostgreSQL instance; execute those integration tests in CI. **Repository integration complete; API and end-to-end coverage follows the HTTP boundary.**
-5. Document configuration, migration/startup failure behavior, duplicate registration behavior, and local verification commands. **Persistence documentation complete; expand operational guidance with the public API.**
+### 2. Identity account lifecycle
 
-The existing `EmailAddress` value object and the new RegisterIdentity application slice are foundations, not a completed registration flow. Keep the first slice narrow and do not add persistence to every service at once.
+Define authentication, sessions, token rotation/revocation, account recovery, compromised-password checks, public HTTP contracts, rate limiting, audit events, and tenant-safe error behavior as separate reviewed vertical slices. Keep public endpoints disabled until each prerequisite is verified.
 
-## Platform maturity after the first vertical slice
+### 3. Tenant and authorization foundations
 
-- [ ] Add linting and broader static analysis without weakening strict TypeScript or existing gates.
-- [ ] Validate environment configuration at process boundaries and document local-only defaults versus production secrets.
-- [ ] Make readiness reflect required dependency connectivity once services actually use those dependencies; retain separate liveness checks.
-- [ ] Add structured logs, correlation/trace propagation, and OpenTelemetry instrumentation across HTTP and messaging.
-- [ ] Add versioned RabbitMQ contracts, then idempotent consumers and bounded retry/dead-letter behavior where a real use case requires them.
-- [ ] Implement tenant authorization and isolation tests at the owning service boundary.
-- [ ] Add Project and Billing workflows only after their contracts, persistence ownership, and tests are defined.
-- [ ] Build the Next.js frontend with accessible loading, empty, and error states and end-to-end coverage.
-- [ ] Add Notification and Audit only with real use cases, owned storage, privacy-aware retention, and operational tests.
-- [ ] Define AWS infrastructure, release and rollback procedures only after an approved target, access model, budget, and security controls exist. Production CD remains disabled.
+Implement organization lifecycle, memberships, invitations, roles/permissions, verified principal context, tenant scoping, and cross-tenant denial tests. The owning services must enforce authorization; the gateway is not the only security boundary.
+
+### 4. Product capabilities
+
+Add Project and Billing workflows only when bounded contexts, persistence needs, APIs/events, failure semantics, and integration tests are defined. Avoid placeholder APIs that imply completeness.
+
+### 5. Reliable asynchronous integration
+
+Introduce versioned contracts, outbox/inbox, idempotent consumers, bounded retries, dead-letter handling, schema evolution, and replay/operations procedures around real business workflows.
+
+### 6. Operations and delivery maturity
+
+Add structured logs, correlation/trace propagation, OpenTelemetry, metrics/dashboards, SLOs, alerting, runbooks, load/security testing, infrastructure-as-code, release/rollback design, and deployment only after environment and cost controls exist.
+
+## Completion rules
+
+A milestone is complete only when:
+- scope and acceptance criteria are agreed;
+- code follows architecture and security rules;
+- appropriate unit, integration, contract, and end-to-end coverage exists;
+- migrations and compatibility have been verified;
+- configuration, documentation, and operational procedures are updated;
+- exact-head required CI checks pass;
+- status is accurately reflected in this roadmap and the daily log.
+
+Do not mark a target architecture component implemented because its container, dependency, interface, or documentation exists.
