@@ -9,6 +9,7 @@ const ARGON2_PARALLELISM = 1;
 const ARGON2_HASH_LENGTH_BYTES = 32;
 const MAX_PHC_LENGTH = 256;
 const MAX_CONCURRENT_ARGON2_OPERATIONS = 2;
+const MAX_QUEUED_ARGON2_OPERATIONS = 8;
 
 /**
  * These are the OWASP Password Storage Cheat Sheet Argon2id profiles. New
@@ -38,16 +39,26 @@ export class PasswordHashOperationError extends Error {
   }
 }
 
+export class PasswordHashCapacityError extends Error {
+  constructor() {
+    super('Password hashing capacity is temporarily exhausted');
+    this.name = 'PasswordHashCapacityError';
+  }
+}
+
 /**
- * A process-wide limiter prevents concurrent memory-hard operations from
- * multiplying the configured per-operation memory ceiling without bound.
- * Waiting operations are queued and acquire a slot only when one is released.
+ * A process-wide limiter bounds both active native operations and queued work.
+ * Excess requests fail with a sanitized capacity error instead of building an
+ * unbounded in-memory queue under sustained load.
  */
 class AsyncOperationLimiter {
   private running = 0;
   private readonly waiting: Array<() => void> = [];
 
-  constructor(private readonly maximum: number) {}
+  constructor(
+    private readonly maximum: number,
+    private readonly maximumQueued: number,
+  ) {}
 
   async run<T>(operation: () => Promise<T>): Promise<T> {
     await this.acquire();
@@ -63,6 +74,10 @@ class AsyncOperationLimiter {
     if (this.running < this.maximum) {
       this.running += 1;
       return Promise.resolve();
+    }
+
+    if (this.waiting.length >= this.maximumQueued) {
+      return Promise.reject(new PasswordHashCapacityError());
     }
 
     return new Promise<void>((resolve) => {
@@ -83,7 +98,10 @@ class AsyncOperationLimiter {
   }
 }
 
-const argon2Operations = new AsyncOperationLimiter(MAX_CONCURRENT_ARGON2_OPERATIONS);
+const argon2Operations = new AsyncOperationLimiter(
+  MAX_CONCURRENT_ARGON2_OPERATIONS,
+  MAX_QUEUED_ARGON2_OPERATIONS,
+);
 
 function invalidStoredHash(): never {
   throw new InvalidStoredPasswordHashError();
@@ -115,55 +133,26 @@ function validateStoredArgon2idHash(passwordHash: PasswordHash): void {
     return invalidStoredHash();
   }
 
-  const match = /^\$argon2id\$v=([0-9]+)\$([^$]+)\$([A-Za-z0-9+/]+)\$([A-Za-z0-9+/]+)$/.exec(
-    encoded,
-  );
+  // Enforce the canonical m,t,p parameter order and canonical decimal values.
+  const match =
+    /^\$argon2id\$v=19\$m=([1-9][0-9]*),t=([1-9][0-9]*),p=([1-9][0-9]*)\$([A-Za-z0-9+/]+)\$([A-Za-z0-9+/]+)$/.exec(
+      encoded,
+    );
 
   // The explicit equality check also rejects a trailing line terminator.
   if (match === null || match[0] !== encoded) {
     return invalidStoredHash();
   }
 
-  const [, versionText, parameterText, saltText, hashText] = match;
-  if (Number(versionText) !== ARGON2_VERSION) {
-    return invalidStoredHash();
-  }
-
-  const parameters = new Map<string, number>();
-
-  for (const entry of parameterText.split(',')) {
-    const parameter = /^([a-z]+)=([0-9]+)$/.exec(entry);
-    if (parameter === null) {
-      return invalidStoredHash();
-    }
-
-    const [, name, valueText] = parameter;
-    const value = Number(valueText);
-
-    if (
-      (name !== 'm' && name !== 't' && name !== 'p') ||
-      parameters.has(name) ||
-      !Number.isSafeInteger(value) ||
-      value < 1
-    ) {
-      return invalidStoredHash();
-    }
-
-    parameters.set(name, value);
-  }
-
-  if (parameters.size !== 3) {
-    return invalidStoredHash();
-  }
-
-  const memoryCost = parameters.get('m');
-  const timeCost = parameters.get('t');
-  const parallelism = parameters.get('p');
+  const [, memoryText, timeText, parallelismText, saltText, hashText] = match;
+  const memoryCost = Number(memoryText);
+  const timeCost = Number(timeText);
+  const parallelism = Number(parallelismText);
 
   if (
-    memoryCost === undefined ||
-    timeCost === undefined ||
-    parallelism === undefined ||
+    !Number.isSafeInteger(memoryCost) ||
+    !Number.isSafeInteger(timeCost) ||
+    !Number.isSafeInteger(parallelism) ||
     !ACCEPTED_ARGON2ID_PROFILES.has(`${memoryCost}:${timeCost}:${parallelism}`)
   ) {
     return invalidStoredHash();
@@ -199,20 +188,29 @@ export class Argon2PasswordHasher implements PasswordHasher {
       );
 
       return PasswordHash.fromEncoded(encoded);
-    } catch {
+    } catch (error) {
+      if (error instanceof PasswordHashCapacityError) {
+        throw error;
+      }
       // Do not retain native errors as causes: they may contain input details.
       throw new PasswordHashOperationError('hashing');
     }
   }
 
-  async verify(passwordHash: PasswordHash, normalizedPlainTextPassword: string): Promise<boolean> {
+  async verify(
+    passwordHash: PasswordHash,
+    normalizedPlainTextPassword: string,
+  ): Promise<boolean> {
     validateStoredArgon2idHash(passwordHash);
 
     try {
       return await argon2Operations.run(() =>
         argon2.verify(passwordHash.encoded, normalizedPlainTextPassword),
       );
-    } catch {
+    } catch (error) {
+      if (error instanceof PasswordHashCapacityError) {
+        throw error;
+      }
       // A native/runtime failure is not a normal password mismatch.
       throw new PasswordHashOperationError('verification');
     }

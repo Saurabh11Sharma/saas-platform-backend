@@ -80,14 +80,15 @@ under an explicitly supported historical policy; they do not change the
 parameters used for new hashes and do not accept arbitrary weaker or stronger
 combinations.
 
-Hash and verify operations share a process-wide limiter of two simultaneous
-native operations. This bounds the adapter's concurrent memory-hard work.
-At the largest allowlisted profile, the Argon2 memory component can therefore
-reach approximately 92 MiB for two active operations, excluding Node and
-other process memory. This is an initial guardrail, not a production capacity
-benchmark. Before production use, benchmark the actual deployment container,
-set its memory/CPU budget and request-level limits, and tune concurrency
-against expected load.
+Hash and verify operations share a process-wide limiter with at most two
+active native operations and eight queued operations. Requests beyond that
+capacity fail with a sanitized capacity error instead of expanding an unbounded
+in-memory queue. At the largest allowlisted profile, the Argon2 memory
+component can therefore reach approximately 92 MiB for two active operations,
+excluding Node and other process memory. This is an initial guardrail, not a
+production capacity benchmark. Before production use, benchmark the actual
+deployment container, set its memory/CPU budget and request-level limits, and
+tune concurrency and queue capacity against expected load.
 
 A wrong password returns `false`. Malformed or unsupported stored hashes
 raise a sanitized validation error before native verification. Native/runtime

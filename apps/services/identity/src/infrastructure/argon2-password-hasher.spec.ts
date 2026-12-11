@@ -4,6 +4,7 @@ import { PasswordHash } from '../domain/password-hash';
 import {
   Argon2PasswordHasher,
   InvalidStoredPasswordHashError,
+  PasswordHashCapacityError,
   PasswordHashOperationError,
 } from './argon2-password-hasher';
 
@@ -62,8 +63,12 @@ describe('Argon2PasswordHasher', () => {
     const invalidHashes = [
       '$argon2i$v=19$m=19456,t=2,p=1$' + validSalt + '$' + validHash,
       '$argon2id$v=16$m=19456,t=2,p=1$' + validSalt + '$' + validHash,
+      '$argon2id$v=019$m=19456,t=2,p=1$' + validSalt + '$' + validHash,
+      phcHash('m=019456,t=2,p=1'),
+      phcHash('m=19456,t=2,p=01'),
       phcHash('m=19456,m=19456,t=2,p=1'),
       phcHash('m=19456,t=2'),
+      phcHash('t=2,m=19456,p=1'),
       phcHash('m=19456,t=2,p=1,x=1'),
       phcHash('m=999999999999999999999999,t=2,p=1'),
       phcHash('m=1024,t=1,p=1'),
@@ -80,6 +85,21 @@ describe('Argon2PasswordHasher', () => {
         InvalidStoredPasswordHashError,
       );
     }
+  });
+
+  it('bounds active and queued native operations under concurrent load', async () => {
+    const hasher = new Argon2PasswordHasher();
+    const results = await Promise.allSettled(
+      Array.from({ length: 11 }, (_, index) => hasher.hash(`concurrency-test-${index}`)),
+    );
+
+    const capacityRejections = results.filter(
+      (result) =>
+        result.status === 'rejected' && result.reason instanceof PasswordHashCapacityError,
+    );
+
+    assert.equal(capacityRejections.length, 1);
+    assert.equal(results.filter((result) => result.status === 'fulfilled').length, 10);
   });
 
   it('does not include untrusted hash contents in validation errors', async () => {
