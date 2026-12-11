@@ -1729,7 +1729,6 @@ the password-hashing and HTTP abuse-control requirements are also verified.
 - **Research basis:** OWASP ASVS 5.0.0, NIST SP 800-63B-4 (final, July 2025), and OWASP guidance for authentication, password storage, recovery, sessions, MFA, credential stuffing, API security, microservices, multi-tenant security, and threat modelling. These are references for design and testing; no conformance or certification is claimed.
 - **Scope boundary:** Documentation only. No application code, endpoints, dependencies, database schema, provider, token format, session model, or MFA policy was introduced. Browser/mobile client support, identity federation, assurance target, notification provider, and session/revocation requirements remain open decisions.
 
-
 ## 2026-12-11 — HTTP API contract standards
 
 - **Focus:** Establish a versioned, framework-independent contract policy before introducing the first public Identity or business API.

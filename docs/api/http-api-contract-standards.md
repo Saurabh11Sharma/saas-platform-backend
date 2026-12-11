@@ -51,12 +51,12 @@ Document field format, length/range, allowed values, normalization, cross-field 
 
 ### Success status codes
 
-| Status | Intended use |
-| --- | --- |
-| 200 OK | A successful request returns a representation. |
-| 201 Created | A resource was created; include `Location` where a stable resource URI exists. |
-| 202 Accepted | Work was accepted but is not complete; define an operation/status resource and completion behavior. |
-| 204 No Content | The request succeeded and intentionally has no response body. |
+| Status         | Intended use                                                                                        |
+| -------------- | --------------------------------------------------------------------------------------------------- |
+| 200 OK         | A successful request returns a representation.                                                      |
+| 201 Created    | A resource was created; include `Location` where a stable resource URI exists.                      |
+| 202 Accepted   | Work was accepted but is not complete; define an operation/status resource and completion behavior. |
+| 204 No Content | The request succeeded and intentionally has no response body.                                       |
 
 Use the status that describes the HTTP result. Do not return 200 for every outcome or embed a second, conflicting status in the JSON body.
 
@@ -66,13 +66,13 @@ Use **RFC 9457 Problem Details for HTTP APIs** for API errors, serialized as `ap
 
 The standard members are:
 
-| Member | Contract meaning |
-| --- | --- |
-| `type` | Stable URI identifying the problem type. Use a documented URI; do not create a new type for each occurrence. |
-| `title` | Short, stable human-readable summary of that problem type. |
-| `status` | HTTP status for this occurrence. When present, it must match the actual HTTP response status. |
-| `detail` | Safe, occurrence-specific explanation for the client. It must not contain implementation diagnostics or secrets. |
-| `instance` | Opaque identifier/URI reference for this problem occurrence; do not place personal data or credentials in it. |
+| Member     | Contract meaning                                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `type`     | Stable URI identifying the problem type. Use a documented URI; do not create a new type for each occurrence.     |
+| `title`    | Short, stable human-readable summary of that problem type.                                                       |
+| `status`   | HTTP status for this occurrence. When present, it must match the actual HTTP response status.                    |
+| `detail`   | Safe, occurrence-specific explanation for the client. It must not contain implementation diagnostics or secrets. |
+| `instance` | Opaque identifier/URI reference for this problem occurrence; do not place personal data or credentials in it.    |
 
 Services may define documented extension members such as:
 
@@ -84,19 +84,19 @@ Only include fields that are useful to the consumer. Do not reveal stack traces,
 
 ### Common status mapping
 
-| Status | Use |
-| --- | --- |
-| 400 Bad Request | Malformed request syntax, invalid JSON, or invalid framing. |
-| 401 Unauthorized | Credentials are missing or invalid. Include the applicable `WWW-Authenticate` challenge when required by the chosen authentication scheme. |
-| 403 Forbidden | The caller is authenticated but is not permitted to perform the operation. |
-| 404 Not Found | Resource absent, or deliberately concealed to avoid disclosing its existence. |
-| 409 Conflict | The requested state transition conflicts with current resource state. Do not expose an account-existence conflict where that would enable enumeration. |
-| 412 Precondition Failed | An explicit conditional request, such as `If-Match`, is not satisfied. |
-| 415 Unsupported Media Type | The request media type is not supported. |
-| 422 Unprocessable Content | The representation is syntactically valid but violates documented semantic or field constraints. |
-| 429 Too Many Requests | A rate/admission limit was exceeded. Include `Retry-After` when the retry window is known and safe to disclose. |
-| 500 Internal Server Error | Unexpected server failure. Return a generic problem and keep diagnostics in protected telemetry. |
-| 503 Service Unavailable | A required dependency or bounded service capacity is temporarily unavailable. Use `Retry-After` only when a meaningful retry time is known. |
+| Status                     | Use                                                                                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 400 Bad Request            | Malformed request syntax, invalid JSON, or invalid framing.                                                                                            |
+| 401 Unauthorized           | Credentials are missing or invalid. Include the applicable `WWW-Authenticate` challenge when required by the chosen authentication scheme.             |
+| 403 Forbidden              | The caller is authenticated but is not permitted to perform the operation.                                                                             |
+| 404 Not Found              | Resource absent, or deliberately concealed to avoid disclosing its existence.                                                                          |
+| 409 Conflict               | The requested state transition conflicts with current resource state. Do not expose an account-existence conflict where that would enable enumeration. |
+| 412 Precondition Failed    | An explicit conditional request, such as `If-Match`, is not satisfied.                                                                                 |
+| 415 Unsupported Media Type | The request media type is not supported.                                                                                                               |
+| 422 Unprocessable Content  | The representation is syntactically valid but violates documented semantic or field constraints.                                                       |
+| 429 Too Many Requests      | A rate/admission limit was exceeded. Include `Retry-After` when the retry window is known and safe to disclose.                                        |
+| 500 Internal Server Error  | Unexpected server failure. Return a generic problem and keep diagnostics in protected telemetry.                                                       |
+| 503 Service Unavailable    | A required dependency or bounded service capacity is temporarily unavailable. Use `Retry-After` only when a meaningful retry time is known.            |
 
 A public endpoint must preserve security-specific generic responses. For example, registration must not reveal whether an email already exists, and login/recovery must not distinguish account absence from credential mismatch using body, status, headers, or materially different timing. The internal application may retain precise domain outcomes for safe orchestration and audit.
 
