@@ -61,7 +61,6 @@ Do not claim another data provider is supported until this work and its tests ar
 
 Before production data exists, define backup/restore objectives, encryption, retention, legal deletion, export, audit retention and recovery testing. Avoid putting secrets or excessive personal data in event payloads, logs, caches or analytics stores. Every data domain needs a documented owner and retention rationale.
 
-
 ## Reliable event state and consistency
 
 When a real asynchronous use case is introduced, keep outbox/inbox records in the owning service database. Commit business state and outbox rows together; commit inbox deduplication and consumer side effects together; acknowledge only after the consumer transaction commits. Assume at-least-once delivery and make side effects idempotent. Do not use a shared event database or claim exactly-once business processing.

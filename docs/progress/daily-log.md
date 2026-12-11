@@ -1737,7 +1737,6 @@ the password-hashing and HTTP abuse-control requirements are also verified.
 - **Scope boundary:** Documentation only. No OpenAPI file, route, controller, DTO, authentication scheme, session/token model, provider, code generator, or application behavior was added. The current Gateway and Identity business API surfaces remain unimplemented; existing health/readiness endpoints are not claimed to be fully OpenAPI-described.
 - **Research references:** Official [OpenAPI 3.2.1](https://spec.openapis.org/oas/v3.2.1.html) (10 September 2026) and [IETF RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) (July 2023). These are adopted contract standards, not claims that current API implementations conform.
 
-
 ## 2026-12-11 — Reliable data and event delivery documentation
 
 - **Focus:** Define a technology-decoupled, evidence-based reliability baseline for future asynchronous workflows under documentation Issue #22.

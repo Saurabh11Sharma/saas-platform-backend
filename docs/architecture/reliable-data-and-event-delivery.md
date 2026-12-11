@@ -38,19 +38,19 @@ An integration event is an immutable statement of a fact that occurred. It is no
 
 Define a service-owned, versioned contract before publishing. Include, where applicable:
 
-| Field | Purpose |
-| --- | --- |
-| id | Globally unique event identifier, stable across retries and replays. |
-| type | Stable event name owned by a bounded context. |
-| specversion | Envelope specification version when adopting CloudEvents. |
-| source | Producing service or bounded context. |
-| subject | Aggregate/resource identity without leaking sensitive identifiers. |
-| time | Event occurrence time in a documented UTC format. |
-| dataschema | Versioned schema or contract reference. |
-| correlationid | Identifier connecting work across a business journey. |
-| causationid | Command or prior event that caused this event. |
-| tenant context | Trusted tenant scope; never authorization proof by itself. |
-| data | Minimum business facts required by intended consumers. |
+| Field          | Purpose                                                              |
+| -------------- | -------------------------------------------------------------------- |
+| id             | Globally unique event identifier, stable across retries and replays. |
+| type           | Stable event name owned by a bounded context.                        |
+| specversion    | Envelope specification version when adopting CloudEvents.            |
+| source         | Producing service or bounded context.                                |
+| subject        | Aggregate/resource identity without leaking sensitive identifiers.   |
+| time           | Event occurrence time in a documented UTC format.                    |
+| dataschema     | Versioned schema or contract reference.                              |
+| correlationid  | Identifier connecting work across a business journey.                |
+| causationid    | Command or prior event that caused this event.                       |
+| tenant context | Trusted tenant scope; never authorization proof by itself.           |
+| data           | Minimum business facts required by intended consumers.               |
 
 Never include passwords, password hashes, access/refresh tokens, session secrets, payment credentials, full request objects, or unnecessary personal data. Prefer identifiers and minimum facts. Consumers authorize access to their own resources; event tenant metadata is context, not permission.
 

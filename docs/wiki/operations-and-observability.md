@@ -45,7 +45,6 @@ Every incident should record impact and affected tenants/capabilities; detection
 
 See [Runbooks](runbooks.md) for current local diagnostics. Production incident management is a target process and must be operationalized before deployment.
 
-
 ## Messaging operations (future capability)
 
 Before a producer/consumer workflow is production-capable, its runbook must cover outbox backlog and oldest pending age, broker publish-confirm failures, queue depth and oldest message age, consumer lag, redelivery/retry counts, dead-letter volume, schema rejection, and idempotency hits. Define alert ownership and thresholds, bounded retry/backoff, poison-message handling, access-controlled dead-letter retention, and an auditable replay procedure.
