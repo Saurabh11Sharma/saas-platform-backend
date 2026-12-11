@@ -70,9 +70,7 @@ jobs:
       - name: Check formatting
         run: |
           npm run format:check || {
-            ./node_modules/.bin/prettier --write \\
-              docs/wiki/README.md \\
-              docs/progress/daily-log.md
+            ./node_modules/.bin/prettier --write docs/wiki/README.md docs/progress/daily-log.md
             git --no-pager diff -- docs/wiki/README.md docs/progress/daily-log.md
             exit 1
           }
