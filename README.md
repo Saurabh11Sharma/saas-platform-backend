@@ -65,9 +65,9 @@ Dependencies point inward. Business rules do not import framework decorators, tr
 
 ## Current implementation
 
-The runnable baseline includes the API Gateway and Identity, Tenant, Project, and Billing service processes. Identity has a tested domain/application registration foundation and service-owned PostgreSQL persistence. The other business services are currently shells.
+The runnable baseline includes the API Gateway and Identity, Tenant, Project, and Billing service processes. Identity has a tested domain/application registration foundation, service-owned PostgreSQL persistence, and a concrete Argon2id password-hashing and verification adapter behind the application-owned `PasswordHasher` port. The adapter passed the Node 22.12.0 and Node 26 CI matrix and a real native hash/verify smoke test inside the Identity Bookworm runtime container. The other business services are currently shells.
 
-The concrete password hasher, public registration/authentication flows, most business workflows, application-level messaging, Web, Audit, Notification, full observability, infrastructure-as-code, and production deployment are not yet implemented. Do not infer feature completeness from a container, package, port, or design document.
+Public registration and authentication flows, sessions/tokens, password recovery, compromised-password screening, rate limiting and abuse controls, most business workflows, application-level messaging, Web, Audit, Notification, full observability, infrastructure-as-code, and production deployment are not yet implemented. Do not infer feature completeness from a container, package, port, or design document.
 
 For exact status and next milestones, see the [delivery roadmap](docs/roadmap.md).
 
