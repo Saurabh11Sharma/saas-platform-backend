@@ -8,6 +8,7 @@ Significant and long-lived architecture decisions are recorded as numbered Markd
 - [ADR-0002: RabbitMQ as the initial message broker](0002-rabbitmq.md)
 - [ADR-0003: Service-owned persistence](0003-service-owned-persistence.md)
 - [ADR-0004: Hexagonal architecture and explicit adapter selection](0004-hexagonal-architecture-and-adapter-selection.md)
+- [ADR-0005: HTTP API contracts and error semantics](0005-http-api-contracts-and-error-semantics.md)
 
 ## When to write an ADR
 
