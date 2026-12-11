@@ -68,6 +68,7 @@ A planned provider, adapter, API, or service must be labelled planned until code
 - [Architecture Decision Records](../architecture/decisions/README.md)
 - [CI/CD guide](../ci-cd.md)
 - [Identity PostgreSQL persistence](../identity-persistence.md)
+- [Identity account lifecycle threat model](../security/identity-account-lifecycle-threat-model.md)
 - [Development Standards](../development-standards.md)
 - [Codespaces setup](../development/codespaces.md)
 - [Delivery Roadmap](../roadmap.md)
