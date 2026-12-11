@@ -18,5 +18,5 @@
   ],
   "remoteUser": "node",
   "privileged": true,
-  "init": true,
+  "init": true
 }
