@@ -10,6 +10,8 @@ const ARGON2_HASH_LENGTH_BYTES = 32;
 const MAX_PHC_LENGTH = 256;
 const MAX_CONCURRENT_ARGON2_OPERATIONS = 2;
 const MAX_QUEUED_ARGON2_OPERATIONS = 8;
+const ARGON2ID_PHC_PATTERN =
+  /^\$argon2id\$v=19\$m=([1-9][0-9]*),t=([1-9][0-9]*),p=([1-9][0-9]*)\$([A-Za-z0-9+/]+)\$([A-Za-z0-9+/]+)$/;
 
 /**
  * These are the OWASP Password Storage Cheat Sheet Argon2id profiles. New
@@ -134,10 +136,7 @@ function validateStoredArgon2idHash(passwordHash: PasswordHash): void {
   }
 
   // Enforce the canonical m,t,p parameter order and canonical decimal values.
-  const match =
-    /^\$argon2id\$v=19\$m=([1-9][0-9]*),t=([1-9][0-9]*),p=([1-9][0-9]*)\$([A-Za-z0-9+/]+)\$([A-Za-z0-9+/]+)$/.exec(
-      encoded,
-    );
+  const match = ARGON2ID_PHC_PATTERN.exec(encoded);
 
   // The explicit equality check also rejects a trailing line terminator.
   if (match === null || match[0] !== encoded) {
