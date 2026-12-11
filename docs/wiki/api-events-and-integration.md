@@ -6,12 +6,15 @@ A service exposes capabilities through explicit, versioned contracts. Do not imp
 
 ## HTTP/API design
 
+Use the [HTTP API Contract Standards](../api/http-api-contract-standards.md) for route versioning, OpenAPI descriptions, status codes, Problem Details, compatibility, idempotency, pagination, and contract-test requirements. ADR-0005 records the platform decision to use OpenAPI 3.2.1 and RFC 9457.
+
 When an API is introduced:
 
 - Define resource and use-case semantics before route syntax.
-- Publish an OpenAPI contract and version breaking changes deliberately.
+- Publish a service-owned OpenAPI 3.2.1 contract and version breaking changes deliberately.
+- Use RFC 9457 Problem Details (`application/problem+json`) for machine-readable API errors.
 - Validate request shape, size, encoding, and semantic constraints at the inbound boundary.
-- Use consistent error envelopes without stack traces, SQL, vendor details or secrets.
+- Do not expose stack traces, SQL, vendor details, secrets, or account-enumeration outcomes.
 - Define pagination, filtering, sorting, rate limits and maximum payload sizes.
 - Set explicit connection/request/response timeouts.
 - Propagate correlation/trace context without trusting arbitrary identity claims.

@@ -1728,3 +1728,12 @@ the password-hashing and HTTP abuse-control requirements are also verified.
 - **Documentation reconciled:** Corrected the product requirements and service-boundary snapshots to record the merged Argon2id hash/verify adapter while retaining the explicit statement that public registration/authentication and session lifecycle are not implemented.
 - **Research basis:** OWASP ASVS 5.0.0, NIST SP 800-63B-4 (final, July 2025), and OWASP guidance for authentication, password storage, recovery, sessions, MFA, credential stuffing, API security, microservices, multi-tenant security, and threat modelling. These are references for design and testing; no conformance or certification is claimed.
 - **Scope boundary:** Documentation only. No application code, endpoints, dependencies, database schema, provider, token format, session model, or MFA policy was introduced. Browser/mobile client support, identity federation, assurance target, notification provider, and session/revocation requirements remain open decisions.
+
+
+## 2026-12-11 — HTTP API contract standards
+
+- **Focus:** Establish a versioned, framework-independent contract policy before introducing the first public Identity or business API.
+- **Decision:** Adopt OpenAPI 3.2.1 (published 10 September 2026) for service-owned HTTP API descriptions and RFC 9457 Problem Details for machine-readable HTTP errors. Retain the existing `/api/v1` major route convention; separate it from the OpenAPI `info.version` contract release.
+- **Documentation added:** Added HTTP API Contract Standards and ADR-0005, covering resource/method semantics, status mapping, Problem Details, request validation, auth/tenant boundaries, idempotency, pagination, compatibility, deprecation, and contract-test gates. Linked these from the API/integration guide, Wiki navigation, architecture decision index, and roadmap.
+- **Scope boundary:** Documentation only. No OpenAPI file, route, controller, DTO, authentication scheme, session/token model, provider, code generator, or application behavior was added. The current Gateway and Identity business API surfaces remain unimplemented; existing health/readiness endpoints are not claimed to be fully OpenAPI-described.
+- **Research references:** Official [OpenAPI 3.2.1](https://spec.openapis.org/oas/v3.2.1.html) (10 September 2026) and [IETF RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) (July 2023). These are adopted contract standards, not claims that current API implementations conform.
