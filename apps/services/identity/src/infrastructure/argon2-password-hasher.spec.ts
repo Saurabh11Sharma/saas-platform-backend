@@ -49,10 +49,7 @@ describe('Argon2PasswordHasher', () => {
     const passwordHash = await hasher.hash(normalizedPassword);
 
     assert.equal(await hasher.verify(passwordHash, normalizedPassword), true);
-    assert.equal(
-      await hasher.verify(passwordHash, 'e\u0301'.repeat(15)),
-      false,
-    );
+    assert.equal(await hasher.verify(passwordHash, 'e\u0301'.repeat(15)), false);
   });
 
   it('rejects malformed, unsupported, and resource-excessive PHC strings before native verification', async () => {

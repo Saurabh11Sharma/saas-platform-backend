@@ -115,10 +115,9 @@ function validateStoredArgon2idHash(passwordHash: PasswordHash): void {
     return invalidStoredHash();
   }
 
-  const match =
-    /^\$argon2id\$v=([0-9]+)\$([^$]+)\$([A-Za-z0-9+/]+)\$([A-Za-z0-9+/]+)$/.exec(
-      encoded,
-    );
+  const match = /^\$argon2id\$v=([0-9]+)\$([^$]+)\$([A-Za-z0-9+/]+)\$([A-Za-z0-9+/]+)$/.exec(
+    encoded,
+  );
 
   // The explicit equality check also rejects a trailing line terminator.
   if (match === null || match[0] !== encoded) {
@@ -206,10 +205,7 @@ export class Argon2PasswordHasher implements PasswordHasher {
     }
   }
 
-  async verify(
-    passwordHash: PasswordHash,
-    normalizedPlainTextPassword: string,
-  ): Promise<boolean> {
+  async verify(passwordHash: PasswordHash, normalizedPlainTextPassword: string): Promise<boolean> {
     validateStoredArgon2idHash(passwordHash);
 
     try {

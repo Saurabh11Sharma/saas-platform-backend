@@ -63,15 +63,15 @@ Do not move domain entities or ports into a shared package merely to make them l
 
 ## Identity: implemented examples
 
-| Concern | Location | Responsibility |
-| --- | --- | --- |
-| Persistence port | apps/services/identity/src/application/ports/identity-repository.ts | Identity-owned create capability |
-| Password hashing port | apps/services/identity/src/application/ports/password-hasher.ts | Hash and verify capabilities using a domain PasswordHash value |
-| PostgreSQL repository adapter | apps/services/identity/src/infrastructure/postgres-identity-repository.ts | Parameterized insert and exact unique-constraint translation |
-| Argon2id password adapter | apps/services/identity/src/infrastructure/argon2-password-hasher.ts | PHC hashing, bounded verification validation, native operation limiting |
-| Provider tokens | apps/services/identity/src/infrastructure/tokens.ts | Stable service-owned composition tokens |
-| Composition root | apps/services/identity/src/app.module.ts | Binds adapter providers through NestJS |
-| Database migration | apps/services/identity/migrations/001_create_identities.sql | Identity-owned schema change |
+| Concern                       | Location                                                                  | Responsibility                                                          |
+| ----------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Persistence port              | apps/services/identity/src/application/ports/identity-repository.ts       | Identity-owned create capability                                        |
+| Password hashing port         | apps/services/identity/src/application/ports/password-hasher.ts           | Hash and verify capabilities using a domain PasswordHash value          |
+| PostgreSQL repository adapter | apps/services/identity/src/infrastructure/postgres-identity-repository.ts | Parameterized insert and exact unique-constraint translation            |
+| Argon2id password adapter     | apps/services/identity/src/infrastructure/argon2-password-hasher.ts       | PHC hashing, bounded verification validation, native operation limiting |
+| Provider tokens               | apps/services/identity/src/infrastructure/tokens.ts                       | Stable service-owned composition tokens                                 |
+| Composition root              | apps/services/identity/src/app.module.ts                                  | Binds adapter providers through NestJS                                  |
+| Database migration            | apps/services/identity/migrations/001_create_identities.sql               | Identity-owned schema change                                            |
 
 Identity owns the IdentityRepository and PasswordHasher ports; Infrastructure owns PostgresIdentityRepository, Argon2PasswordHasher, and their concrete libraries. Adapter-specific SQL, PHC parsing, provider parameters, and native-library errors remain outside Domain and Application.
 
