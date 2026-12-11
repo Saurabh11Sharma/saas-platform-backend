@@ -15,7 +15,7 @@ Security controls must exist in code, configuration, permissions, tests and oper
 - Do not expose registration/login until credential handling, abuse controls, rate limits, enumeration-safe errors, and audit requirements are verified.
 - Do not add a pepper without secret-management, rotation and recovery design.
 
-The merged baseline includes a redaction-safe PasswordHash value object and a PasswordHasher port, but the concrete adaptive hashing adapter and authentication APIs are not complete.
+The Identity adapter implementation now uses the application-owned PasswordHasher port and a concrete Argon2id Infrastructure adapter. It has separate hash and verify operations, bounded PHC validation, and a process-level concurrency limit. This does not complete authentication or public registration, and deployment-container benchmark evidence is still required before production capacity is claimed.
 
 ## Authentication, authorization and tenancy
 

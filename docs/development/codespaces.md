@@ -62,6 +62,24 @@ Then validate the full container stack and database boundaries:
 ```bash
 docker compose config --quiet
 docker compose up --detach --build --wait --wait-timeout 240
+docker compose exec -T identity node -e '
+  const argon2 = require("argon2");
+  (async () => {
+    const password = "container-smoke-password";
+    const encoded = await argon2.hash(password, {
+      type: argon2.argon2id,
+      version: 19,
+      memoryCost: 19456,
+      timeCost: 2,
+      parallelism: 1,
+      hashLength: 32,
+    });
+    if (!encoded.startsWith("$argon2id$v=19$")) throw new Error("Unexpected PHC output");
+    if (!(await argon2.verify(encoded, password))) throw new Error("Verification failed");
+    if (await argon2.verify(encoded, "different-password")) throw new Error("Wrong password matched");
+    console.log("PASS Argon2id native hash/verify inside Identity container");
+  })().catch(() => process.exit(1));
+'
 bash scripts/ci/smoke-postgres-identity-isolation.sh
 bash scripts/ci/smoke-postgres-identity-repository.sh
 npm run smoke:compose
@@ -70,8 +88,18 @@ docker compose down
 
 The Compose build is important for native dependencies: it validates the service image built from the repository's Bookworm-based Node container, rather than relying only on packages installed in the Codespace host container. Use `docker compose down --volumes` only when intentionally discarding local database data.
 
-## Identity password-hashing work
+## Identity password-hashing implementation
 
-Issue [#21](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/21) requires a real npm-generated lockfile update, dependency audit, native Argon2id runtime checks, and the complete CI matrix. Continue the implementation on its feature branch. Do not merge directly to `main`, weaken the Argon2id work parameters, hand-edit `package-lock.json`, or treat a successful host-only install as proof that the service container works.
+Issue [#21](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/21) is implemented in the focused PR [#25](https://github.com/Saurabh11Sharma/saas-platform-backend/pull/25). It pins `argon2@0.45.2` in the Identity workspace and uses the npm-generated root lockfile. New hashes use Argon2id v=19 with m=19456 KiB, t=2, p=1, a 32-byte output, and a fresh 16-byte library-generated salt.
 
-The CI workflow still runs on GitHub-hosted runners and remains the final authority for Node 22.12.0, Node 26, and Docker Compose checks.
+The Infrastructure adapter validates stored PHC values and accepted resource profiles before native verification. Per Node process, it admits at most two active native operations and eight queued operations; excess work receives a sanitized capacity error. The application owns NFC normalization. The adapter does not trim, normalize, or truncate passwords. No login/registration endpoint or pepper is part of this issue.
+
+After PR #25 is merged, refresh your Codespace from `main` before starting another increment:
+
+```bash
+git fetch origin
+git switch main
+git pull --ff-only origin main
+```
+
+Do not hand-edit `package-lock.json`, weaken the Argon2id parameters, or treat a successful host-only install as proof that a native dependency works in the service container. The exact-head CI workflow is the final authority for Node 22.12.0, Node 26, and Docker Compose/Bookworm checks.

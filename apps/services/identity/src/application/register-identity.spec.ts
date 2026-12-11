@@ -38,6 +38,9 @@ function createHarness(options: HarnessOptions = {}) {
       hashedPasswords.push(plainTextPassword);
       return PasswordHash.fromEncoded('test-only-hash');
     },
+    async verify() {
+      return false;
+    },
   };
 
   return {
@@ -228,6 +231,9 @@ describe('RegisterIdentity', () => {
     const passwordHasher: PasswordHasher = {
       async hash() {
         throw hashingError;
+      },
+      async verify() {
+        return false;
       },
     };
     const { useCase, created } = createHarness({ passwordHasher });

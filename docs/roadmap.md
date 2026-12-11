@@ -9,33 +9,36 @@ This roadmap separates verified implementation from target architecture. A check
 - **Gateway health aggregation — implemented:** strict downstream readiness contract validation, bounded timeouts, failure reporting, and no exposure of internal service URLs.
 - **Identity domain/application — implemented foundation:** EmailAddress and Identity domain models, PasswordHash value object, RegisterIdentity use case, and application-owned repository/password-hashing ports. Unit tests cover validation, NFC normalization, Unicode-code-point policy, use-case orchestration, and redaction.
 - **Identity PostgreSQL persistence — implemented and CI verified:** service-owned database, versioned migration, DML-only runtime identity, parameterized repository adapter, database-enforced normalized-email uniqueness, and real PostgreSQL integration tests including concurrent duplicate handling.
+- **Identity password hashing — implemented in PR #25:** application-owned hash/verify port, Infrastructure Argon2id adapter, standard PHC output, strict bounded PHC validation, sanitized operational/capacity errors, two active native operations and eight queued operations per process, and real hashing/verification/overload tests. Final exact-head CI remains the merge gate.
 - **Hexagonal Architecture — adopted:** application-owned ports, infrastructure-owned adapters, explicit composition roots, provider-specific integration tests, and no arbitrary runtime plugin loader. See [ADR-0004](architecture/decisions/0004-hexagonal-architecture-and-adapter-selection.md).
 - **Codespaces environment — added and manually validated:** Node 22 Bookworm development container, pinned npm, Docker-in-Docker, dependency installation, unit/build checks, database isolation/persistence checks, and Compose smoke checks. Exact-head CI remains the final merge gate.
 - **Engineering handbook — documented in this change:** source-controlled wiki covering product scope, technology policy, architecture, coding, testing, security, data, integration, operations, environments, and project delivery. This does not claim planned application capabilities are implemented.
 
 ## Current service status
 
-| Area           | Status              | Verified boundary                                                                                                                       |
-| -------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| API Gateway    | Partial             | Readiness and aggregate health only; no public business routing/auth policy                                                             |
-| Identity       | Partial             | Domain/application registration slice and PostgreSQL persistence; no concrete hasher or public registration endpoint in merged baseline |
-| Tenant         | Shell               | Health endpoint only; no memberships, authorization, or persistence                                                                     |
-| Project        | Shell               | Health endpoint only; no project/task workflows or persistence                                                                          |
-| Billing        | Shell               | Health endpoint only; no subscriptions or provider integration                                                                          |
-| Web            | Planned             | No runnable workspace                                                                                                                   |
-| Notification   | Planned             | No runnable workspace or delivery adapter                                                                                               |
-| Audit          | Planned             | No runnable workspace or read model                                                                                                     |
-| Messaging      | Infrastructure only | RabbitMQ container exists; no application publisher/consumer                                                                            |
-| Cache          | Infrastructure only | Redis container exists; no application integration                                                                                      |
-| Document store | Infrastructure only | MongoDB container exists; no application integration                                                                                    |
-| Observability  | Planned             | No OpenTelemetry implementation or dashboards                                                                                           |
-| Deployment     | Planned             | No infrastructure-as-code, registry publishing, or production CD                                                                        |
+| Area           | Status              | Verified boundary                                                                                                                               |
+| -------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| API Gateway    | Partial             | Readiness and aggregate health only; no public business routing/auth policy                                                                     |
+| Identity       | Partial             | Domain/application registration slice, PostgreSQL persistence, and Argon2id hash/verify adapter; no public registration/authentication endpoint |
+| Tenant         | Shell               | Health endpoint only; no memberships, authorization, or persistence                                                                             |
+| Project        | Shell               | Health endpoint only; no project/task workflows or persistence                                                                                  |
+| Billing        | Shell               | Health endpoint only; no subscriptions or provider integration                                                                                  |
+| Web            | Planned             | No runnable workspace                                                                                                                           |
+| Notification   | Planned             | No runnable workspace or delivery adapter                                                                                                       |
+| Audit          | Planned             | No runnable workspace or read model                                                                                                             |
+| Messaging      | Infrastructure only | RabbitMQ container exists; no application publisher/consumer                                                                                    |
+| Cache          | Infrastructure only | Redis container exists; no application integration                                                                                              |
+| Document store | Infrastructure only | MongoDB container exists; no application integration                                                                                            |
+| Observability  | Planned             | No OpenTelemetry implementation or dashboards                                                                                                   |
+| Deployment     | Planned             | No infrastructure-as-code, registry publishing, or production CD                                                                                |
 
 ## Delivery priorities
 
 ### 1. Identity credential foundation
 
-Complete the vetted adaptive password hashing adapter and verification capability behind the application-owned port. Keep PHC parsing, resource caps, native dependencies, and provider errors in Infrastructure. Preserve NFC normalization, password length rules, and credential redaction. Do not expose registration until the full security and abuse-control design is complete.
+**Implemented in PR #25:** the application-owned PasswordHasher port exposes hash and verify; Infrastructure supplies the Argon2id adapter, explicit parameters, standard PHC encoding, strict bounded verification validation, sanitized failures, bounded operation admission, and native tests. The existing NFC normalization and 15–128 Unicode-code-point registration policy remain application-owned. The exact-head Node and Bookworm container CI checks are the merge gate.
+
+Remaining credential work belongs to the account-lifecycle slices below: compromised-password screening, authentication use cases, recovery, abuse controls, audit behavior, and operational capacity testing. Do not expose registration or login until the complete security and abuse-control design is verified.
 
 ### 2. Identity account lifecycle
 
