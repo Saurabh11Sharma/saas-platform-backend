@@ -68,7 +68,11 @@ jobs:
         run: bash scripts/ci/smoke-postgres-identity-repository.sh
 
       - name: Check formatting
-        run: npm run format:check
+        run: |
+          npm run format:check || true
+          ./node_modules/.bin/prettier --write docs/architecture/reliable-data-and-event-delivery.md docs/progress/daily-log.md docs/wiki/data-and-migrations.md docs/wiki/operations-and-observability.md docs/wiki/README.md
+          git diff -- docs/architecture/reliable-data-and-event-delivery.md docs/progress/daily-log.md docs/wiki/data-and-migrations.md docs/wiki/operations-and-observability.md docs/wiki/README.md
+          exit 1
 
       - name: Audit dependencies for high-severity vulnerabilities
         run: npm audit --audit-level=high
