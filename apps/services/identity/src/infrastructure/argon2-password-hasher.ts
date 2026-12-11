@@ -1,0 +1,224 @@
+import * as argon2 from 'argon2';
+import { PasswordHasher } from '../application/ports/password-hasher';
+import { PasswordHash } from '../domain/password-hash';
+
+const ARGON2_VERSION = 0x13;
+const ARGON2_MEMORY_COST_KIB = 19_456;
+const ARGON2_TIME_COST = 2;
+const ARGON2_PARALLELISM = 1;
+const ARGON2_HASH_LENGTH_BYTES = 32;
+const MAX_PHC_LENGTH = 256;
+const MAX_CONCURRENT_ARGON2_OPERATIONS = 2;
+
+/**
+ * These are the OWASP Password Storage Cheat Sheet Argon2id profiles. New
+ * hashes always use the 19 MiB / 2-pass baseline above. The other profiles
+ * are bounded compatibility profiles for existing hashes during a controlled
+ * migration; arbitrary parameter combinations are never accepted.
+ */
+const ACCEPTED_ARGON2ID_PROFILES = new Set([
+  '47104:1:1',
+  '19456:2:1',
+  '12288:3:1',
+  '9216:4:1',
+  '7168:5:1',
+]);
+
+export class InvalidStoredPasswordHashError extends Error {
+  constructor() {
+    super('Stored password hash is invalid or unsupported');
+    this.name = 'InvalidStoredPasswordHashError';
+  }
+}
+
+export class PasswordHashOperationError extends Error {
+  constructor(operation: 'hashing' | 'verification') {
+    super(`Password ${operation} failed`);
+    this.name = 'PasswordHashOperationError';
+  }
+}
+
+/**
+ * A process-wide limiter prevents concurrent memory-hard operations from
+ * multiplying the configured per-operation memory ceiling without bound.
+ * Waiting operations are queued and acquire a slot only when one is released.
+ */
+class AsyncOperationLimiter {
+  private running = 0;
+  private readonly waiting: Array<() => void> = [];
+
+  constructor(private readonly maximum: number) {}
+
+  async run<T>(operation: () => Promise<T>): Promise<T> {
+    await this.acquire();
+
+    try {
+      return await operation();
+    } finally {
+      this.release();
+    }
+  }
+
+  private acquire(): Promise<void> {
+    if (this.running < this.maximum) {
+      this.running += 1;
+      return Promise.resolve();
+    }
+
+    return new Promise<void>((resolve) => {
+      this.waiting.push(resolve);
+    });
+  }
+
+  private release(): void {
+    const next = this.waiting.shift();
+
+    if (next !== undefined) {
+      // Transfer the current slot to the next waiter without reducing running.
+      next();
+      return;
+    }
+
+    this.running -= 1;
+  }
+}
+
+const argon2Operations = new AsyncOperationLimiter(MAX_CONCURRENT_ARGON2_OPERATIONS);
+
+function invalidStoredHash(): never {
+  throw new InvalidStoredPasswordHashError();
+}
+
+function decodeCanonicalPhcBase64(value: string): Buffer {
+  if (value.length === 0 || value.length % 4 === 1) {
+    return invalidStoredHash();
+  }
+
+  const decoded = Buffer.from(value, 'base64');
+  const canonical = decoded.toString('base64').replace(/=+$/, '');
+
+  if (decoded.length === 0 || canonical !== value) {
+    return invalidStoredHash();
+  }
+
+  return decoded;
+}
+
+/**
+ * Validate the complete PHC envelope and its resource profile before the
+ * encoded value is handed to the native Argon2 parser.
+ */
+function validateStoredArgon2idHash(passwordHash: PasswordHash): void {
+  const encoded = passwordHash.encoded;
+
+  if (encoded.length === 0 || encoded.length > MAX_PHC_LENGTH) {
+    return invalidStoredHash();
+  }
+
+  const match =
+    /^\$argon2id\$v=([0-9]+)\$([^$]+)\$([A-Za-z0-9+/]+)\$([A-Za-z0-9+/]+)$/.exec(
+      encoded,
+    );
+
+  // The explicit equality check also rejects a trailing line terminator.
+  if (match === null || match[0] !== encoded) {
+    return invalidStoredHash();
+  }
+
+  const [, versionText, parameterText, saltText, hashText] = match;
+  if (Number(versionText) !== ARGON2_VERSION) {
+    return invalidStoredHash();
+  }
+
+  const parameters = new Map<string, number>();
+
+  for (const entry of parameterText.split(',')) {
+    const parameter = /^([a-z]+)=([0-9]+)$/.exec(entry);
+    if (parameter === null) {
+      return invalidStoredHash();
+    }
+
+    const [, name, valueText] = parameter;
+    const value = Number(valueText);
+
+    if (
+      (name !== 'm' && name !== 't' && name !== 'p') ||
+      parameters.has(name) ||
+      !Number.isSafeInteger(value) ||
+      value < 1
+    ) {
+      return invalidStoredHash();
+    }
+
+    parameters.set(name, value);
+  }
+
+  if (parameters.size !== 3) {
+    return invalidStoredHash();
+  }
+
+  const memoryCost = parameters.get('m');
+  const timeCost = parameters.get('t');
+  const parallelism = parameters.get('p');
+
+  if (
+    memoryCost === undefined ||
+    timeCost === undefined ||
+    parallelism === undefined ||
+    !ACCEPTED_ARGON2ID_PROFILES.has(`${memoryCost}:${timeCost}:${parallelism}`)
+  ) {
+    return invalidStoredHash();
+  }
+
+  const salt = decodeCanonicalPhcBase64(saltText);
+  const hash = decodeCanonicalPhcBase64(hashText);
+
+  if (salt.length < 16 || salt.length > 32 || hash.length < 16 || hash.length > 64) {
+    return invalidStoredHash();
+  }
+}
+
+/**
+ * Infrastructure adapter for the application-owned PasswordHasher port.
+ *
+ * PHC parsing and native-library details remain outside Domain and Application.
+ * Application use cases are responsible for NFC normalization before calling
+ * either operation; this adapter deliberately does not rewrite passwords.
+ */
+export class Argon2PasswordHasher implements PasswordHasher {
+  async hash(normalizedPlainTextPassword: string): Promise<PasswordHash> {
+    try {
+      const encoded = await argon2Operations.run(() =>
+        argon2.hash(normalizedPlainTextPassword, {
+          type: argon2.argon2id,
+          version: ARGON2_VERSION,
+          memoryCost: ARGON2_MEMORY_COST_KIB,
+          timeCost: ARGON2_TIME_COST,
+          parallelism: ARGON2_PARALLELISM,
+          hashLength: ARGON2_HASH_LENGTH_BYTES,
+        }),
+      );
+
+      return PasswordHash.fromEncoded(encoded);
+    } catch {
+      // Do not retain native errors as causes: they may contain input details.
+      throw new PasswordHashOperationError('hashing');
+    }
+  }
+
+  async verify(
+    passwordHash: PasswordHash,
+    normalizedPlainTextPassword: string,
+  ): Promise<boolean> {
+    validateStoredArgon2idHash(passwordHash);
+
+    try {
+      return await argon2Operations.run(() =>
+        argon2.verify(passwordHash.encoded, normalizedPlainTextPassword),
+      );
+    } catch {
+      // A native/runtime failure is not a normal password mismatch.
+      throw new PasswordHashOperationError('verification');
+    }
+  }
+}

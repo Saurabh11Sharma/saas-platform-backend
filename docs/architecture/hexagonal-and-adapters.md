@@ -4,9 +4,9 @@
 
 This is the platform-wide dependency rule for keeping business capabilities independent from delivery frameworks, databases, brokers, cloud providers, and external vendors.
 
-The objective is **technology independence at the business-core boundary**, not a claim that every technology can be switched freely or that a generic plugin runtime exists. Ports define the capabilities the application needs; adapters implement them; a composition root wires a deliberately supported implementation. The current Identity PostgreSQL repository is the implemented reference example.
+The objective is **technology independence at the business-core boundary**, not a claim that every technology can be switched freely or that a generic plugin runtime exists. Ports define the capabilities the application needs; adapters implement them; a composition root wires a deliberately supported implementation. The current Identity PostgreSQL repository and Argon2id password hasher are concrete examples.
 
-The repository currently has one concrete persistence adapter for Identity. It does not yet have multiple interchangeable providers, a provider marketplace, hot-swappable modules, or a public extension system.
+The repository currently has one concrete persistence adapter for Identity and one password-hashing provider. It does not yet have multiple interchangeable providers, a provider marketplace, hot-swappable modules, or a public extension system.
 
 ## The dependency rule
 
@@ -61,22 +61,23 @@ Prefer IdentityRepository.create over a universal CRUD repository. Avoid SQL row
 
 Do not move domain entities or ports into a shared package merely to make them look reusable.
 
-## Identity: implemented example
+## Identity: implemented examples
 
-| Concern                       | Location                                                                  | Responsibility                                                       |
-| ----------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Persistence port              | apps/services/identity/src/application/ports/identity-repository.ts       | Identity-owned create capability                                     |
-| Password hashing port         | apps/services/identity/src/application/ports/password-hasher.ts           | Current hash capability; verification contract is tracked separately |
-| PostgreSQL repository adapter | apps/services/identity/src/infrastructure/postgres-identity-repository.ts | Parameterized insert and exact unique-constraint translation         |
-| PostgreSQL client             | apps/services/identity/src/infrastructure/postgres-client.ts              | Creates/configures postgres.js                                       |
-| Composition root              | apps/services/identity/src/app.module.ts                                  | Binds adapter providers through NestJS                               |
-| Database migration            | apps/services/identity/migrations/001_create_identities.sql               | Identity-owned schema change                                         |
+| Concern | Location | Responsibility |
+| --- | --- | --- |
+| Persistence port | apps/services/identity/src/application/ports/identity-repository.ts | Identity-owned create capability |
+| Password hashing port | apps/services/identity/src/application/ports/password-hasher.ts | Hash and verify capabilities using a domain PasswordHash value |
+| PostgreSQL repository adapter | apps/services/identity/src/infrastructure/postgres-identity-repository.ts | Parameterized insert and exact unique-constraint translation |
+| Argon2id password adapter | apps/services/identity/src/infrastructure/argon2-password-hasher.ts | PHC hashing, bounded verification validation, native operation limiting |
+| Provider tokens | apps/services/identity/src/infrastructure/tokens.ts | Stable service-owned composition tokens |
+| Composition root | apps/services/identity/src/app.module.ts | Binds adapter providers through NestJS |
+| Database migration | apps/services/identity/migrations/001_create_identities.sql | Identity-owned schema change |
 
-Identity owns the IdentityRepository port; infrastructure owns PostgresIdentityRepository and the concrete driver. The adapter keeps SQL rows and PostgreSQL error codes at the boundary. The migration is owned by Identity; the runtime process uses the DML-only identity_app role, separate from migration ownership.
+Identity owns the IdentityRepository and PasswordHasher ports; Infrastructure owns PostgresIdentityRepository, Argon2PasswordHasher, and their concrete libraries. Adapter-specific SQL, PHC parsing, provider parameters, and native-library errors remain outside Domain and Application.
 
-The current PasswordHasher port in the merged baseline exposes hash only. A concrete Argon2id adapter and verification operation must not be described as implemented until code, native runtime validation, and CI evidence exist.
+The Argon2id adapter generates version-19 PHC hashes with explicit 19,456 KiB memory, two iterations, and one lane. It validates stored PHC values against an explicit bounded profile allowlist before invoking native verification. The process-wide limiter caps simultaneous hash/verify operations at two. Container CI must still provide evidence that the native module works in the actual Bookworm image, and production capacity requires workload benchmarking.
 
-This demonstrates provider isolation, not universal database portability. The actual Identity driver is postgres.js; Prisma is not the current Identity persistence implementation.
+This demonstrates provider isolation, not universal portability. The actual Identity persistence driver is postgres.js; Prisma is not the current Identity persistence implementation. The Argon2id dependency is one provider behind the application port, not a runtime-selectable plugin.
 
 ## Port contracts and provider semantics
 
@@ -118,7 +119,7 @@ NestJS custom providers and Dynamic Modules are useful for wiring trusted module
 - **End-to-end tests:** exercise critical journeys across service boundaries.
 - **Operational tests:** validate startup configuration, readiness, shutdown, resource limits, and degraded modes.
 
-A fake adapter test does not prove database integration. A real database test does not prove application independence. Keep both when they provide distinct evidence. Identity's PostgreSQL migration/repository integration runs in Node matrix and Docker Compose CI; role isolation is a separate least-privilege test.
+A fake adapter test does not prove database integration. A real database test does not prove application independence. Keep both when they provide distinct evidence. Identity's PostgreSQL migration/repository integration runs in Node matrix and Docker Compose CI; role isolation is a separate least-privilege test. The Argon2 native implementation is tested by the Identity unit suite and must also pass both Node CI versions and the Docker Compose image.
 
 ## Provider portability
 

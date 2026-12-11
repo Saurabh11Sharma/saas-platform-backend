@@ -28,16 +28,16 @@ The dependency direction is inward. Infrastructure and delivery frameworks are d
 
 ## Target service ownership
 
-| Service      | Owns                                                                        | Current implementation                                                                                 |
-| ------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Identity     | Accounts, credentials, identity proof, sessions/token lifecycle             | Domain/application registration foundation and PostgreSQL persistence; no public registration/auth API |
-| Tenant       | Organizations, memberships, invitations, roles/permissions                  | Health-capable shell only                                                                              |
-| Project      | Projects, tasks, assignments, collaboration                                 | Health-capable shell only                                                                              |
-| Billing      | Plans, subscriptions, invoices, entitlements, payment references            | Health-capable shell only                                                                              |
-| Gateway      | External API edge, routing, authentication context and response composition | Liveness/readiness and downstream health aggregation only                                              |
-| Web          | Presentation and client experience                                          | Planned                                                                                                |
-| Notification | Delivery preferences, templates, delivery attempts                          | Planned                                                                                                |
-| Audit        | Security and business activity read model                                   | Planned                                                                                                |
+| Service | Owns | Current implementation |
+| --- | --- | --- |
+| Identity | Accounts, credentials, identity proof, sessions/token lifecycle | Domain/application registration foundation, PostgreSQL persistence, and Argon2id hasher adapter; no public registration/auth API |
+| Tenant | Organizations, memberships, invitations, roles/permissions | Health-capable shell only |
+| Project | Projects, tasks, assignments, collaboration | Health-capable shell only |
+| Billing | Plans, subscriptions, invoices, entitlements, payment references | Health-capable shell only |
+| Gateway | External API edge, routing, authentication context and response composition | Liveness/readiness and downstream health aggregation only |
+| Web | Presentation and client experience | Planned |
+| Notification | Delivery preferences, templates, delivery attempts | Planned |
+| Audit | Security and business activity read model | Planned |
 
 Ownership is a target boundary, not a statement that each service is implemented.
 
@@ -67,11 +67,12 @@ Identity currently demonstrates:
 - a RegisterIdentity application use case;
 - application-owned IdentityRepository and PasswordHasher ports;
 - a PostgreSQL repository adapter using postgres.js;
+- an Argon2id adapter behind the PasswordHasher port, with bounded PHC validation and native-operation concurrency limiting;
 - a versioned Identity-owned migration;
 - a dedicated runtime database role separate from schema ownership;
 - real PostgreSQL persistence/uniqueness integration testing in CI.
 
-The password-hashing implementation, verification operation, authentication, sessions, and public registration endpoint are not in the merged baseline. Do not treat the port as proof of a working hasher.
+The hashing adapter does not add an authentication use case, sessions, or a public registration endpoint. The native package/container matrix and real workload capacity still require CI and deployment-environment verification.
 
 ## Boundaries to avoid
 
