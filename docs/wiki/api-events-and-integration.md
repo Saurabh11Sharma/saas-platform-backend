@@ -42,11 +42,13 @@ Events describe facts that happened, not commands disguised as facts. Avoid expo
 
 ## Delivery semantics and reliability
 
-Assume at-least-once delivery. Consumers must be idempotent. Use an inbox/deduplication key for side effects and bounded retry with backoff/jitter. Route permanently invalid or exhausted messages to a dead-letter workflow with alerting and controlled replay.
+The target delivery contract is at-least-once, not exactly-once business effects. Consumers must be idempotent. Use a consumer-owned inbox/deduplication key, bounded retry with exponential backoff/jitter, and a dead-letter workflow for permanently invalid or exhausted messages. Acknowledge only after the consumer's local transaction commits.
 
-For reliable publication, use a transactional outbox so the business write and event record commit in the same local transaction. Avoid a dual-write that can persist data while losing the corresponding event.
+For reliable publication, use a transactional outbox so the business write and immutable event record commit in the same service-owned transaction. The relay marks delivery only after broker confirmation; an ambiguous result can cause a duplicate, which the inbox must safely absorb. Do not perform a database/broker dual-write and call it atomic.
 
-For cross-service business processes, use an explicit saga/process manager with timeout, compensation, and operator visibility. Do not introduce distributed transactions by default.
+Do not promise global ordering. Specify per-aggregate ordering only where a business invariant requires it. Define contract version compatibility, replay horizon, retention, operator-controlled replay, and observability before release. For cross-service business processes, use an explicit saga/process manager only when justified by real workflow state, timeout, compensation, and operator visibility. Do not introduce distributed transactions by default.
+
+See [Reliable Data and Event Delivery](../architecture/reliable-data-and-event-delivery.md) and [ADR-0006](../architecture/decisions/0006-reliable-event-delivery.md).
 
 ## Contract evolution
 
