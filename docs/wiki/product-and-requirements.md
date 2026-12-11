@@ -20,7 +20,7 @@ The project is also an engineering reference. It must explain why choices were m
 
 | Area         | Intended outcome                                                      | Current state                                                                                                                            |
 | ------------ | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Identity     | Account identity, credentials, authentication, sessions               | Domain/application registration foundation, PostgreSQL persistence, and Argon2id hash/verify adapter; no public lifecycle endpoints |
+| Identity     | Account identity, credentials, authentication, sessions               | Domain/application registration foundation, PostgreSQL persistence, and Argon2id hash/verify adapter; no public lifecycle endpoints      |
 | Tenant       | Organizations, memberships, invitations, roles and permissions        | Service shell only                                                                                                                       |
 | Project      | Tenant-owned projects, tasks, assignments and collaboration           | Service shell only                                                                                                                       |
 | Billing      | Plans, subscriptions, entitlements, invoices and payment integration  | Service shell only                                                                                                                       |

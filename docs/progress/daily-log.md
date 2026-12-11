@@ -1721,7 +1721,6 @@ the password-hashing and HTTP abuse-control requirements are also verified.
 - **Documentation reconciliation:** README, roadmap, wiki status/security guidance, Identity persistence verification guidance, and this log now describe the merged adapter and actual CI evidence. The `PasswordHasher` remains an application-owned port; `argon2` and PHC handling remain in Infrastructure.
 - **Remaining boundaries:** No public registration or authentication endpoint, sessions/tokens, password recovery, compromised-password screening, or request abuse controls were added. The container smoke proves native runtime operation but is not a production load/capacity benchmark; production capacity must be measured before rollout.
 
-
 ## 2026-12-11 — Identity account lifecycle threat model
 
 - **Focus:** Establish security boundaries and implementation gates before designing public Identity registration, authentication, sessions, MFA, or recovery endpoints.
