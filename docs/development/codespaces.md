@@ -5,8 +5,11 @@ This repository includes a development-container definition for a reproducible c
 ## Create the environment
 
 1. Open the repository on GitHub: [SaaS Platform Backend](https://github.com/Saurabh11Sharma/saas-platform-backend).
-2. Select **Code**, open the **Codespaces** tab, and choose **Create codespace on main** (or select the feature branch when testing an unmerged change).
-3. Wait for the development-container setup to finish. The post-create script installs npm 11.6.2 and runs `npm ci`; the post-start script waits for Docker Engine and confirms Docker Compose is available.
+2. To create a Codespace for a branch, select **Code**, open the **Codespaces** tab, and choose **Create codespace on BRANCH-NAME**.
+3. To create a Codespace for an unmerged pull request, open the pull request, select **Code** on the right-hand side, open the **Codespaces** tab, and click the plus button. GitHub creates the Codespace from the pull request's head branch. See [GitHub's guide to using Codespaces for pull requests](https://docs.github.com/en/codespaces/developing-in-a-codespace/using-github-codespaces-for-pull-requests).
+4. Wait for the development-container setup to finish. The post-create script installs npm 11.6.2 and runs `npm ci`; the post-start script waits for Docker Engine and confirms Docker Compose is available.
+
+The Docker-in-Docker v4 feature owns the persistent `/var/lib/docker` and `/var/lib/containerd` volume mounts required by this environment. Do not add manual mounts for either path; the feature configures its own Codespaces-compatible storage.
 
 The repository integration itself cannot create a Codespace through the GitHub API connection. A repository owner or collaborator must initiate the Codespace from GitHub's interface. Codespaces availability, included compute, storage, and billing depend on the GitHub account and organization policy.
 
