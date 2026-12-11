@@ -19,6 +19,10 @@ The Identity adapter uses the application-owned PasswordHasher port and a concre
 
 CI verifies a real hash, correct-password verification, and wrong-password rejection inside the running Identity Bookworm container. This proves native runtime integration, not production throughput or capacity. Benchmark the deployment container and tune memory, CPU, request limits and queue capacity before production use. Authentication and public registration remain unimplemented.
 
+## Identity account lifecycle threat model
+
+The [Identity Account Lifecycle Threat Model](../security/identity-account-lifecycle-threat-model.md) records the current verified boundary, trust zones, lifecycle threats, required controls, open architecture decisions, and release gates. It is a design baseline, not an implementation or compliance claim. Update it with each public Identity lifecycle slice.
+
 ## Authentication, authorization and tenancy
 
 - Authentication proves a principal; authorization decides whether that principal may perform an action on a resource.

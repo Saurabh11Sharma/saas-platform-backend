@@ -42,7 +42,7 @@ Remaining credential work belongs to the account-lifecycle slices below: comprom
 
 ### 2. Identity account lifecycle
 
-Define authentication, sessions, token rotation/revocation, account recovery, compromised-password checks, public HTTP contracts, rate limiting, audit events, and tenant-safe error behavior as separate reviewed vertical slices. Keep public endpoints disabled until each prerequisite is verified.
+Use the [Identity Account Lifecycle Threat Model](security/identity-account-lifecycle-threat-model.md) as the design baseline for authentication, sessions, token rotation/revocation, account recovery, compromised-password checks, public HTTP contracts, rate limiting, audit events, and tenant-safe error behavior. Resolve its open client, assurance, provider, and session decisions before implementation. Deliver each capability as a reviewed vertical slice and keep public endpoints disabled until its release gates are verified.
 
 ### 3. Tenant and authorization foundations
 
