@@ -114,12 +114,18 @@ rotation, and recovery must be designed before one is introduced.
 ## Verification and scope
 
 The Identity unit suite includes real Argon2id hashing, unique-salt, verification,
-Unicode, PHC validation, and error-redaction tests. CI must verify the native
-module on both supported Node matrix versions and inside the Node Bookworm
-service container. The existing PostgreSQL migration/repository integration
-and role-isolation checks remain separate.
+Unicode, PHC validation, and error-redaction tests. The exact-head PR CI and
+post-merge `main` CI runs both passed on Node 22.12.0 and Node 26. The Docker
+Compose job also passed a real Argon2id hash, correct-password verification,
+and wrong-password rejection inside the running Identity Bookworm service
+container. This verifies native-module runtime integration; it is not a
+production load or capacity benchmark.
 
-Registration is not exposed over HTTP by this change. Authentication,
-sessions/tokens, password reset, compromised-password screening, request
-abuse controls, rate limits, enumeration-safe public errors, and public
-registration remain separate work.
+The PostgreSQL migration/repository integration test and role-isolation test
+remain separate checks because they prove different properties. The Node
+matrix and Compose jobs run both against disposable PostgreSQL instances.
+
+Registration is not exposed over HTTP. Authentication, sessions/tokens,
+password reset, compromised-password screening, request abuse controls,
+rate limits, enumeration-safe public errors, and public registration remain
+separate work.

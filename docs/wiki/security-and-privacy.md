@@ -15,7 +15,9 @@ Security controls must exist in code, configuration, permissions, tests and oper
 - Do not expose registration/login until credential handling, abuse controls, rate limits, enumeration-safe errors, and audit requirements are verified.
 - Do not add a pepper without secret-management, rotation and recovery design.
 
-The Identity adapter implementation now uses the application-owned PasswordHasher port and a concrete Argon2id Infrastructure adapter. It has separate hash and verify operations, bounded PHC validation, and a process-level concurrency limit. This does not complete authentication or public registration, and deployment-container benchmark evidence is still required before production capacity is claimed.
+The Identity adapter uses the application-owned PasswordHasher port and a concrete Argon2id Infrastructure adapter. New hashes use Argon2id v=19 with m=19456 KiB, t=2, p=1 and a 32-byte output. Verification validates stored PHC input against bounded, documented profiles before native work. A process-wide limiter allows at most two active operations and eight queued operations; further requests fail with a sanitized capacity error.
+
+CI verifies a real hash, correct-password verification, and wrong-password rejection inside the running Identity Bookworm container. This proves native runtime integration, not production throughput or capacity. Benchmark the deployment container and tune memory, CPU, request limits and queue capacity before production use. Authentication and public registration remain unimplemented.
 
 ## Authentication, authorization and tenancy
 
