@@ -9,6 +9,17 @@
   },
   "postCreateCommand": "bash .devcontainer/post-create.sh",
   "postStartCommand": "bash .devcontainer/post-start.sh",
-  "forwardPorts": [3000, 3001, 3002, 3003, 3004],
-  "remoteUser": "node"
+  "forwardPorts": [
+    3000,
+    3001,
+    3002,
+    3003,
+    3004
+  ],
+  "remoteUser": "node",
+  "privileged": true,
+  "init": true,
+  "mounts": [
+    "source=/var/lib/docker,target=/var/lib/docker,type=volume"
+  ]
 }
