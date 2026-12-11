@@ -61,6 +61,36 @@ jobs:
       - name: Start Identity PostgreSQL for application verification
         run: docker compose up --detach --wait --wait-timeout 120 postgres
 
+      - name: Verify Argon2id native hashing in the Identity Bookworm container
+        run: |
+          docker compose exec -T identity node -e '
+            const argon2 = require("argon2");
+            (async () => {
+              const password = "container-smoke-password";
+              const encoded = await argon2.hash(password, {
+                type: argon2.argon2id,
+                version: 19,
+                memoryCost: 19456,
+                timeCost: 2,
+                parallelism: 1,
+                hashLength: 32,
+              });
+              if (!encoded.startsWith("$argon2id$v=19$")) {
+                throw new Error("Unexpected Argon2id PHC output");
+              }
+              if (!(await argon2.verify(encoded, password))) {
+                throw new Error("Argon2id matching-password verification failed");
+              }
+              if (await argon2.verify(encoded, "different-password")) {
+                throw new Error("Argon2id accepted a different password");
+              }
+              console.log("PASS Argon2id native hash/verify inside Identity container");
+            })().catch(() => {
+              console.error("FAIL Argon2id native container smoke");
+              process.exit(1);
+            });
+          '
+
       - name: Verify Identity PostgreSQL role isolation
         run: bash scripts/ci/smoke-postgres-identity-isolation.sh
 

@@ -62,6 +62,24 @@ Then validate the full container stack and database boundaries:
 ```bash
 docker compose config --quiet
 docker compose up --detach --build --wait --wait-timeout 240
+docker compose exec -T identity node -e '
+  const argon2 = require("argon2");
+  (async () => {
+    const password = "container-smoke-password";
+    const encoded = await argon2.hash(password, {
+      type: argon2.argon2id,
+      version: 19,
+      memoryCost: 19456,
+      timeCost: 2,
+      parallelism: 1,
+      hashLength: 32,
+    });
+    if (!encoded.startsWith("$argon2id$v=19$")) throw new Error("Unexpected PHC output");
+    if (!(await argon2.verify(encoded, password))) throw new Error("Verification failed");
+    if (await argon2.verify(encoded, "different-password")) throw new Error("Wrong password matched");
+    console.log("PASS Argon2id native hash/verify inside Identity container");
+  })().catch(() => process.exit(1));
+'
 bash scripts/ci/smoke-postgres-identity-isolation.sh
 bash scripts/ci/smoke-postgres-identity-repository.sh
 npm run smoke:compose
