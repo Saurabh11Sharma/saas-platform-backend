@@ -1713,7 +1713,6 @@ the password-hashing and HTTP abuse-control requirements are also verified.
 - **Security and scope boundaries:** Registration remains unexposed over HTTP. No concrete adaptive password hasher, compromised-password screening, registration request boundary, rate limiting, or token/session lifecycle is claimed. Only Identity connects to `identity_db`; other services remain isolated. The runtime role is DML-only and does not own or create schema objects.
 - **Next priority:** Implement credential hashing and verification with a vetted adaptive algorithm, then add compromised-password screening and abuse controls before designing the registration HTTP boundary. Preserve the existing domain/application ports and do not return password hashes from public contracts.
 
-
 ## 2026-12-11 — Identity credential adapter merge and documentation reconciliation
 
 - **Feature completion:** PR [#25](https://github.com/Saurabh11Sharma/saas-platform-backend/pull/25) added the application-owned PasswordHasher verification operation and the Infrastructure Argon2id adapter with bounded PHC validation, sanitized failures, and a per-process operation limit. It was squash-merged to `main` as `cd76ec95416a9925a26487aff702023d41a21a4e`; Issue #21 closed automatically.
