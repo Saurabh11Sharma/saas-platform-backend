@@ -1,0 +1,77 @@
+# Architecture and Domain Model
+
+## Architectural style
+
+The platform is organized around bounded contexts and independently deployable services. Within each service, use Hexagonal Architecture and DDD where they make business invariants clearer.
+
+    Inbound adapter -> application use case -> domain model
+                             |
+                             v
+                     outbound application port
+                             |
+                             v
+                    infrastructure adapter
+                             |
+                       provider system
+
+The dependency direction is inward. Infrastructure and delivery frameworks are details at the edge. See [System Architecture](../architecture/system-architecture.md) and [Hexagonal Architecture](../architecture/hexagonal-and-adapters.md).
+
+## Domain-driven design guidance
+
+- Use the ubiquitous language of the business capability.
+- Model invariants inside aggregates/value objects, not in controllers or persistence code.
+- Keep aggregates small and transactional boundaries explicit.
+- Use domain services only when behavior does not naturally belong to an entity/value object.
+- Keep application use cases explicit and focused on orchestration.
+- Use domain events for facts meaningful within a bounded context; use versioned integration events for cross-service communication.
+- Do not create a service for each table/entity. Service boundaries follow independent business capability and ownership.
+
+## Target service ownership
+
+| Service | Owns | Current implementation |
+| --- | --- | --- |
+| Identity | Accounts, credentials, identity proof, sessions/token lifecycle | Domain/application registration foundation and PostgreSQL persistence; no public registration/auth API |
+| Tenant | Organizations, memberships, invitations, roles/permissions | Health-capable shell only |
+| Project | Projects, tasks, assignments, collaboration | Health-capable shell only |
+| Billing | Plans, subscriptions, invoices, entitlements, payment references | Health-capable shell only |
+| Gateway | External API edge, routing, authentication context and response composition | Liveness/readiness and downstream health aggregation only |
+| Web | Presentation and client experience | Planned |
+| Notification | Delivery preferences, templates, delivery attempts | Planned |
+| Audit | Security and business activity read model | Planned |
+
+Ownership is a target boundary, not a statement that each service is implemented.
+
+## Service boundaries
+
+- One service owns each business aggregate and its transactional persistence.
+- A service must not read or write another service's tables.
+- Synchronous requests use explicit APIs with timeouts and stable error contracts.
+- Asynchronous workflows use versioned integration events and idempotent consumers when a business case requires them.
+- Shared code must not expose private domain models or bypass service ownership.
+- Cross-service workflows need explicit consistency/recovery design; do not use distributed transactions by default.
+
+## Cross-cutting architecture
+
+- **Identity and access:** authentication establishes a trusted principal; the resource-owning service enforces authorization and tenant ownership.
+- **Configuration:** parsed and validated at service startup. Secrets are not committed or logged.
+- **Persistence:** repository ports express application needs; adapters contain data mapping, SQL and provider codes.
+- **Messaging:** define event schemas, outbox/inbox semantics, retries and dead-letter handling.
+- **Observability:** correlation context follows HTTP and message boundaries; sensitive values are redacted.
+- **Resilience:** explicit timeouts, bounded retries, idempotency and graceful shutdown.
+
+## Current example: Identity
+
+Identity currently demonstrates:
+- framework-independent EmailAddress and Identity domain types;
+- a RegisterIdentity application use case;
+- application-owned IdentityRepository and PasswordHasher ports;
+- a PostgreSQL repository adapter using postgres.js;
+- a versioned Identity-owned migration;
+- a dedicated runtime database role separate from schema ownership;
+- real PostgreSQL persistence/uniqueness integration testing in CI.
+
+The password-hashing implementation, verification operation, authentication, sessions, and public registration endpoint are not in the merged baseline. Do not treat the port as proof of a working hasher.
+
+## Boundaries to avoid
+
+Do not leak ORM entities or database row types into domain/application; import NestJS into domain/application; make a shared common package the owner of every domain type; use the gateway as the only authorization enforcement point; couple multiple services to one shared database schema; add a broker/plugin abstraction without a use case; or make use cases depend on environment variables/provider selection.

@@ -1,0 +1,60 @@
+# API, Events, and Service Integration
+
+## Service-to-service boundary
+
+A service exposes capabilities through explicit, versioned contracts. Do not import another service's implementation classes or query its database. The owning service remains authoritative for its data and authorization.
+
+## HTTP/API design
+
+When an API is introduced:
+- Define resource and use-case semantics before route syntax.
+- Publish an OpenAPI contract and version breaking changes deliberately.
+- Validate request shape, size, encoding, and semantic constraints at the inbound boundary.
+- Use consistent error envelopes without stack traces, SQL, vendor details or secrets.
+- Define pagination, filtering, sorting, rate limits and maximum payload sizes.
+- Set explicit connection/request/response timeouts.
+- Propagate correlation/trace context without trusting arbitrary identity claims.
+- Enforce authorization and tenant ownership inside the service that owns the resource.
+- Use idempotency keys for operations where client retries could duplicate side effects.
+
+The current Gateway exposes health endpoints/aggregation only. There is no public registration or general business API in the baseline.
+
+## Event design
+
+Use asynchronous messaging when a workflow benefits from decoupling, buffering, independent processing, or eventual consistency. RabbitMQ is the selected initial broker, but applications do not currently publish or consume messages.
+
+An integration event should include, where applicable:
+- globally unique event ID;
+- event type and schema version;
+- occurred-at timestamp in a defined format;
+- producer/service identity;
+- aggregate/entity identifier;
+- correlation and causation IDs;
+- tenant context derived from trusted service state;
+- minimal payload required by consumers.
+
+Events describe facts that happened, not commands disguised as facts. Avoid exposing internal aggregate shape and sensitive data.
+
+## Delivery semantics and reliability
+
+Assume at-least-once delivery. Consumers must be idempotent. Use an inbox/deduplication key for side effects and bounded retry with backoff/jitter. Route permanently invalid or exhausted messages to a dead-letter workflow with alerting and controlled replay.
+
+For reliable publication, use a transactional outbox so the business write and event record commit in the same local transaction. Avoid a dual-write that can persist data while losing the corresponding event.
+
+For cross-service business processes, use an explicit saga/process manager with timeout, compensation, and operator visibility. Do not introduce distributed transactions by default.
+
+## Contract evolution
+
+- Add fields in backward-compatible ways where possible.
+- Define default/optional semantics and enum evolution.
+- Version when meaning or structure breaks compatibility.
+- Keep old consumers working during rolling deployment.
+- Test producers and consumers against the contract/schema.
+- Store representative, non-sensitive contract fixtures.
+- Document deprecation windows and replay compatibility.
+
+## External provider adapters
+
+Payment, email, SMS, storage, search, and identity providers are separate capabilities. Define only operations a business use case needs. Keep provider types and webhook verification in infrastructure/transport boundaries. Verify signatures, timestamps, replay windows, idempotency and reconciliation before acting on provider callbacks.
+
+Do not select a vendor in a domain rule. The service composition root chooses the configured supported adapter.

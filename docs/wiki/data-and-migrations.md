@@ -1,0 +1,60 @@
+# Data Ownership, Persistence, and Migrations
+
+## Ownership rules
+
+- Each service owns its business data, schema, migrations, credentials, and persistence adapters.
+- No service reads or writes another service's database directly.
+- Cross-service data is obtained through an API or a versioned event that populates an explicitly owned local read model.
+- A shared database server may host multiple service databases, but database/schema/user permissions must preserve service isolation.
+- Cache and search/read models are derived data, not the source of truth for durable business records.
+
+## Repository and persistence boundaries
+
+The application owns the repository port. Infrastructure owns provider-specific clients, queries, mapping, migrations and error translation. Do not expose SQL rows, ORM types, database sessions, driver error objects, or connection details through application contracts.
+
+Repository contracts must state aggregate ownership, uniqueness/concurrency semantics, transaction boundaries, ordering/pagination guarantees, consistency expectations, retry/failure categories, and idempotency where relevant.
+
+Use database constraints for concurrency-sensitive invariants. A read-before-write check cannot guarantee uniqueness under concurrent requests.
+
+## Identity reference implementation
+
+Identity owns identity_db and the identity schema. The versioned migration is applied using a migration/owner principal. The process uses the least-privilege identity_app runtime role. PostgresIdentityRepository uses postgres.js, performs a parameterized insert, and maps only the known normalized-email unique constraint to the application conflict error.
+
+The database integration test proves persistence, generated identity fields, hash redaction, and concurrent duplicate-email handling. The separate role-isolation test proves access boundaries; it is not a substitute for repository integration.
+
+See [Identity PostgreSQL persistence](../identity-persistence.md).
+
+## Migration process
+
+For every schema change:
+1. State why the change is required and which service owns the data.
+2. Create a versioned migration in that service.
+3. Prefer additive, backward-compatible changes first.
+4. Apply and test migration against a disposable database with the intended migration role.
+5. Test application behavior against the migrated schema using the actual runtime role.
+6. Verify uniqueness, constraints, indexes, backfill correctness and concurrency.
+7. Document locks, expected duration, operational impact and rollback/forward-fix strategy.
+8. Ensure mixed-version compatibility during rolling deployments.
+9. Keep migration execution separate from normal runtime DML permissions.
+10. Record migration and CI evidence in the PR.
+
+Do not edit a migration already applied to shared environments unless an explicit safe repair policy exists. Add a follow-up migration.
+
+## Provider migration
+
+Switching PostgreSQL to another database provider is not only an adapter implementation. Review:
+- type and constraint mapping;
+- transaction isolation and locking behavior;
+- uniqueness/collation/normalization;
+- query and index semantics;
+- migration and backfill tooling;
+- data export/import and integrity reconciliation;
+- downtime or dual-write strategy;
+- rollback and provider decommissioning;
+- performance and cost under representative workload.
+
+Do not claim another data provider is supported until this work and its tests are complete.
+
+## Backups, retention and privacy
+
+Before production data exists, define backup/restore objectives, encryption, retention, legal deletion, export, audit retention and recovery testing. Avoid putting secrets or excessive personal data in event payloads, logs, caches or analytics stores. Every data domain needs a documented owner and retention rationale.
