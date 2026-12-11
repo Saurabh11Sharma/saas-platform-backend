@@ -30,7 +30,7 @@ It is the **single navigation point** for product and engineering knowledge. Foc
 | API Gateway, Identity, Tenant, Project, Billing processes | Runnable processes; business capability completeness varies |
 | Identity domain/application registration foundation       | Implemented and unit-tested                                 |
 | Identity-owned PostgreSQL persistence                     | Implemented and real-database integration-tested            |
-| Concrete adaptive password hashing                        | Not implemented in the merged baseline; tracked separately  |
+| Identity Argon2id password hashing and verification         | Implemented in Infrastructure; exact-head CI is the merge gate |
 | Public registration/authentication/session APIs           | Not implemented                                             |
 | Tenant membership and authorization                       | Planned                                                     |
 | Project and Billing business workflows                    | Planned                                                     |
