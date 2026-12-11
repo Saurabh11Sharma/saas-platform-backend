@@ -8,21 +8,22 @@ It is the **single navigation point** for product and engineering knowledge. Foc
 
 ## Start here
 
-| Audience / task                                          | Guide                                                                   |
-| -------------------------------------------------------- | ----------------------------------------------------------------------- |
-| New contributor or project overview                      | [Product and requirements](product-and-requirements.md)                 |
-| Keep business logic independent of technology            | [Technology and portability policy](technology-and-portability.md)      |
-| Understand bounded contexts and service responsibilities | [Architecture and domain model](architecture-and-domain-model.md)       |
-| Implement or review code                                 | [Coding and engineering standards](coding-and-engineering-standards.md) |
-| Decide what and how to test                              | [Testing and quality](testing-and-quality.md)                           |
-| Change schemas or data providers                         | [Data and migrations](data-and-migrations.md)                           |
-| Integrate services or external providers                 | [API, events, and integration](api-events-and-integration.md)           |
-| Design versioned HTTP API contracts                      | [HTTP API contract standards](../api/http-api-contract-standards.md)    |
-| Assess security and privacy                              | [Security and privacy](security-and-privacy.md)                         |
-| Operate and troubleshoot the platform                    | [Operations and observability](operations-and-observability.md)         |
-| Plan features, PRs, releases, and milestones             | [Project management and delivery](project-management-and-delivery.md)   |
-| Configure local/CI/production environments               | [Environments and deployment](environments-and-deployment.md)           |
-| Run common diagnostics                                   | [Runbooks](runbooks.md)                                                 |
+| Audience / task                                          | Guide                                                                                   |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| New contributor or project overview                      | [Product and requirements](product-and-requirements.md)                                 |
+| Keep business logic independent of technology            | [Technology and portability policy](technology-and-portability.md)                      |
+| Understand bounded contexts and service responsibilities | [Architecture and domain model](architecture-and-domain-model.md)                       |
+| Implement or review code                                 | [Coding and engineering standards](coding-and-engineering-standards.md)                 |
+| Decide what and how to test                              | [Testing and quality](testing-and-quality.md)                                           |
+| Change schemas or data providers                         | [Data and migrations](data-and-migrations.md)                                           |
+| Design reliable asynchronous workflows                   | [Reliable data and event delivery](../architecture/reliable-data-and-event-delivery.md) |
+| Integrate services or external providers                 | [API, events, and integration](api-events-and-integration.md)                           |
+| Design versioned HTTP API contracts                      | [HTTP API contract standards](../api/http-api-contract-standards.md)                    |
+| Assess security and privacy                              | [Security and privacy](security-and-privacy.md)                                         |
+| Operate and troubleshoot the platform                    | [Operations and observability](operations-and-observability.md)                         |
+| Plan features, PRs, releases, and milestones             | [Project management and delivery](project-management-and-delivery.md)                   |
+| Configure local/CI/production environments               | [Environments and deployment](environments-and-deployment.md)                           |
+| Run common diagnostics                                   | [Runbooks](runbooks.md)                                                                 |
 
 ## Current implementation snapshot
 
@@ -66,6 +67,7 @@ A planned provider, adapter, API, or service must be labelled planned until code
 - [System architecture](../architecture/system-architecture.md)
 - [Service boundaries](../architecture/service-boundaries.md)
 - [Hexagonal Architecture and Adapters](../architecture/hexagonal-and-adapters.md)
+- [Reliable Data and Event Delivery](../architecture/reliable-data-and-event-delivery.md)
 - [Architecture Decision Records](../architecture/decisions/README.md)
 - [HTTP API Contract Standards](../api/http-api-contract-standards.md)
 - [CI/CD guide](../ci-cd.md)

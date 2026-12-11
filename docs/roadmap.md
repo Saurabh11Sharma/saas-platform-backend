@@ -12,6 +12,7 @@ This roadmap separates verified implementation from target architecture. A check
 - **Identity password hashing — implemented and merged in PR #25:** application-owned hash/verify port, Infrastructure Argon2id adapter, standard PHC output, strict bounded PHC validation, sanitized operational/capacity errors, two active native operations and eight queued operations per process, and real hashing/verification/overload tests. Exact-head PR CI and post-merge `main` CI passed on Node 22.12.0, Node 26, and Docker Compose, including native hashing and verification inside the Identity Bookworm runtime container. Production capacity benchmarking remains required before production use.
 - **Hexagonal Architecture — adopted:** application-owned ports, infrastructure-owned adapters, explicit composition roots, provider-specific integration tests, and no arbitrary runtime plugin loader. See [ADR-0004](architecture/decisions/0004-hexagonal-architecture-and-adapter-selection.md).
 - **HTTP API contract policy — adopted (documentation only):** OpenAPI 3.2.1 for service-owned HTTP contracts, RFC 9457 Problem Details for errors, and a major-version `/api/v1` route convention. No public Identity/business API or OpenAPI contract file exists yet. See [ADR-0005](architecture/decisions/0005-http-api-contracts-and-error-semantics.md) and the [HTTP API Contract Standards](api/http-api-contract-standards.md).
+- **Reliable event delivery policy — adopted as target guidance (documentation only):** at-least-once processing, service-owned transactional outbox/inbox, idempotent consumers, bounded retries, dead-letter handling, explicit replay, and compatibility rules. No application publisher, consumer, outbox, inbox, or replay worker exists. See [ADR-0006](architecture/decisions/0006-reliable-event-delivery.md) and [Reliable Data and Event Delivery](architecture/reliable-data-and-event-delivery.md).
 - **Codespaces environment — added and manually validated:** Node 22 Bookworm development container, pinned npm, Docker-in-Docker, dependency installation, unit/build checks, database isolation/persistence checks, and Compose smoke checks. The current exact-head PR and post-merge `main` CI runs passed; future changes remain subject to the same gates.
 - **Engineering handbook — documented in this change:** source-controlled wiki covering product scope, technology policy, architecture, coding, testing, security, data, integration, operations, environments, and project delivery. This does not claim planned application capabilities are implemented.
 
@@ -57,7 +58,11 @@ Add Project and Billing workflows only when bounded contexts, persistence needs,
 
 Introduce versioned contracts, outbox/inbox, idempotent consumers, bounded retries, dead-letter handling, schema evolution, and replay/operations procedures around real business workflows.
 
-### 6. Operations and delivery maturity
+### 6. Reliable data and asynchronous integration design
+
+The target architecture and release gate are documented in [Reliable Data and Event Delivery](architecture/reliable-data-and-event-delivery.md) and [ADR-0006](architecture/decisions/0006-reliable-event-delivery.md). Implementation remains deferred until a real producer/consumer workflow is selected. The first vertical slice must include service-owned outbox/inbox persistence, broker confirms and acknowledgements, idempotency, bounded retry/DLQ/replay, contract compatibility, migration/retention policy, integration tests, and operational ownership. RabbitMQ is currently infrastructure only.
+
+### 7. Operations and delivery maturity
 
 Add structured logs, correlation/trace propagation, OpenTelemetry, metrics/dashboards, SLOs, alerting, runbooks, load/security testing, infrastructure-as-code, release/rollback design, and deployment only after environment and cost controls exist.
 

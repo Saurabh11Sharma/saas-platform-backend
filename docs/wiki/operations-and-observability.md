@@ -44,3 +44,11 @@ Define SLIs/SLOs before production traffic. Typical indicators include successfu
 Every incident should record impact and affected tenants/capabilities; detection and resolution times; timeline/evidence; mitigation/recovery actions; root/contributing causes; data/security impact; follow-up work with owner and due date; and lessons incorporated into tests, alerts, and runbooks.
 
 See [Runbooks](runbooks.md) for current local diagnostics. Production incident management is a target process and must be operationalized before deployment.
+
+## Messaging operations (future capability)
+
+Before a producer/consumer workflow is production-capable, its runbook must cover outbox backlog and oldest pending age, broker publish-confirm failures, queue depth and oldest message age, consumer lag, redelivery/retry counts, dead-letter volume, schema rejection, and idempotency hits. Define alert ownership and thresholds, bounded retry/backoff, poison-message handling, access-controlled dead-letter retention, and an auditable replay procedure.
+
+A restore plan must include service database outbox/inbox state, broker topology and persistent messages, schema versions, and external-provider reconciliation. Test duplicate delivery and crash points before relying on recovery behavior. RabbitMQ's presence and health in local Compose do not establish application-level messaging readiness. No application publisher/consumer, dashboards, or messaging alerts are currently implemented.
+
+See [Reliable Data and Event Delivery](../architecture/reliable-data-and-event-delivery.md) and [ADR-0006](../architecture/decisions/0006-reliable-event-delivery.md).
