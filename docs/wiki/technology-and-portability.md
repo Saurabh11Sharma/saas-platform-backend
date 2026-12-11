@@ -8,6 +8,10 @@ Domain rules should describe the product, not the database, cloud vendor, web fr
 
 This achieves meaningful technology independence without pretending that every provider has identical behavior.
 
+**There is no platform-wide mandatory vendor stack for future services.** Provider choices are made per capability and service, based on actual requirements. The inventory below records what the repository currently runs or has selected for its initial local environment; it is not a mandate for new services and does not imply that a listed container is integrated with application code.
+
+Hexagonal Architecture isolates infrastructure choices; it does not make every layer freely swappable. The current application code is written in TypeScript for Node.js and uses NestJS at its process boundaries. Replacing the language/runtime or HTTP framework requires a service-level implementation/migration. Replacing a database, broker, or cloud provider requires a compatible adapter plus any necessary data/protocol migration and operational verification. A configuration toggle is appropriate only between implementations that have actually been built and tested.
+
 ## Four levels of technology relationship
 
 | Level                     | Meaning                                                    | Example                                      |
@@ -19,7 +23,7 @@ This achieves meaningful technology independence without pretending that every p
 
 A technology must not leak upward. Domain and application modules should not import database clients, ORM entities, NestJS decorators, SDK types, transport request objects, provider exceptions, or environment variables.
 
-## Current provider inventory
+## Observed repository implementation inventory (not a target-stack mandate)
 
 | Capability                           | Current selected implementation | Actual evidence/status                                       | Replacement rule                                                                                                                |
 | ------------------------------------ | ------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -33,7 +37,7 @@ A technology must not leak upward. Domain and application modules should not imp
 | Cloud                                | AWS                             | Candidate target only                                        | Cloud adapters, IAM, network, data migration, observability and IaC require separate verified work                              |
 | Email, SMS, payments, object storage | No provider selected            | No application adapter exists                                | Define a purpose-specific port when the first use case is accepted                                                              |
 
-The presence of a container, package, documentation link, or environment variable does not mean a provider is supported by application code.
+The presence of a container, package, documentation link, or environment variable does not mean a provider is supported by application code. New services are not required to adopt these current choices; select their implementation from the capability's consistency, query, latency, throughput, security, cost, team, and operational requirements.
 
 ## How to add a replaceable provider
 
