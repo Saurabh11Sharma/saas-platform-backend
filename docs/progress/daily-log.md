@@ -1752,3 +1752,11 @@ the password-hashing and HTTP abuse-control requirements are also verified.
 - **Current-state boundary:** Documentation only. No backup scheduler, managed backup destination, encryption/key management, WAL archiving/PITR, retention job, monitoring, or production restore drill was configured. The Compose volume remains local persistent storage, not a backup. No application code or database schema changed.
 - **Validation:** Exact-head CI will validate documentation formatting and the existing Node/Compose checks. No local backup or restore was executed; the commands are documented for user-run local synthetic data only.
 - **Next priority:** Add a service operational-readiness/release checklist and an incident response runbook with explicit owner, evidence, rollback, and recovery gates before any staging/production deployment is considered.
+
+## 2026-12-11 — Release-readiness evidence gate
+
+- **Focus:** Add an operational review control after the local backup/recovery guidance, without implying that a release pipeline or production operations exist.
+- **Changed:** Added an evidence-based release-readiness table to `docs/wiki/operations-and-observability.md`. It requires explicit ownership, security/privacy, configuration/supply-chain, runtime health, observability, reliability, data protection, release/rollback, and operational acceptance evidence. Missing evidence is a blocker; critical gaps cannot be hidden by an aggregate score.
+- **Commit:** `70662d0692cf2c66758539bac745d56dc4b0fbd2` — release-readiness gate.
+- **Validation:** GitHub Contents API accepted the documentation update on the shared branch. No local Prettier, Markdown-link, unit, build, database, or container command was executed. Exact-head CI must validate the branch before merge.
+- **Scope boundary:** Documentation only. No application code, deployment workflow, credentials, cloud resources, monitoring, release approval mechanism, or rollback implementation was added. Production CD remains disabled.
