@@ -69,7 +69,6 @@ Use expand/contract migrations and preserve old/new application compatibility du
 
 See [Reliable Data and Event Delivery](../architecture/reliable-data-and-event-delivery.md) and [ADR-0006](../architecture/decisions/0006-reliable-event-delivery.md). These are target design rules; no application publisher, consumer, outbox, or inbox is currently implemented.
 
-
 ## Backup and restore
 
 The local Identity PostgreSQL database can be exported with a custom-format logical dump and restored into a separate validation database. Store dumps outside the repository and use synthetic data only. The documented command intentionally excludes database object ownership and grants; role provisioning and runtime permissions must be recreated and verified separately.

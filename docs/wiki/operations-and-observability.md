@@ -53,7 +53,6 @@ A restore plan must include service database outbox/inbox state, broker topology
 
 See [Reliable Data and Event Delivery](../architecture/reliable-data-and-event-delivery.md) and [ADR-0006](../architecture/decisions/0006-reliable-event-delivery.md).
 
-
 ## Backup and recovery readiness
 
 The local PostgreSQL named volume is persistent across ordinary Compose teardown, but it is not a backup. No scheduled backup, managed backup destination, encryption/key-management workflow, WAL archive/PITR, retention policy, or restore drill is configured. CI databases are disposable and removed after each run.

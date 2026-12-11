@@ -17,7 +17,7 @@ It is the **single navigation point** for product and engineering knowledge. Foc
 | Decide what and how to test                              | [Testing and quality](testing-and-quality.md)                                           |
 | Change schemas or data providers                         | [Data and migrations](data-and-migrations.md)                                           |
 | Design reliable asynchronous workflows                   | [Reliable data and event delivery](../architecture/reliable-data-and-event-delivery.md) |
-| Plan database backup and recovery                         | [Backup and recovery](backup-and-recovery.md)                                           |
+| Plan database backup and recovery                        | [Backup and recovery](backup-and-recovery.md)                                           |
 | Integrate services or external providers                 | [API, events, and integration](api-events-and-integration.md)                           |
 | Design versioned HTTP API contracts                      | [HTTP API contract standards](../api/http-api-contract-standards.md)                    |
 | Assess security and privacy                              | [Security and privacy](security-and-privacy.md)                                         |

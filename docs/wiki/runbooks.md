@@ -78,7 +78,6 @@ When handing off a blocker, include exact command and environment (Node/npm/Dock
 
 Never paste passwords, tokens, cookies, private keys, or customer data into an issue or chat.
 
-
 ## 8. Local Identity backup and restore validation
 
 The repository documents a safe local-only PostgreSQL backup and restore check in [Backup and Recovery](backup-and-recovery.md). It stores custom-format dumps outside the repository, restores into a separate validation database, and does not overwrite identity_db. Use synthetic local data only. This is not a configured backup schedule or production recovery procedure.

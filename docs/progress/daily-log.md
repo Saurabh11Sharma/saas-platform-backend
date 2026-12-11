@@ -1745,7 +1745,6 @@ the password-hashing and HTTP abuse-control requirements are also verified.
 - **Validation:** Submitted through a dedicated documentation branch; exact-head GitHub Actions validation is required before merge. No claim of local test execution is made.
 - **Next priority:** Continue Issue #22 with data recovery/backup runbooks and operational readiness criteria, then revisit the first real event workflow only when its business producer/consumer and consistency requirements are approved.
 
-
 ## 2026-12-11 — Backup and recovery documentation
 
 - **Focus:** Document a safe, reproducible local Identity PostgreSQL backup/restore validation path and define production recovery gates under Issue #22.
