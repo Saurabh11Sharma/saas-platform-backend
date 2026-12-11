@@ -77,3 +77,9 @@ Use docker compose logs before teardown when investigating a failure. The Identi
 When handing off a blocker, include exact command and environment (Node/npm/Docker); exact branch and commit SHA; full error output with secrets redacted; whether failure reproduces after clean install/build; relevant container logs and CI run link; and whether local state/data was changed.
 
 Never paste passwords, tokens, cookies, private keys, or customer data into an issue or chat.
+
+## 8. Local Identity backup and restore validation
+
+The repository documents a safe local-only PostgreSQL backup and restore check in [Backup and Recovery](backup-and-recovery.md). It stores custom-format dumps outside the repository, restores into a separate validation database, and does not overwrite identity_db. Use synthetic local data only. This is not a configured backup schedule or production recovery procedure.
+
+Do not remove the Compose PostgreSQL volume as a substitute for backup. A normal docker compose down retains the named volume; docker compose down --volumes deletes it. The latter is destructive and must only be used when all data in the selected local project volume is intentionally disposable.

@@ -52,3 +52,11 @@ Before a producer/consumer workflow is production-capable, its runbook must cove
 A restore plan must include service database outbox/inbox state, broker topology and persistent messages, schema versions, and external-provider reconciliation. Test duplicate delivery and crash points before relying on recovery behavior. RabbitMQ's presence and health in local Compose do not establish application-level messaging readiness. No application publisher/consumer, dashboards, or messaging alerts are currently implemented.
 
 See [Reliable Data and Event Delivery](../architecture/reliable-data-and-event-delivery.md) and [ADR-0006](../architecture/decisions/0006-reliable-event-delivery.md).
+
+## Backup and recovery readiness
+
+The local PostgreSQL named volume is persistent across ordinary Compose teardown, but it is not a backup. No scheduled backup, managed backup destination, encryption/key-management workflow, WAL archive/PITR, retention policy, or restore drill is configured. CI databases are disposable and removed after each run.
+
+Before production, each service owner must approve RPO/RTO, backup frequency and method, off-boundary storage, encryption/key recovery, retention/deletion rules, backup monitoring, restore validation, and incident ownership. Recovery must include schema/role provisioning and, when messaging is implemented, outbox/inbox, broker state, and external-provider reconciliation.
+
+See [Backup and Recovery](backup-and-recovery.md) for the local Identity-only validation procedure and future production gates. The local procedure is not a production backup service.
