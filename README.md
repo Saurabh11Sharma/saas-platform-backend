@@ -1,149 +1,135 @@
-# SaaS Platform — Technology-Independent Distributed Systems Reference
+# SaaS Platform
 
-A public reference implementation for a multi-tenant SaaS platform. The project is being built around stable business capabilities, explicit service boundaries, replaceable infrastructure adapters, and evidence-based operations.
+A public, evolving reference implementation for a secure, multi-tenant SaaS platform built around business capabilities, independently owned services, and replaceable infrastructure.
 
-**The architecture is the long-lived contract; technology choices are implementations of that contract.** Hexagonal Architecture (Ports and Adapters) keeps business rules independent from web frameworks, databases, brokers, cloud vendors, and external providers wherever those are integration choices. Application-owned ports describe capabilities, infrastructure adapters implement them, and each service composition root selects and wires supported implementations.
+> **Design principle:** business rules define what the platform does. Technology choices define how a service delivers those capabilities. The architecture keeps those concerns separate; it does not pretend that every database, runtime, or cloud provider is interchangeable without engineering work.
 
-This does not promise arbitrary provider interchangeability through one environment variable. A real provider swap requires a compatible adapter, tests, migration and operational evidence. The project does not use a speculative universal plugin loader.
+## What this project is
 
-> **Implementation status:** the API Gateway and Identity, Tenant, Project, and Billing NestJS processes are runnable. Identity has a framework-independent registration domain/application slice and service-owned PostgreSQL persistence through a postgres.js adapter. The concrete password-hashing adapter, public registration endpoint, remaining business APIs, application messaging integrations, Web, Audit, Notification, OpenTelemetry instrumentation, infrastructure-as-code, and production deployment remain outstanding. See the [delivery roadmap](docs/roadmap.md).
+- A practical reference for service boundaries, domain modelling, and distributed-system engineering.
+- A capability-first architecture using Hexagonal Architecture (Ports and Adapters).
+- A service-owned data model: a service never reads or writes another service's database.
+- A documented engineering process covering design, implementation, testing, security, operations, and delivery.
+- A working codebase whose roadmap distinguishes implemented features from planned capabilities.
 
-## Start here — project handbook
+## Start here
 
-The source-controlled [Project Engineering Wiki](docs/wiki/README.md) is the central guide for product scope, architecture, technology policy, coding, testing, security, data, operations, delivery, and project management.
+New to the repository? Follow this sequence:
 
-| Need                                           | Read                                                                                          |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Understand the project and current status      | [Product and requirements](docs/wiki/product-and-requirements.md)                             |
-| Avoid hard-coupling to a provider              | [Technology and portability policy](docs/wiki/technology-and-portability.md)                  |
-| Understand ports, adapters, provider selection | [Hexagonal Architecture guide](docs/architecture/hexagonal-and-adapters.md)                   |
-| Understand services and domain ownership       | [Architecture and domain model](docs/wiki/architecture-and-domain-model.md)                   |
-| Write or review code                           | [Coding standards](docs/wiki/coding-and-engineering-standards.md)                             |
-| Design tests and quality gates                 | [Testing strategy](docs/wiki/testing-and-quality.md)                                          |
-| Handle data, migrations, and persistence       | [Data and migrations](docs/wiki/data-and-migrations.md)                                       |
-| Design APIs and asynchronous integration       | [API and event contracts](docs/wiki/api-events-and-integration.md)                            |
-| Assess security and privacy                    | [Security and privacy](docs/wiki/security-and-privacy.md)                                     |
-| Operate and troubleshoot                       | [Operations](docs/wiki/operations-and-observability.md) and [runbooks](docs/wiki/runbooks.md) |
-| Plan work, PRs, releases, and milestones       | [Project management and delivery](docs/wiki/project-management-and-delivery.md)               |
+1. **Understand the product:** [Product scope and requirements](docs/wiki/product-and-requirements.md).
+2. **Understand the architecture:** [Architecture and domain model](docs/wiki/architecture-and-domain-model.md).
+3. **Understand technology independence:** [Technology and portability policy](docs/wiki/technology-and-portability.md) and [Hexagonal Architecture](docs/architecture/hexagonal-and-adapters.md).
+4. **Set up your environment:** [Codespaces guide](docs/development/codespaces.md) or the [local development steps](#quick-start).
+5. **Learn how to contribute:** [Contributing guide](CONTRIBUTING.md) and [coding standards](docs/wiki/coding-and-engineering-standards.md).
+6. **Verify changes:** [Testing and quality strategy](docs/wiki/testing-and-quality.md).
+7. **Find the next work:** [Delivery roadmap](docs/roadmap.md).
 
-## Technology policy: capability first, provider second
+The [Project Engineering Wiki](docs/wiki/README.md) is the handbook index. It links product management, architecture, coding, testing, security, data, APIs/events, operations, runbooks, environments, and delivery templates.
 
-The table describes current choices and status, not a mandatory stack every service must use.
+## Technology independence
 
-| Capability                        | Current implementation or candidate                         | Status and portability boundary                                                                         |
-| --------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Business rules and use cases      | Domain model, application services, application-owned ports | Implemented in Identity; no infrastructure SDKs or framework decorators in the core                     |
-| Service runtime and language      | Node.js and TypeScript                                      | Current repository implementation and CI baseline; changing language/runtime is a service migration     |
-| HTTP application framework        | NestJS                                                      | Current Gateway and backend service processes; framework-specific code stays outside domain/application |
-| Web presentation                  | Next.js and React                                           | Target choice; Web workspace is not implemented                                                         |
-| Transactional persistence         | PostgreSQL through postgres.js                              | Implemented for Identity only; each service owns its database, migrations, credentials, and adapter     |
-| Document/read model               | MongoDB                                                     | Local infrastructure only; no backend application adapter yet                                           |
-| Cache/ephemeral coordination      | Redis                                                       | Local infrastructure only; no backend application adapter yet                                           |
-| Asynchronous messaging            | RabbitMQ                                                    | Selected initial broker and local infrastructure; no application publisher/consumer yet                 |
-| External storage, email, payments | Capability-specific ports when a real use case exists       | No concrete provider selected or integrated                                                             |
-| Cloud/runtime                     | AWS is a possible deployment target                         | No infrastructure-as-code or production deployment configured                                           |
-| Quality automation                | GitHub Actions, npm, TypeScript, node:test, Prettier        | CI implemented; lint, broader security scans, contract/E2E/load suites remain future work               |
+There is **no platform-wide mandatory vendor stack** for future services. Choose an implementation for each capability based on its requirements, then isolate provider-specific code behind explicit boundaries.
 
-A port does not make providers semantically identical. A second provider is supported only after implementation, configuration validation, shared conformance tests, provider-specific integration tests, security/performance review, and operational documentation. See the [technology policy](docs/wiki/technology-and-portability.md) and [ADR-0004](docs/architecture/decisions/0004-hexagonal-architecture-and-adapter-selection.md).
+- Domain and Application own business rules and capability-oriented ports.
+- Infrastructure contains database, broker, cloud, framework, and vendor adapters.
+- Inbound adapters translate HTTP, messaging, jobs, or CLI input into application calls.
+- Each service composition root validates configuration and wires its supported implementations.
+- Provider selection is explicit and allow-listed. A selector is introduced only when multiple implementations are genuinely supported.
+- A provider change requires adapter implementation, compatibility/conformance tests, migration where needed, security/performance checks, and operational evidence.
+
+This is **not** a universal runtime plugin loader. Hexagonal Architecture does not make a TypeScript service runnable on another programming language by changing a setting. Replacing a language/runtime or a provider with different data or delivery semantics is a service migration. See [ADR-0004](docs/architecture/decisions/0004-hexagonal-architecture-and-adapter-selection.md).
+
+The repository currently contains TypeScript/Node.js and NestJS applications, with PostgreSQL persistence implemented for Identity. These are facts about the existing code, **not a requirement that every future service use the same technology**. Other infrastructure containers or target technologies are not considered application integrations until working adapters and tests exist. See the [current implementation status](docs/roadmap.md).
 
 ## Architecture at a glance
 
-    Web / external clients
-             |
-             v
-    Driving adapters (HTTP, events, jobs, CLI)
-             |
-             v
-    Application use cases ---- application-owned outbound ports
-             |                              |
-             v                              v
-         Domain model             Infrastructure adapters
-                                      |   |   |   |
-                                     SQL Broker Cloud Vendor
-                                      |
-                            Service-local composition root
+```text
+                 External clients / Web
+                           |
+                    Inbound adapters
+                 (HTTP / events / jobs)
+                           |
+                    Application layer
+                    use cases + ports
+                       /       \
+                      /         \
+              Domain model   Outbound ports
+                                  |
+                         Infrastructure adapters
+                       (data / broker / cloud / vendor)
+                                  |
+                        Service composition root
+```
 
-Within a service, dependencies point inward: domain and application code do not import NestJS, ORM models, database drivers, broker SDKs, cloud SDKs, or vendor-specific errors. The composition root wires concrete adapters. Across service boundaries, use versioned HTTP or event contracts; do not share internal classes or query another service's database.
+Dependencies point inward. Business rules do not import framework decorators, transport DTOs, database clients, ORM entities, broker SDKs, cloud SDKs, or vendor exceptions. Services communicate through versioned contracts—not shared internal classes or another service's database.
 
-Target topology: Web → API Gateway/BFF → independently deployable bounded-context services → service-owned data stores. RabbitMQ is the initial asynchronous broker choice. This is a target topology, not evidence that every component is implemented.
+## Current implementation
 
-## Current runnable services
+The runnable baseline includes the API Gateway and Identity, Tenant, Project, and Billing service processes. Identity has a tested domain/application registration foundation and service-owned PostgreSQL persistence. The other business services are currently shells.
 
-- **API Gateway / BFF — partial:** NestJS process with liveness/readiness and bounded-timeout aggregate downstream health checks. Business routing, authentication context, rate limiting, and frontend composition are not implemented.
-- **Identity — partial:** framework-independent EmailAddress and Identity domain models, redaction-safe PasswordHash, RegisterIdentity use case, and outbound repository/hasher ports. Identity owns identity_db, a versioned migration, and a parameterized postgres.js repository adapter. CI executes real PostgreSQL persistence and duplicate-email integration tests. A concrete adaptive password hasher, public registration endpoint, and session/token lifecycle are not implemented.
-- **Tenant — service shell:** health endpoints only; memberships, roles, authorization, and persistence are not implemented.
-- **Project — service shell:** health endpoints only; project/task workflows, authorization, and persistence are not implemented.
-- **Billing — service shell:** health endpoints only; subscriptions, payment-provider integration, and persistence are not implemented.
-- **Web, Notification, Audit — planned:** no runnable workspace or application integration yet.
+The concrete password hasher, public registration/authentication flows, most business workflows, application-level messaging, Web, Audit, Notification, full observability, infrastructure-as-code, and production deployment are not yet implemented. Do not infer feature completeness from a container, package, port, or design document.
 
-## Repository layout
+For exact status and next milestones, see the [delivery roadmap](docs/roadmap.md).
 
-    apps/
-      gateway/                  # API Gateway process and inbound adapters
-      services/
-        identity/               # Identity domain, application, ports, infrastructure
-        tenant/                 # Tenant service shell
-        project/                # Project service shell
-        billing/                # Billing service shell
-    infra/
-      docker/                   # Current local container build and database bootstrap
-    docs/
-      architecture/             # System architecture and decision records
-      wiki/                     # Source-controlled project engineering handbook
-      progress/                 # Append-only engineering history
-    scripts/
-      ci/                       # Integration and smoke checks
+## Quick start
 
-## Architectural principles
+**Prerequisites:** Node.js 22.12.0 or newer, npm 11.6.2, and Docker with the Compose plugin. A ready-to-use environment is available through [GitHub Codespaces](docs/development/codespaces.md).
 
-1. **Business capabilities first:** model bounded contexts and use cases before choosing providers.
-2. **Dependency rule:** domain/application remain independent of delivery frameworks and infrastructure SDKs.
-3. **Explicit ports:** application-owned contracts describe only required capabilities and semantics.
-4. **Replaceable adapters:** provider-specific code lives in infrastructure and is selected at a service composition root.
-5. **No speculative plugin platform:** no generic registries, arbitrary dynamic imports, or customer-executable runtime without a real requirement and threat model.
-6. **Service-owned data:** each service controls its database, migrations, credentials, and schema evolution.
-7. **Versioned integration contracts:** explicit HTTP and event schemas, idempotency, bounded retries, and compatibility policy.
-8. **Tenant isolation:** derive tenant context from verified identity and authorize at the service that owns the resource.
-9. **Security by default:** least privilege, safe credential handling, secret management, and auditable privileged actions.
-10. **Evidence-based delivery:** a roadmap item is complete only when implementation, tests, documentation, and CI evidence support it.
+```bash
+npm ci --no-audit --no-fund
+npm run format:check
+npm run typecheck
+npm run build
+npm test
+```
 
-## Local development
+Run the complete local integration environment:
 
-Use Node.js 22.12.0 or newer and npm 11.6.2.
+```bash
+docker compose config --quiet
+docker compose up --detach --build --wait --wait-timeout 240
+bash scripts/ci/smoke-postgres-identity-isolation.sh
+bash scripts/ci/smoke-postgres-identity-repository.sh
+npm run smoke:compose
+docker compose down
+```
 
-    npm ci --no-audit --no-fund
-    npm run format:check
-    npm run typecheck
-    npm run build
-    npm test
-    npm audit --audit-level=high
+For the standalone service readiness check, start PostgreSQL and provide Identity's local database configuration first. The exact commands and troubleshooting steps are in the [Codespaces guide](docs/development/codespaces.md) and [runbooks](docs/wiki/runbooks.md).
 
-Identity readiness requires PostgreSQL configuration. Start PostgreSQL before the standalone process smoke check:
+The default database credentials are disposable local-development values only. Never reuse them in shared or production environments.
 
-    docker compose up --detach --wait --wait-timeout 120 postgres
+## Repository map
 
-    IDENTITY_DB_HOST=127.0.0.1 IDENTITY_DB_PORT=5432 IDENTITY_DB_NAME=identity_db IDENTITY_DB_USER=identity_app IDENTITY_DB_PASSWORD=change_me_for_local_development IDENTITY_DB_SSL=false npm run smoke:services
+| Path | Purpose |
+| --- | --- |
+| `apps/gateway` | API Gateway process |
+| `apps/services` | Independently owned service applications |
+| `infra` | Local infrastructure and container configuration |
+| `scripts/ci` | Integration and smoke-test scripts |
+| `docs/architecture` | Architecture guidance and decision records |
+| `docs/wiki` | Project Engineering Wiki |
+| `docs/progress` | Append-only engineering history |
 
-    docker compose down
+## Engineering standards
 
-For the complete container and database verification:
+- Keep business logic independent from infrastructure and delivery frameworks.
+- Define narrow ports for real application needs; avoid speculative abstractions.
+- Keep provider-specific code inside infrastructure adapters.
+- Preserve service-owned data and enforce tenant isolation at the owning service.
+- Test behavior at the appropriate level: unit, integration, contract, and end-to-end.
+- Treat security, privacy, operability, and compatibility as design requirements.
+- Update documentation and roadmap status with evidence, not assumptions.
+- Require green exact-head CI before merging changes.
 
-    docker compose config --quiet
-    docker compose up --detach --build --wait --wait-timeout 240
-    bash scripts/ci/smoke-postgres-identity-isolation.sh
-    bash scripts/ci/smoke-postgres-identity-repository.sh
-    npm run smoke:compose
-    docker compose down
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a change. The [Project Engineering Wiki](docs/wiki/README.md) contains the full coding, testing, security, project-management, and operations guidance.
 
-Default credentials are disposable local-development values only. Never use them outside an isolated local environment. See [Codespaces setup](docs/development/codespaces.md), [Identity persistence](docs/identity-persistence.md), and the [runbooks](docs/wiki/runbooks.md).
+## Project governance
 
-## Engineering, roadmap, and governance
+- [Project Engineering Wiki](docs/wiki/README.md) — handbook and navigation.
+- [Delivery roadmap](docs/roadmap.md) — verified status, priorities, and acceptance criteria.
+- [Architecture Decision Records](docs/architecture/decisions/README.md) — decisions and trade-offs.
+- [CI/CD guide](docs/ci-cd.md) — implemented checks and delivery boundaries.
+- [Development standards](docs/development-standards.md) — concise engineering rules.
+- [Engineering daily log](docs/progress/daily-log.md) — chronological implementation and validation record.
 
-- [Project Engineering Wiki](docs/wiki/README.md) — single navigation point for the project.
-- [Architecture Decision Records](docs/architecture/decisions/README.md) — durable architecture decisions and alternatives.
-- [Delivery roadmap](docs/roadmap.md) — verified current state, milestones, and acceptance criteria.
-- [Development standards](docs/development-standards.md) — concise repository coding rules.
-- [CI/CD guide](docs/ci-cd.md) — implemented CI gates and explicit deployment limitations.
-- [Engineering daily log](docs/progress/daily-log.md) — chronological record of work and validation evidence.
-
-Production deployment is intentionally disabled until infrastructure, security, cost controls, release approvals, rollback, and operational ownership are designed and verified.
+Production deployment is intentionally out of scope until security, infrastructure, cost controls, release approvals, rollback, and operational ownership are designed and verified.
