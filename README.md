@@ -100,15 +100,15 @@ The default database credentials are disposable local-development values only. N
 
 ## Repository map
 
-| Path | Purpose |
-| --- | --- |
-| `apps/gateway` | API Gateway process |
-| `apps/services` | Independently owned service applications |
-| `infra` | Local infrastructure and container configuration |
-| `scripts/ci` | Integration and smoke-test scripts |
-| `docs/architecture` | Architecture guidance and decision records |
-| `docs/wiki` | Project Engineering Wiki |
-| `docs/progress` | Append-only engineering history |
+| Path                | Purpose                                          |
+| ------------------- | ------------------------------------------------ |
+| `apps/gateway`      | API Gateway process                              |
+| `apps/services`     | Independently owned service applications         |
+| `infra`             | Local infrastructure and container configuration |
+| `scripts/ci`        | Integration and smoke-test scripts               |
+| `docs/architecture` | Architecture guidance and decision records       |
+| `docs/wiki`         | Project Engineering Wiki                         |
+| `docs/progress`     | Append-only engineering history                  |
 
 ## Engineering standards
 
