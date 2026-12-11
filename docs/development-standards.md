@@ -1,41 +1,46 @@
 # Development Standards
 
-## TypeScript and quality
+This file is the concise repository-level ruleset. The [Project Engineering Wiki](wiki/README.md) contains the expanded coding, testing, security, delivery, and operations handbook.
 
-- Enable strict TypeScript options; avoid any and unsafe casts.
-- Validate untrusted input at HTTP and message boundaries.
+## Architecture and dependency direction
+
+- Follow service-local Hexagonal Architecture: Domain → Application; Infrastructure and Interface depend inward.
+- Domain and Application must not import NestJS, transport frameworks, database drivers, ORM entities, broker/cloud SDKs, or vendor-specific errors.
+- Ports are owned by the application/service that needs the capability. Keep them purpose-oriented and technology-neutral.
+- Infrastructure adapters translate between application contracts and provider APIs. The service composition root selects and wires supported adapters.
+- Do not add generic plugin registries, arbitrary dynamic imports, universal CRUD/database abstractions, or alternate providers without a real requirement.
+- Controllers, message handlers, and scheduled jobs translate input/output; they do not own business rules.
+
+## TypeScript and implementation quality
+
+- Use strict TypeScript; avoid any, unsafe casts, hidden mutation, and unvalidated input.
 - Keep functions focused and side effects explicit.
-- CI currently runs typecheck, build, configured workspace tests, Prettier formatting checks, high-severity dependency auditing, process startup smoke checks, and Docker Compose build/runtime smoke checks. Lint is not configured as a CI gate yet.
-- Pin supported runtime/tool versions and update dependencies deliberately.
+- Use immutable value objects for stable domain invariants where they provide value.
+- Model errors by business meaning. Do not leak vendor error structures through application ports.
+- Validate untrusted input at HTTP and message boundaries.
+- Do not log credentials, tokens, password hashes, secrets, or sensitive personal data.
+- Pin runtimes and package managers and update dependencies deliberately.
 
-## Service structure
+## Contracts and persistence
 
-Organize each NestJS service by bounded context and separate domain, application, infrastructure, and interface concerns. Controllers do not contain business rules. ORM models do not leak into domain logic.
+- Version public APIs and event contracts. Publish OpenAPI documentation when APIs are implemented.
+- Each service owns migrations, database credentials, schema, and repository adapters.
+- Use transactions for invariants within one service boundary.
+- Use database constraints for concurrency-sensitive invariants. Do not rely on read-before-write uniqueness checks.
+- Never access another service's database as an integration API.
+- Document transaction, consistency, idempotency, compatibility, retry, and failure semantics.
 
-## API contracts
+## Testing and CI
 
-Version public APIs and event schemas. Publish OpenAPI documentation. Use consistent pagination, filtering, validation, and error envelopes. Make breaking changes explicit and support a migration window.
+- Unit-test domain and application behavior without framework bootstrapping.
+- Integration-test real adapters against disposable dependencies.
+- Run shared conformance tests for multiple adapters that claim the same port contract.
+- Contract-test APIs/events and end-to-end test critical journeys as they become available.
+- CI currently runs Node 22.12.0 and Node 26 typecheck/build/unit tests, formatting, high-severity dependency audit, PostgreSQL isolation/persistence checks, process smoke tests, and Docker Compose build/runtime smoke tests.
+- Do not claim tests passed unless the exact command or exact-head CI run provides evidence.
 
-## Persistence
+## Pull requests and project changes
 
-Each service owns migrations and persistence adapters. Use transactions for invariants within a service boundary. Add indexes based on query patterns and inspect important queries with EXPLAIN. Never use another service's database as an integration API.
+Every non-trivial change should include the problem statement, scope, design/ADR references, acceptance criteria, tests, migration/event compatibility notes, security/privacy impact, operational impact, and rollback approach. CI must be green before merge. Update the roadmap and relevant docs with verified status only.
 
-## Messaging
-
-Use durable queues/exchanges where required. Implement outbox/inbox and idempotency keys. Set retry limits, exponential backoff, and dead-letter routing. Include event ID, type, schema version, occurred-at timestamp, correlation ID, and causation ID. Do not put secrets or unnecessary personal data in messages.
-
-## Security
-
-Use least privilege and centralized secret management. Apply authorization in the service owning the resource. Protect against tenant-ID spoofing and insecure direct object references. Rate-limit sensitive endpoints and verify webhook signatures. Avoid logging credentials, tokens, or sensitive personal data.
-
-## Testing
-
-- Unit-test domain behavior without framework bootstrapping.
-- Integration-test adapters against disposable real dependencies (Testcontainers where practical).
-- Contract-test APIs and events.
-- E2E-test critical journeys across web, gateway, and services.
-- Test duplicate events, retries, timeouts, unauthorized tenant access, and partial outages.
-
-## Pull requests
-
-Each change includes a problem statement, design notes for non-trivial changes, tests, migration/event compatibility notes, and operational impact. CI must be green before merge.
+See [Project management and delivery](wiki/project-management-and-delivery.md), [Testing strategy](wiki/testing-and-quality.md), and [Architecture Decision Records](architecture/decisions/README.md).

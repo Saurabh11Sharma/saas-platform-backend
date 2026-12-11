@@ -1,8 +1,6 @@
 # Architecture Decision Records
 
-Significant architecture decisions are recorded as numbered Markdown files.
-
-Each ADR includes status, context, decision, consequences, and alternatives.
+Significant and long-lived architecture decisions are recorded as numbered Markdown files. Each ADR includes status, context, decision, consequences, and alternatives. A proposal is not an accepted decision until its status is explicitly changed and rationale is reviewed.
 
 ## Decisions
 
@@ -10,3 +8,9 @@ Each ADR includes status, context, decision, consequences, and alternatives.
 - [ADR-0002: RabbitMQ as the initial message broker](0002-rabbitmq.md)
 - [ADR-0003: Service-owned persistence](0003-service-owned-persistence.md)
 - [ADR-0004: Hexagonal architecture and explicit adapter selection](0004-hexagonal-architecture-and-adapter-selection.md)
+
+## When to write an ADR
+
+Create or update an ADR when changing service boundaries, persistence ownership, integration protocol, provider selection policy, security model, runtime topology, data retention, or other decisions with material migration or operating cost.
+
+Use the [ADR template](../../wiki/templates/adr-template.md). Link the ADR from the relevant architecture guide, project issue, and pull request. Never silently replace a prior decision; supersede it with a new ADR and explain the migration.
