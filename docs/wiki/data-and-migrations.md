@@ -68,3 +68,12 @@ When a real asynchronous use case is introduced, keep outbox/inbox records in th
 Use expand/contract migrations and preserve old/new application compatibility during rolling deployments. Outbox/inbox retention must cover the supported retry and replay horizon. Backup and restore plans must account for in-flight events, broker state, schema versions, and reconciliation—not only primary tables.
 
 See [Reliable Data and Event Delivery](../architecture/reliable-data-and-event-delivery.md) and [ADR-0006](../architecture/decisions/0006-reliable-event-delivery.md). These are target design rules; no application publisher, consumer, outbox, or inbox is currently implemented.
+
+
+## Backup and restore
+
+The local Identity PostgreSQL database can be exported with a custom-format logical dump and restored into a separate validation database. Store dumps outside the repository and use synthetic data only. The documented command intentionally excludes database object ownership and grants; role provisioning and runtime permissions must be recreated and verified separately.
+
+A persistent Compose volume is not a backup. Production recovery requires service-owned RPO/RTO, protected off-boundary backups, retention/deletion policy, restore drills, and a tested schema/role recovery sequence. If asynchronous workflows are added, include outbox/inbox and broker state in the recovery design.
+
+See [Backup and Recovery](backup-and-recovery.md). No scheduled backup, PITR, managed backup storage, or production restore process is currently configured.

@@ -15,6 +15,7 @@ This roadmap separates verified implementation from target architecture. A check
 - **Reliable event delivery policy — adopted as target guidance (documentation only):** at-least-once processing, service-owned transactional outbox/inbox, idempotent consumers, bounded retries, dead-letter handling, explicit replay, and compatibility rules. No application publisher, consumer, outbox, inbox, or replay worker exists. See [ADR-0006](architecture/decisions/0006-reliable-event-delivery.md) and [Reliable Data and Event Delivery](architecture/reliable-data-and-event-delivery.md).
 - **Codespaces environment — added and manually validated:** Node 22 Bookworm development container, pinned npm, Docker-in-Docker, dependency installation, unit/build checks, database isolation/persistence checks, and Compose smoke checks. The current exact-head PR and post-merge `main` CI runs passed; future changes remain subject to the same gates.
 - **Engineering handbook — documented in this change:** source-controlled wiki covering product scope, technology policy, architecture, coding, testing, security, data, integration, operations, environments, and project delivery. This does not claim planned application capabilities are implemented.
+- **Backup and recovery — local procedure documented; production capability not configured:** a safe local Identity PostgreSQL dump/restore validation procedure is documented. No scheduled backups, protected backup destination, WAL archive/PITR, retention policy, or restore drill exists.
 
 ## Current service status
 

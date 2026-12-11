@@ -1744,3 +1744,12 @@ the password-hashing and HTTP abuse-control requirements are also verified.
 - **Implementation boundary:** Documentation only. Identity's PostgreSQL persistence remains the only application persistence integration. RabbitMQ remains a local infrastructure container; no application publisher/consumer, outbox/inbox, retry worker, dead-letter processor, or replay tool was added. No application code, dependencies, migrations, event contracts, or broker configuration changed.
 - **Validation:** Submitted through a dedicated documentation branch; exact-head GitHub Actions validation is required before merge. No claim of local test execution is made.
 - **Next priority:** Continue Issue #22 with data recovery/backup runbooks and operational readiness criteria, then revisit the first real event workflow only when its business producer/consumer and consistency requirements are approved.
+
+
+## 2026-12-11 — Backup and recovery documentation
+
+- **Focus:** Document a safe, reproducible local Identity PostgreSQL backup/restore validation path and define production recovery gates under Issue #22.
+- **Implemented:** Added a Backup and Recovery wiki guide covering local custom-format pg_dump, restore to a separate validation database, archive inspection, role/ACL limitations, recovery objectives, off-boundary protection, retention, PITR, restore drills, incident recovery, and future outbox/broker reconciliation. Linked it from wiki navigation, runbooks, operations, data/migration guidance, and the roadmap.
+- **Current-state boundary:** Documentation only. No backup scheduler, managed backup destination, encryption/key management, WAL archiving/PITR, retention job, monitoring, or production restore drill was configured. The Compose volume remains local persistent storage, not a backup. No application code or database schema changed.
+- **Validation:** Exact-head CI will validate documentation formatting and the existing Node/Compose checks. No local backup or restore was executed; the commands are documented for user-run local synthetic data only.
+- **Next priority:** Add a service operational-readiness/release checklist and an incident response runbook with explicit owner, evidence, rollback, and recovery gates before any staging/production deployment is considered.
