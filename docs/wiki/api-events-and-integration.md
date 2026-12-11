@@ -7,6 +7,7 @@ A service exposes capabilities through explicit, versioned contracts. Do not imp
 ## HTTP/API design
 
 When an API is introduced:
+
 - Define resource and use-case semantics before route syntax.
 - Publish an OpenAPI contract and version breaking changes deliberately.
 - Validate request shape, size, encoding, and semantic constraints at the inbound boundary.
@@ -24,6 +25,7 @@ The current Gateway exposes health endpoints/aggregation only. There is no publi
 Use asynchronous messaging when a workflow benefits from decoupling, buffering, independent processing, or eventual consistency. RabbitMQ is the selected initial broker, but applications do not currently publish or consume messages.
 
 An integration event should include, where applicable:
+
 - globally unique event ID;
 - event type and schema version;
 - occurred-at timestamp in a defined format;

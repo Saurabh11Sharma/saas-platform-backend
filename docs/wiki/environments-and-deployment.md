@@ -2,12 +2,12 @@
 
 ## Environment model
 
-| Environment | Purpose | Data/secrets | Expected controls |
-| --- | --- | --- | --- |
-| Local/Codespaces | Development, unit and disposable integration tests | Synthetic data and local-only credentials | Reproducible toolchain, Docker Compose, clean teardown |
-| CI | Repeatable verification of each commit/PR | Disposable databases and test credentials | Read-only permissions, no production secrets, pinned toolchain |
-| Staging (future) | Production-like release rehearsal | Synthetic or protected test data | Restricted access, telemetry, migrations, rollback drills |
-| Production (future) | Real tenant workloads | Classified customer data and managed secrets | Approval, least privilege, backups, SLOs, incident response, rollback |
+| Environment         | Purpose                                            | Data/secrets                                 | Expected controls                                                     |
+| ------------------- | -------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------- |
+| Local/Codespaces    | Development, unit and disposable integration tests | Synthetic data and local-only credentials    | Reproducible toolchain, Docker Compose, clean teardown                |
+| CI                  | Repeatable verification of each commit/PR          | Disposable databases and test credentials    | Read-only permissions, no production secrets, pinned toolchain        |
+| Staging (future)    | Production-like release rehearsal                  | Synthetic or protected test data             | Restricted access, telemetry, migrations, rollback drills             |
+| Production (future) | Real tenant workloads                              | Classified customer data and managed secrets | Approval, least privilege, backups, SLOs, incident response, rollback |
 
 Only local/Codespaces and CI are implemented. Staging and production are not configured.
 

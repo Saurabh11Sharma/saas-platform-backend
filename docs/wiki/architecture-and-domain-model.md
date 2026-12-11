@@ -28,16 +28,16 @@ The dependency direction is inward. Infrastructure and delivery frameworks are d
 
 ## Target service ownership
 
-| Service | Owns | Current implementation |
-| --- | --- | --- |
-| Identity | Accounts, credentials, identity proof, sessions/token lifecycle | Domain/application registration foundation and PostgreSQL persistence; no public registration/auth API |
-| Tenant | Organizations, memberships, invitations, roles/permissions | Health-capable shell only |
-| Project | Projects, tasks, assignments, collaboration | Health-capable shell only |
-| Billing | Plans, subscriptions, invoices, entitlements, payment references | Health-capable shell only |
-| Gateway | External API edge, routing, authentication context and response composition | Liveness/readiness and downstream health aggregation only |
-| Web | Presentation and client experience | Planned |
-| Notification | Delivery preferences, templates, delivery attempts | Planned |
-| Audit | Security and business activity read model | Planned |
+| Service      | Owns                                                                        | Current implementation                                                                                 |
+| ------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Identity     | Accounts, credentials, identity proof, sessions/token lifecycle             | Domain/application registration foundation and PostgreSQL persistence; no public registration/auth API |
+| Tenant       | Organizations, memberships, invitations, roles/permissions                  | Health-capable shell only                                                                              |
+| Project      | Projects, tasks, assignments, collaboration                                 | Health-capable shell only                                                                              |
+| Billing      | Plans, subscriptions, invoices, entitlements, payment references            | Health-capable shell only                                                                              |
+| Gateway      | External API edge, routing, authentication context and response composition | Liveness/readiness and downstream health aggregation only                                              |
+| Web          | Presentation and client experience                                          | Planned                                                                                                |
+| Notification | Delivery preferences, templates, delivery attempts                          | Planned                                                                                                |
+| Audit        | Security and business activity read model                                   | Planned                                                                                                |
 
 Ownership is a target boundary, not a statement that each service is implemented.
 
@@ -62,6 +62,7 @@ Ownership is a target boundary, not a statement that each service is implemented
 ## Current example: Identity
 
 Identity currently demonstrates:
+
 - framework-independent EmailAddress and Identity domain types;
 - a RegisterIdentity application use case;
 - application-owned IdentityRepository and PasswordHasher ports;

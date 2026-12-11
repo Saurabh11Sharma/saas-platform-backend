@@ -12,11 +12,11 @@ What exists today? Link code, API, issue, logs or user feedback.
 
 ### Included
 
-- 
+-
 
 ### Excluded
 
-- 
+-
 
 ## Owning bounded context
 
@@ -59,4 +59,4 @@ Metrics, logs, alerts, runbooks, support owner, cost and capacity implications.
 ## Risks and open questions
 
 | Risk/question | Impact | Owner | Mitigation/decision |
-| --- | --- | --- | --- |
+| ------------- | ------ | ----- | ------------------- |

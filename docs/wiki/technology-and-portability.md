@@ -10,28 +10,28 @@ This achieves meaningful technology independence without pretending that every p
 
 ## Four levels of technology relationship
 
-| Level | Meaning | Example |
-| --- | --- | --- |
-| Domain invariant | Business meaning that should survive infrastructure change | A user's normalized email identity |
-| Application port | Capability and semantics required by a use case | IdentityRepository.create |
-| Infrastructure adapter | Concrete provider integration | PostgresIdentityRepository using postgres.js |
-| Composition/configuration | Explicit wiring and approved provider choice | Identity AppModule provider factory |
+| Level                     | Meaning                                                    | Example                                      |
+| ------------------------- | ---------------------------------------------------------- | -------------------------------------------- |
+| Domain invariant          | Business meaning that should survive infrastructure change | A user's normalized email identity           |
+| Application port          | Capability and semantics required by a use case            | IdentityRepository.create                    |
+| Infrastructure adapter    | Concrete provider integration                              | PostgresIdentityRepository using postgres.js |
+| Composition/configuration | Explicit wiring and approved provider choice               | Identity AppModule provider factory          |
 
 A technology must not leak upward. Domain and application modules should not import database clients, ORM entities, NestJS decorators, SDK types, transport request objects, provider exceptions, or environment variables.
 
 ## Current provider inventory
 
-| Capability | Current selected implementation | Actual evidence/status | Replacement rule |
-| --- | --- | --- | --- |
-| Language/runtime | TypeScript on Node.js | Repository workspaces and CI use it | Changing language/runtime is a service migration; ports help preserve business semantics but do not make compiled code portable |
-| HTTP service framework | NestJS | Gateway and four service processes compile/run on it | Keep controllers, decorators, DI modules and framework errors in outer layers |
-| Relational persistence | PostgreSQL and postgres.js | Identity adapter and real PostgreSQL integration tests exist | A new SQL provider needs its own adapter, schema/data migration, semantics review, conformance tests and operations plan |
-| Web UI | Next.js/React | Target choice only; no runnable Web workspace | UI framework remains a presentation choice; domain rules must not be placed in UI |
-| Messaging | RabbitMQ | Container exists; application integration does not | Add broker port only for a real workflow; preserve delivery/ordering/retry semantics |
-| Cache | Redis | Container exists; application integration does not | Cache remains derived/ephemeral; correctness must not rely on cache as the source of truth |
-| Document store | MongoDB | Container exists; application integration does not | Use only for a workload whose document/query model justifies it |
-| Cloud | AWS | Candidate target only | Cloud adapters, IAM, network, data migration, observability and IaC require separate verified work |
-| Email, SMS, payments, object storage | No provider selected | No application adapter exists | Define a purpose-specific port when the first use case is accepted |
+| Capability                           | Current selected implementation | Actual evidence/status                                       | Replacement rule                                                                                                                |
+| ------------------------------------ | ------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| Language/runtime                     | TypeScript on Node.js           | Repository workspaces and CI use it                          | Changing language/runtime is a service migration; ports help preserve business semantics but do not make compiled code portable |
+| HTTP service framework               | NestJS                          | Gateway and four service processes compile/run on it         | Keep controllers, decorators, DI modules and framework errors in outer layers                                                   |
+| Relational persistence               | PostgreSQL and postgres.js      | Identity adapter and real PostgreSQL integration tests exist | A new SQL provider needs its own adapter, schema/data migration, semantics review, conformance tests and operations plan        |
+| Web UI                               | Next.js/React                   | Target choice only; no runnable Web workspace                | UI framework remains a presentation choice; domain rules must not be placed in UI                                               |
+| Messaging                            | RabbitMQ                        | Container exists; application integration does not           | Add broker port only for a real workflow; preserve delivery/ordering/retry semantics                                            |
+| Cache                                | Redis                           | Container exists; application integration does not           | Cache remains derived/ephemeral; correctness must not rely on cache as the source of truth                                      |
+| Document store                       | MongoDB                         | Container exists; application integration does not           | Use only for a workload whose document/query model justifies it                                                                 |
+| Cloud                                | AWS                             | Candidate target only                                        | Cloud adapters, IAM, network, data migration, observability and IaC require separate verified work                              |
+| Email, SMS, payments, object storage | No provider selected            | No application adapter exists                                | Define a purpose-specific port when the first use case is accepted                                                              |
 
 The presence of a container, package, documentation link, or environment variable does not mean a provider is supported by application code.
 
@@ -71,6 +71,7 @@ A true third-party plugin runtime is a separate product and threat model. It nee
 ## Decision test
 
 Before adopting a technology, answer:
+
 - Which capability and requirement does it satisfy?
 - What simpler alternative was considered?
 - Does it become an application dependency or remain an adapter detail?

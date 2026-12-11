@@ -33,6 +33,7 @@ Identity's current PostgreSQL implementation is the reference example: the appli
 The platform selects technologies by capability, not by adopting one mandatory vendor stack for every service. The current repository uses Node.js/TypeScript and NestJS for its runnable processes, PostgreSQL/postgres.js for Identity persistence, and RabbitMQ, MongoDB, and Redis only as local infrastructure containers without backend application integrations. Next.js is a target Web choice; AWS is a possible deployment target, not an implemented platform dependency.
 
 A second provider is supported only after it has:
+
 - a real use case and an application-owned port contract;
 - an adapter with validated configuration and secrets;
 - application and provider integration/conformance tests;

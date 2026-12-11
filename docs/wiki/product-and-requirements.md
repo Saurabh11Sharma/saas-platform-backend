@@ -18,22 +18,23 @@ The project is also an engineering reference. It must explain why choices were m
 
 ## Intended capability areas
 
-| Area | Intended outcome | Current state |
-| --- | --- | --- |
-| Identity | Account identity, credentials, authentication, sessions | Domain/application registration foundation and PostgreSQL persistence; no public endpoint or concrete password hasher in merged baseline |
-| Tenant | Organizations, memberships, invitations, roles and permissions | Service shell only |
-| Project | Tenant-owned projects, tasks, assignments and collaboration | Service shell only |
-| Billing | Plans, subscriptions, entitlements, invoices and payment integration | Service shell only |
-| Web | User-facing tenant-aware SaaS experience | Planned |
-| Notification | User preferences, templates, delivery and retries | Planned |
-| Audit | Security/business activity history and query model | Planned |
-| Gateway | Public API boundary, routing, request policy and response composition | Health and downstream aggregation only |
+| Area         | Intended outcome                                                      | Current state                                                                                                                            |
+| ------------ | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity     | Account identity, credentials, authentication, sessions               | Domain/application registration foundation and PostgreSQL persistence; no public endpoint or concrete password hasher in merged baseline |
+| Tenant       | Organizations, memberships, invitations, roles and permissions        | Service shell only                                                                                                                       |
+| Project      | Tenant-owned projects, tasks, assignments and collaboration           | Service shell only                                                                                                                       |
+| Billing      | Plans, subscriptions, entitlements, invoices and payment integration  | Service shell only                                                                                                                       |
+| Web          | User-facing tenant-aware SaaS experience                              | Planned                                                                                                                                  |
+| Notification | User preferences, templates, delivery and retries                     | Planned                                                                                                                                  |
+| Audit        | Security/business activity history and query model                    | Planned                                                                                                                                  |
+| Gateway      | Public API boundary, routing, request policy and response composition | Health and downstream aggregation only                                                                                                   |
 
 These are intended bounded contexts, not a commitment to implement all capabilities in one release.
 
 ## Primary user journeys to design
 
 Capture end-to-end journeys before implementation. Initial candidates:
+
 1. A user establishes an account and verifies ownership of contact channels.
 2. A user creates or joins an organization.
 3. An organization administrator invites members and assigns roles.
@@ -47,6 +48,7 @@ Journeys involving registration, authentication, authorization, billing, or pers
 ## Non-functional requirements
 
 Treat these as requirements to quantify and verify per workload, not unmeasured marketing claims:
+
 - **Security:** least privilege, secure credential storage, tenant isolation, input validation, dependency hygiene, secret rotation, and auditable privileged actions.
 - **Availability:** define service-level indicators/objectives before production operation; use bounded timeouts, health/readiness semantics, graceful shutdown, and dependency isolation.
 - **Performance:** define workload profiles, latency percentiles, throughput, and concurrency targets for each critical flow; benchmark infrastructure adapters.
@@ -60,6 +62,7 @@ Treat these as requirements to quantify and verify per workload, not unmeasured 
 ## Scope controls
 
 Do not add a feature solely to demonstrate a library or pattern. For every proposed capability, explain:
+
 - which user/business journey it supports;
 - which bounded context owns it;
 - which invariant and data it introduces;

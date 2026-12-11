@@ -6,13 +6,13 @@ Every change needs a clear problem, owner, acceptance criteria, and bounded scop
 
 ## Layer rules
 
-| Layer | Allowed responsibility | Must not contain |
-| --- | --- | --- |
-| Domain | Entities, value objects, invariants, domain behavior, domain errors | Frameworks, transport types, DB drivers, SDKs, environment access |
-| Application | Use cases, commands/results, orchestration, outbound ports | Provider SDKs, ORM entities, controller decorators, infrastructure config |
-| Interface/Driving | HTTP controllers, event handlers, validation/translation | Business invariants, SQL, vendor orchestration |
-| Infrastructure/Driven | Repositories, provider adapters, external clients, persistence mappings | Domain policy and use-case orchestration |
-| Composition root | Parse config, instantiate adapters, bind ports | Business decisions or unvalidated dynamic loading |
+| Layer                 | Allowed responsibility                                                  | Must not contain                                                          |
+| --------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Domain                | Entities, value objects, invariants, domain behavior, domain errors     | Frameworks, transport types, DB drivers, SDKs, environment access         |
+| Application           | Use cases, commands/results, orchestration, outbound ports              | Provider SDKs, ORM entities, controller decorators, infrastructure config |
+| Interface/Driving     | HTTP controllers, event handlers, validation/translation                | Business invariants, SQL, vendor orchestration                            |
+| Infrastructure/Driven | Repositories, provider adapters, external clients, persistence mappings | Domain policy and use-case orchestration                                  |
+| Composition root      | Parse config, instantiate adapters, bind ports                          | Business decisions or unvalidated dynamic loading                         |
 
 ## TypeScript
 

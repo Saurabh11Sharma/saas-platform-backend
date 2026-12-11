@@ -8,43 +8,44 @@ It is the **single navigation point** for product and engineering knowledge. Foc
 
 ## Start here
 
-| Audience / task | Guide |
-| --- | --- |
-| New contributor or project overview | [Product and requirements](product-and-requirements.md) |
-| Keep business logic independent of technology | [Technology and portability policy](technology-and-portability.md) |
-| Understand bounded contexts and service responsibilities | [Architecture and domain model](architecture-and-domain-model.md) |
-| Implement or review code | [Coding and engineering standards](coding-and-engineering-standards.md) |
-| Decide what and how to test | [Testing and quality](testing-and-quality.md) |
-| Change schemas or data providers | [Data and migrations](data-and-migrations.md) |
-| Integrate services or external providers | [API, events, and integration](api-events-and-integration.md) |
-| Assess security and privacy | [Security and privacy](security-and-privacy.md) |
-| Operate and troubleshoot the platform | [Operations and observability](operations-and-observability.md) |
-| Plan features, PRs, releases, and milestones | [Project management and delivery](project-management-and-delivery.md) |
-| Configure local/CI/production environments | [Environments and deployment](environments-and-deployment.md) |
-| Run common diagnostics | [Runbooks](runbooks.md) |
+| Audience / task                                          | Guide                                                                   |
+| -------------------------------------------------------- | ----------------------------------------------------------------------- |
+| New contributor or project overview                      | [Product and requirements](product-and-requirements.md)                 |
+| Keep business logic independent of technology            | [Technology and portability policy](technology-and-portability.md)      |
+| Understand bounded contexts and service responsibilities | [Architecture and domain model](architecture-and-domain-model.md)       |
+| Implement or review code                                 | [Coding and engineering standards](coding-and-engineering-standards.md) |
+| Decide what and how to test                              | [Testing and quality](testing-and-quality.md)                           |
+| Change schemas or data providers                         | [Data and migrations](data-and-migrations.md)                           |
+| Integrate services or external providers                 | [API, events, and integration](api-events-and-integration.md)           |
+| Assess security and privacy                              | [Security and privacy](security-and-privacy.md)                         |
+| Operate and troubleshoot the platform                    | [Operations and observability](operations-and-observability.md)         |
+| Plan features, PRs, releases, and milestones             | [Project management and delivery](project-management-and-delivery.md)   |
+| Configure local/CI/production environments               | [Environments and deployment](environments-and-deployment.md)           |
+| Run common diagnostics                                   | [Runbooks](runbooks.md)                                                 |
 
 ## Current implementation snapshot
 
-| Capability | Status |
-| --- | --- |
+| Capability                                                | Status                                                      |
+| --------------------------------------------------------- | ----------------------------------------------------------- |
 | API Gateway, Identity, Tenant, Project, Billing processes | Runnable processes; business capability completeness varies |
-| Identity domain/application registration foundation | Implemented and unit-tested |
-| Identity-owned PostgreSQL persistence | Implemented and real-database integration-tested |
-| Concrete adaptive password hashing | Not implemented in the merged baseline; tracked separately |
-| Public registration/authentication/session APIs | Not implemented |
-| Tenant membership and authorization | Planned |
-| Project and Billing business workflows | Planned |
-| RabbitMQ application integration | Not implemented; local broker container exists |
-| MongoDB/Redis application integration | Not implemented; local containers exist |
-| Web, Notification, Audit applications | Planned |
-| OpenTelemetry, dashboards, alerting | Planned |
-| Infrastructure-as-code and production deployment | Not configured |
+| Identity domain/application registration foundation       | Implemented and unit-tested                                 |
+| Identity-owned PostgreSQL persistence                     | Implemented and real-database integration-tested            |
+| Concrete adaptive password hashing                        | Not implemented in the merged baseline; tracked separately  |
+| Public registration/authentication/session APIs           | Not implemented                                             |
+| Tenant membership and authorization                       | Planned                                                     |
+| Project and Billing business workflows                    | Planned                                                     |
+| RabbitMQ application integration                          | Not implemented; local broker container exists              |
+| MongoDB/Redis application integration                     | Not implemented; local containers exist                     |
+| Web, Notification, Audit applications                     | Planned                                                     |
+| OpenTelemetry, dashboards, alerting                       | Planned                                                     |
+| Infrastructure-as-code and production deployment          | Not configured                                              |
 
 The source of truth for current status is [Delivery Roadmap](../roadmap.md). Update this table when implementation evidence changes.
 
 ## Governance and source of truth
 
 When sources disagree, use this order:
+
 1. Running code and exact-head tests for what currently executes.
 2. Accepted Architecture Decision Records for durable design decisions.
 3. Service contracts and focused engineering guides for detailed rules.

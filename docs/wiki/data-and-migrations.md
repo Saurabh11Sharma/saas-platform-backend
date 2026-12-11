@@ -27,6 +27,7 @@ See [Identity PostgreSQL persistence](../identity-persistence.md).
 ## Migration process
 
 For every schema change:
+
 1. State why the change is required and which service owns the data.
 2. Create a versioned migration in that service.
 3. Prefer additive, backward-compatible changes first.
@@ -43,6 +44,7 @@ Do not edit a migration already applied to shared environments unless an explici
 ## Provider migration
 
 Switching PostgreSQL to another database provider is not only an adapter implementation. Review:
+
 - type and constraint mapping;
 - transaction isolation and locking behavior;
 - uniqueness/collation/normalization;

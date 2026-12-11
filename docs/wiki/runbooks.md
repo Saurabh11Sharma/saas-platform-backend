@@ -62,15 +62,15 @@ Use docker compose logs before teardown when investigating a failure. The Identi
 
 ## 6. Common failures
 
-| Symptom | Likely cause | Action |
-| --- | --- | --- |
-| Identity exits with missing IDENTITY_DB_HOST | Standalone smoke started without DB environment | Start PostgreSQL and pass documented IDENTITY_DB_* variables |
-| docker info cannot connect | Docker-in-Docker engine is not ready | Check Codespaces feature logs and post-start script; verify daemon before Compose |
-| npm ci fails | Registry/network, Node/npm mismatch, lockfile mismatch | Check tool versions and registry connectivity; do not edit lockfile by hand |
-| Compose port already allocated | Another process/container uses local port | Inspect docker compose ps and local listeners; use documented port overrides |
-| PostgreSQL integration fails | Migration, credentials, role grants, or schema drift | Preserve full output and inspect database logs; use a fresh disposable volume only when safe |
-| Format check fails | Markdown/source does not match Prettier | Run npx prettier --write on changed files and review the diff |
-| Native module fails in service image | OS/libc/Node ABI or install-script issue | Validate in exact service Docker image; do not rely only on host install |
+| Symptom                                      | Likely cause                                           | Action                                                                                       |
+| -------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Identity exits with missing IDENTITY_DB_HOST | Standalone smoke started without DB environment        | Start PostgreSQL and pass documented IDENTITY_DB_* variables                                 |
+| docker info cannot connect                   | Docker-in-Docker engine is not ready                   | Check Codespaces feature logs and post-start script; verify daemon before Compose            |
+| npm ci fails                                 | Registry/network, Node/npm mismatch, lockfile mismatch | Check tool versions and registry connectivity; do not edit lockfile by hand                  |
+| Compose port already allocated               | Another process/container uses local port              | Inspect docker compose ps and local listeners; use documented port overrides                 |
+| PostgreSQL integration fails                 | Migration, credentials, role grants, or schema drift   | Preserve full output and inspect database logs; use a fresh disposable volume only when safe |
+| Format check fails                           | Markdown/source does not match Prettier                | Run npx prettier --write on changed files and review the diff                                |
+| Native module fails in service image         | OS/libc/Node ABI or install-script issue               | Validate in exact service Docker image; do not rely only on host install                     |
 
 ## 7. Failure reporting
 

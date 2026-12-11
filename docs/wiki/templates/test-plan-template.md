@@ -13,14 +13,14 @@ What behavior and acceptance criteria does this plan verify?
 
 ## Test matrix
 
-| Layer | Scenario | Expected result | Command/job | Result/evidence |
-| --- | --- | --- | --- | --- |
-| Unit | | | | |
-| Integration | | | | |
-| Contract/conformance | | | | |
-| End-to-end | | | | |
-| Security/negative | | | | |
-| Performance/resilience | | | | |
+| Layer                  | Scenario | Expected result | Command/job | Result/evidence |
+| ---------------------- | -------- | --------------- | ----------- | --------------- |
+| Unit                   |          |                 |             |                 |
+| Integration            |          |                 |             |                 |
+| Contract/conformance   |          |                 |             |                 |
+| End-to-end             |          |                 |             |                 |
+| Security/negative      |          |                 |             |                 |
+| Performance/resilience |          |                 |             |                 |
 
 ## Test data and cleanup
 

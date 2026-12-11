@@ -6,17 +6,17 @@ Tests provide evidence for behavior at the layer where it exists. A passing unit
 
 ## Test layers
 
-| Layer | Purpose | Typical approach | Current status |
-| --- | --- | --- | --- |
-| Domain unit | Invariants, value objects, state transitions | Node node:test, pure TypeScript | Identity has focused coverage |
-| Application unit | Use-case orchestration, ports, error behavior | Test doubles at application boundary | RegisterIdentity coverage exists |
-| Adapter integration | Real provider semantics, mappings, migrations, permissions | Disposable PostgreSQL in CI | Identity persistence covered |
-| Port conformance | Same behavior across supported adapters | Shared test suite | Add only when a second adapter exists |
-| API contract | Schema, status, error envelope, compatibility | OpenAPI and contract tests | Not yet configured broadly |
-| Messaging contract | Schema compatibility and consumer behavior | Versioned schemas and consumer tests | Not yet implemented |
-| End-to-end | Critical journeys across processes | API/browser tests | Not yet configured |
-| Security | Authorization, tenant isolation, abuse, dependency/secret checks | Negative tests and scanners | Partial; broaden before public endpoints |
-| Performance/resilience | Latency, throughput, saturation, retries, failover | Repeatable load/fault tests | Not yet configured |
+| Layer                  | Purpose                                                          | Typical approach                     | Current status                           |
+| ---------------------- | ---------------------------------------------------------------- | ------------------------------------ | ---------------------------------------- |
+| Domain unit            | Invariants, value objects, state transitions                     | Node node:test, pure TypeScript      | Identity has focused coverage            |
+| Application unit       | Use-case orchestration, ports, error behavior                    | Test doubles at application boundary | RegisterIdentity coverage exists         |
+| Adapter integration    | Real provider semantics, mappings, migrations, permissions       | Disposable PostgreSQL in CI          | Identity persistence covered             |
+| Port conformance       | Same behavior across supported adapters                          | Shared test suite                    | Add only when a second adapter exists    |
+| API contract           | Schema, status, error envelope, compatibility                    | OpenAPI and contract tests           | Not yet configured broadly               |
+| Messaging contract     | Schema compatibility and consumer behavior                       | Versioned schemas and consumer tests | Not yet implemented                      |
+| End-to-end             | Critical journeys across processes                               | API/browser tests                    | Not yet configured                       |
+| Security               | Authorization, tenant isolation, abuse, dependency/secret checks | Negative tests and scanners          | Partial; broaden before public endpoints |
+| Performance/resilience | Latency, throughput, saturation, retries, failover               | Repeatable load/fault tests          | Not yet configured                       |
 
 ## What each test must prove
 
@@ -30,6 +30,7 @@ Tests provide evidence for behavior at the layer where it exists. A passing unit
 ## Current CI gates
 
 The current GitHub Actions workflow uses Node 22.12.0 and Node 26. It pins npm 11.6.2, installs via the lockfile, and runs:
+
 1. Workspace TypeScript typecheck.
 2. Workspace build.
 3. Configured unit tests.

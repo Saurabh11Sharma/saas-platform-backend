@@ -12,37 +12,37 @@ This does not promise arbitrary provider interchangeability through one environm
 
 The source-controlled [Project Engineering Wiki](docs/wiki/README.md) is the central guide for product scope, architecture, technology policy, coding, testing, security, data, operations, delivery, and project management.
 
-| Need | Read |
-| --- | --- |
-| Understand the project and current status | [Product and requirements](docs/wiki/product-and-requirements.md) |
-| Avoid hard-coupling to a provider | [Technology and portability policy](docs/wiki/technology-and-portability.md) |
-| Understand ports, adapters, provider selection | [Hexagonal Architecture guide](docs/architecture/hexagonal-and-adapters.md) |
-| Understand services and domain ownership | [Architecture and domain model](docs/wiki/architecture-and-domain-model.md) |
-| Write or review code | [Coding standards](docs/wiki/coding-and-engineering-standards.md) |
-| Design tests and quality gates | [Testing strategy](docs/wiki/testing-and-quality.md) |
-| Handle data, migrations, and persistence | [Data and migrations](docs/wiki/data-and-migrations.md) |
-| Design APIs and asynchronous integration | [API and event contracts](docs/wiki/api-events-and-integration.md) |
-| Assess security and privacy | [Security and privacy](docs/wiki/security-and-privacy.md) |
-| Operate and troubleshoot | [Operations](docs/wiki/operations-and-observability.md) and [runbooks](docs/wiki/runbooks.md) |
-| Plan work, PRs, releases, and milestones | [Project management and delivery](docs/wiki/project-management-and-delivery.md) |
+| Need                                           | Read                                                                                          |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Understand the project and current status      | [Product and requirements](docs/wiki/product-and-requirements.md)                             |
+| Avoid hard-coupling to a provider              | [Technology and portability policy](docs/wiki/technology-and-portability.md)                  |
+| Understand ports, adapters, provider selection | [Hexagonal Architecture guide](docs/architecture/hexagonal-and-adapters.md)                   |
+| Understand services and domain ownership       | [Architecture and domain model](docs/wiki/architecture-and-domain-model.md)                   |
+| Write or review code                           | [Coding standards](docs/wiki/coding-and-engineering-standards.md)                             |
+| Design tests and quality gates                 | [Testing strategy](docs/wiki/testing-and-quality.md)                                          |
+| Handle data, migrations, and persistence       | [Data and migrations](docs/wiki/data-and-migrations.md)                                       |
+| Design APIs and asynchronous integration       | [API and event contracts](docs/wiki/api-events-and-integration.md)                            |
+| Assess security and privacy                    | [Security and privacy](docs/wiki/security-and-privacy.md)                                     |
+| Operate and troubleshoot                       | [Operations](docs/wiki/operations-and-observability.md) and [runbooks](docs/wiki/runbooks.md) |
+| Plan work, PRs, releases, and milestones       | [Project management and delivery](docs/wiki/project-management-and-delivery.md)               |
 
 ## Technology policy: capability first, provider second
 
 The table describes current choices and status, not a mandatory stack every service must use.
 
-| Capability | Current implementation or candidate | Status and portability boundary |
-| --- | --- | --- |
-| Business rules and use cases | Domain model, application services, application-owned ports | Implemented in Identity; no infrastructure SDKs or framework decorators in the core |
-| Service runtime and language | Node.js and TypeScript | Current repository implementation and CI baseline; changing language/runtime is a service migration |
-| HTTP application framework | NestJS | Current Gateway and backend service processes; framework-specific code stays outside domain/application |
-| Web presentation | Next.js and React | Target choice; Web workspace is not implemented |
-| Transactional persistence | PostgreSQL through postgres.js | Implemented for Identity only; each service owns its database, migrations, credentials, and adapter |
-| Document/read model | MongoDB | Local infrastructure only; no backend application adapter yet |
-| Cache/ephemeral coordination | Redis | Local infrastructure only; no backend application adapter yet |
-| Asynchronous messaging | RabbitMQ | Selected initial broker and local infrastructure; no application publisher/consumer yet |
-| External storage, email, payments | Capability-specific ports when a real use case exists | No concrete provider selected or integrated |
-| Cloud/runtime | AWS is a possible deployment target | No infrastructure-as-code or production deployment configured |
-| Quality automation | GitHub Actions, npm, TypeScript, node:test, Prettier | CI implemented; lint, broader security scans, contract/E2E/load suites remain future work |
+| Capability                        | Current implementation or candidate                         | Status and portability boundary                                                                         |
+| --------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Business rules and use cases      | Domain model, application services, application-owned ports | Implemented in Identity; no infrastructure SDKs or framework decorators in the core                     |
+| Service runtime and language      | Node.js and TypeScript                                      | Current repository implementation and CI baseline; changing language/runtime is a service migration     |
+| HTTP application framework        | NestJS                                                      | Current Gateway and backend service processes; framework-specific code stays outside domain/application |
+| Web presentation                  | Next.js and React                                           | Target choice; Web workspace is not implemented                                                         |
+| Transactional persistence         | PostgreSQL through postgres.js                              | Implemented for Identity only; each service owns its database, migrations, credentials, and adapter     |
+| Document/read model               | MongoDB                                                     | Local infrastructure only; no backend application adapter yet                                           |
+| Cache/ephemeral coordination      | Redis                                                       | Local infrastructure only; no backend application adapter yet                                           |
+| Asynchronous messaging            | RabbitMQ                                                    | Selected initial broker and local infrastructure; no application publisher/consumer yet                 |
+| External storage, email, payments | Capability-specific ports when a real use case exists       | No concrete provider selected or integrated                                                             |
+| Cloud/runtime                     | AWS is a possible deployment target                         | No infrastructure-as-code or production deployment configured                                           |
+| Quality automation                | GitHub Actions, npm, TypeScript, node:test, Prettier        | CI implemented; lint, broader security scans, contract/E2E/load suites remain future work               |
 
 A port does not make providers semantically identical. A second provider is supported only after implementation, configuration validation, shared conformance tests, provider-specific integration tests, security/performance review, and operational documentation. See the [technology policy](docs/wiki/technology-and-portability.md) and [ADR-0004](docs/architecture/decisions/0004-hexagonal-architecture-and-adapter-selection.md).
 

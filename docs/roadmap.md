@@ -15,21 +15,21 @@ This roadmap separates verified implementation from target architecture. A check
 
 ## Current service status
 
-| Area | Status | Verified boundary |
-| --- | --- | --- |
-| API Gateway | Partial | Readiness and aggregate health only; no public business routing/auth policy |
-| Identity | Partial | Domain/application registration slice and PostgreSQL persistence; no concrete hasher or public registration endpoint in merged baseline |
-| Tenant | Shell | Health endpoint only; no memberships, authorization, or persistence |
-| Project | Shell | Health endpoint only; no project/task workflows or persistence |
-| Billing | Shell | Health endpoint only; no subscriptions or provider integration |
-| Web | Planned | No runnable workspace |
-| Notification | Planned | No runnable workspace or delivery adapter |
-| Audit | Planned | No runnable workspace or read model |
-| Messaging | Infrastructure only | RabbitMQ container exists; no application publisher/consumer |
-| Cache | Infrastructure only | Redis container exists; no application integration |
-| Document store | Infrastructure only | MongoDB container exists; no application integration |
-| Observability | Planned | No OpenTelemetry implementation or dashboards |
-| Deployment | Planned | No infrastructure-as-code, registry publishing, or production CD |
+| Area           | Status              | Verified boundary                                                                                                                       |
+| -------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| API Gateway    | Partial             | Readiness and aggregate health only; no public business routing/auth policy                                                             |
+| Identity       | Partial             | Domain/application registration slice and PostgreSQL persistence; no concrete hasher or public registration endpoint in merged baseline |
+| Tenant         | Shell               | Health endpoint only; no memberships, authorization, or persistence                                                                     |
+| Project        | Shell               | Health endpoint only; no project/task workflows or persistence                                                                          |
+| Billing        | Shell               | Health endpoint only; no subscriptions or provider integration                                                                          |
+| Web            | Planned             | No runnable workspace                                                                                                                   |
+| Notification   | Planned             | No runnable workspace or delivery adapter                                                                                               |
+| Audit          | Planned             | No runnable workspace or read model                                                                                                     |
+| Messaging      | Infrastructure only | RabbitMQ container exists; no application publisher/consumer                                                                            |
+| Cache          | Infrastructure only | Redis container exists; no application integration                                                                                      |
+| Document store | Infrastructure only | MongoDB container exists; no application integration                                                                                    |
+| Observability  | Planned             | No OpenTelemetry implementation or dashboards                                                                                           |
+| Deployment     | Planned             | No infrastructure-as-code, registry publishing, or production CD                                                                        |
 
 ## Delivery priorities
 
@@ -60,6 +60,7 @@ Add structured logs, correlation/trace propagation, OpenTelemetry, metrics/dashb
 ## Completion rules
 
 A milestone is complete only when:
+
 - scope and acceptance criteria are agreed;
 - code follows architecture and security rules;
 - appropriate unit, integration, contract, and end-to-end coverage exists;

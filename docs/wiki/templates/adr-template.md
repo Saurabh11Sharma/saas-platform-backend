@@ -23,8 +23,8 @@ State the decision and the boundaries where it applies. Distinguish current impl
 ## Alternatives considered
 
 | Alternative | Advantages | Disadvantages/reason rejected |
-| --- | --- | --- |
-| | | |
+| ----------- | ---------- | ----------------------------- |
+|             |            |                               |
 
 ## Consequences
 

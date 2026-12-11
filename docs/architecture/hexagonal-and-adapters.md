@@ -35,6 +35,7 @@ A port is not a wrapper around the full API of a vendor. It expresses the capabi
 ## Technology independence: what it means and does not mean
 
 **It means:**
+
 - Business rules can be unit-tested without starting a web framework, database, broker, cloud SDK, or vendor sandbox.
 - Application code depends on service-owned interfaces and domain types rather than provider classes.
 - A provider can be replaced behind a stable port when a new adapter preserves required behavior.
@@ -42,6 +43,7 @@ A port is not a wrapper around the full API of a vendor. It expresses the capabi
 - Cross-service communication uses versioned protocol contracts, not shared implementation classes.
 
 **It does not mean:**
+
 - PostgreSQL, MongoDB, and key-value stores are interchangeable; transaction, query, consistency, index and migration semantics differ.
 - One ORM or repository abstraction makes every query portable.
 - TypeScript code becomes a compiled artifact that runs unchanged on another language runtime. Changing language/runtime is a deliberate service migration.
@@ -61,14 +63,14 @@ Do not move domain entities or ports into a shared package merely to make them l
 
 ## Identity: implemented example
 
-| Concern | Location | Responsibility |
-| --- | --- | --- |
-| Persistence port | apps/services/identity/src/application/ports/identity-repository.ts | Identity-owned create capability |
-| Password hashing port | apps/services/identity/src/application/ports/password-hasher.ts | Current hash capability; verification contract is tracked separately |
-| PostgreSQL repository adapter | apps/services/identity/src/infrastructure/postgres-identity-repository.ts | Parameterized insert and exact unique-constraint translation |
-| PostgreSQL client | apps/services/identity/src/infrastructure/postgres-client.ts | Creates/configures postgres.js |
-| Composition root | apps/services/identity/src/app.module.ts | Binds adapter providers through NestJS |
-| Database migration | apps/services/identity/migrations/001_create_identities.sql | Identity-owned schema change |
+| Concern                       | Location                                                                  | Responsibility                                                       |
+| ----------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Persistence port              | apps/services/identity/src/application/ports/identity-repository.ts       | Identity-owned create capability                                     |
+| Password hashing port         | apps/services/identity/src/application/ports/password-hasher.ts           | Current hash capability; verification contract is tracked separately |
+| PostgreSQL repository adapter | apps/services/identity/src/infrastructure/postgres-identity-repository.ts | Parameterized insert and exact unique-constraint translation         |
+| PostgreSQL client             | apps/services/identity/src/infrastructure/postgres-client.ts              | Creates/configures postgres.js                                       |
+| Composition root              | apps/services/identity/src/app.module.ts                                  | Binds adapter providers through NestJS                               |
+| Database migration            | apps/services/identity/migrations/001_create_identities.sql               | Identity-owned schema change                                         |
 
 Identity owns the IdentityRepository port; infrastructure owns PostgresIdentityRepository and the concrete driver. The adapter keeps SQL rows and PostgreSQL error codes at the boundary. The migration is owned by Identity; the runtime process uses the DML-only identity_app role, separate from migration ownership.
 
@@ -79,6 +81,7 @@ This demonstrates provider isolation, not universal database portability. The ac
 ## Port contracts and provider semantics
 
 A port contract must specify behavior, not only method signatures:
+
 - accepted and rejected inputs;
 - data ownership and authorization expectations;
 - consistency and transaction boundaries;

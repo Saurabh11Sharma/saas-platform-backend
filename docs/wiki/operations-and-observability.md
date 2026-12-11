@@ -7,6 +7,7 @@ A service is not production-ready merely because its container starts. Before pr
 ## Health checks
 
 Keep liveness and readiness distinct:
+
 - **Liveness** answers whether the process is functioning and should not normally depend on every external service.
 - **Readiness** answers whether the instance can serve its required workload and may verify mandatory dependencies.
 - A degraded optional dependency should be represented explicitly; do not hide it as success.
@@ -17,6 +18,7 @@ Identity readiness checks its required PostgreSQL connection. Gateway readiness 
 ## Logs, metrics and traces
 
 Target observability:
+
 - structured logs with timestamp, severity, service, version, environment, trace/correlation ID and safe event name;
 - metrics for request count, latency, errors, saturation, queue age/depth, retries, database pool, and resource usage;
 - distributed traces across HTTP, database and message boundaries;
