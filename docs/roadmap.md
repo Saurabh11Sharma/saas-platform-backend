@@ -16,21 +16,21 @@ This roadmap separates verified implementation from target architecture. A check
 
 ## Current service status
 
-| Area           | Status              | Verified boundary                                                                                                                       |
-| -------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| API Gateway    | Partial             | Readiness and aggregate health only; no public business routing/auth policy                                                             |
+| Area           | Status              | Verified boundary                                                                                                                               |
+| -------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| API Gateway    | Partial             | Readiness and aggregate health only; no public business routing/auth policy                                                                     |
 | Identity       | Partial             | Domain/application registration slice, PostgreSQL persistence, and Argon2id hash/verify adapter; no public registration/authentication endpoint |
-| Tenant         | Shell               | Health endpoint only; no memberships, authorization, or persistence                                                                     |
-| Project        | Shell               | Health endpoint only; no project/task workflows or persistence                                                                          |
-| Billing        | Shell               | Health endpoint only; no subscriptions or provider integration                                                                          |
-| Web            | Planned             | No runnable workspace                                                                                                                   |
-| Notification   | Planned             | No runnable workspace or delivery adapter                                                                                               |
-| Audit          | Planned             | No runnable workspace or read model                                                                                                     |
-| Messaging      | Infrastructure only | RabbitMQ container exists; no application publisher/consumer                                                                            |
-| Cache          | Infrastructure only | Redis container exists; no application integration                                                                                      |
-| Document store | Infrastructure only | MongoDB container exists; no application integration                                                                                    |
-| Observability  | Planned             | No OpenTelemetry implementation or dashboards                                                                                           |
-| Deployment     | Planned             | No infrastructure-as-code, registry publishing, or production CD                                                                        |
+| Tenant         | Shell               | Health endpoint only; no memberships, authorization, or persistence                                                                             |
+| Project        | Shell               | Health endpoint only; no project/task workflows or persistence                                                                                  |
+| Billing        | Shell               | Health endpoint only; no subscriptions or provider integration                                                                                  |
+| Web            | Planned             | No runnable workspace                                                                                                                           |
+| Notification   | Planned             | No runnable workspace or delivery adapter                                                                                                       |
+| Audit          | Planned             | No runnable workspace or read model                                                                                                             |
+| Messaging      | Infrastructure only | RabbitMQ container exists; no application publisher/consumer                                                                                    |
+| Cache          | Infrastructure only | Redis container exists; no application integration                                                                                              |
+| Document store | Infrastructure only | MongoDB container exists; no application integration                                                                                            |
+| Observability  | Planned             | No OpenTelemetry implementation or dashboards                                                                                                   |
+| Deployment     | Planned             | No infrastructure-as-code, registry publishing, or production CD                                                                                |
 
 ## Delivery priorities
 

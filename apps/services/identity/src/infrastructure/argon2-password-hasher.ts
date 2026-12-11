@@ -196,10 +196,7 @@ export class Argon2PasswordHasher implements PasswordHasher {
     }
   }
 
-  async verify(
-    passwordHash: PasswordHash,
-    normalizedPlainTextPassword: string,
-  ): Promise<boolean> {
+  async verify(passwordHash: PasswordHash, normalizedPlainTextPassword: string): Promise<boolean> {
     validateStoredArgon2idHash(passwordHash);
 
     try {

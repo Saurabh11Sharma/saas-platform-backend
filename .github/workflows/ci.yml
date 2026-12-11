@@ -68,18 +68,7 @@ jobs:
         run: bash scripts/ci/smoke-postgres-identity-repository.sh
 
       - name: Check formatting
-        run: |
-          npm run format:check || {
-            ./node_modules/.bin/prettier --write \
-              apps/services/identity/src/infrastructure/argon2-password-hasher.ts \
-              docs/roadmap.md \
-              docs/wiki/README.md
-            git --no-pager diff -- \
-              apps/services/identity/src/infrastructure/argon2-password-hasher.ts \
-              docs/roadmap.md \
-              docs/wiki/README.md
-            exit 1
-          }
+        run: npm run format:check
 
       - name: Audit dependencies for high-severity vulnerabilities
         run: npm audit --audit-level=high

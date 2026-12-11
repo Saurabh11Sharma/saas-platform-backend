@@ -25,20 +25,20 @@ It is the **single navigation point** for product and engineering knowledge. Foc
 
 ## Current implementation snapshot
 
-| Capability                                                | Status                                                      |
-| --------------------------------------------------------- | ----------------------------------------------------------- |
-| API Gateway, Identity, Tenant, Project, Billing processes | Runnable processes; business capability completeness varies |
-| Identity domain/application registration foundation       | Implemented and unit-tested                                 |
-| Identity-owned PostgreSQL persistence                     | Implemented and real-database integration-tested            |
-| Identity Argon2id password hashing and verification         | Implemented in Infrastructure; exact-head CI is the merge gate |
-| Public registration/authentication/session APIs           | Not implemented                                             |
-| Tenant membership and authorization                       | Planned                                                     |
-| Project and Billing business workflows                    | Planned                                                     |
-| RabbitMQ application integration                          | Not implemented; local broker container exists              |
-| MongoDB/Redis application integration                     | Not implemented; local containers exist                     |
-| Web, Notification, Audit applications                     | Planned                                                     |
-| OpenTelemetry, dashboards, alerting                       | Planned                                                     |
-| Infrastructure-as-code and production deployment          | Not configured                                              |
+| Capability                                                | Status                                                         |
+| --------------------------------------------------------- | -------------------------------------------------------------- |
+| API Gateway, Identity, Tenant, Project, Billing processes | Runnable processes; business capability completeness varies    |
+| Identity domain/application registration foundation       | Implemented and unit-tested                                    |
+| Identity-owned PostgreSQL persistence                     | Implemented and real-database integration-tested               |
+| Identity Argon2id password hashing and verification       | Implemented in Infrastructure; exact-head CI is the merge gate |
+| Public registration/authentication/session APIs           | Not implemented                                                |
+| Tenant membership and authorization                       | Planned                                                        |
+| Project and Billing business workflows                    | Planned                                                        |
+| RabbitMQ application integration                          | Not implemented; local broker container exists                 |
+| MongoDB/Redis application integration                     | Not implemented; local containers exist                        |
+| Web, Notification, Audit applications                     | Planned                                                        |
+| OpenTelemetry, dashboards, alerting                       | Planned                                                        |
+| Infrastructure-as-code and production deployment          | Not configured                                                 |
 
 The source of truth for current status is [Delivery Roadmap](../roadmap.md). Update this table when implementation evidence changes.
 
