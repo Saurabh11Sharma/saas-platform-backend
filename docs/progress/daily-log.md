@@ -1760,3 +1760,12 @@ the password-hashing and HTTP abuse-control requirements are also verified.
 - **Commit:** `70662d0692cf2c66758539bac745d56dc4b0fbd2` — release-readiness gate.
 - **Validation:** GitHub Contents API accepted the documentation update on the shared branch. No local Prettier, Markdown-link, unit, build, database, or container command was executed. Exact-head CI must validate the branch before merge.
 - **Scope boundary:** Documentation only. No application code, deployment workflow, credentials, cloud resources, monitoring, release approval mechanism, or rollback implementation was added. Production CD remains disabled.
+
+## 2026-12-12 — Release-readiness formatting correction
+
+- **Focus:** Resolve the exact-head CI formatting failure on shared PR #31 without changing the release-readiness requirements.
+- **Changed:** Replaced the wide Markdown evidence table in `docs/wiki/operations-and-observability.md` with equivalent readable gate sections. All nine gates, required evidence, current-state assessments, blocker rules, and production-scope limitations are retained.
+- **Commits:** `b23e89d4684189b5b0b2e0c8fb9c93026259d767` — formatting correction; daily-log entry follows in this commit.
+- **Validation:** Previous exact-head run #206 passed the Docker Compose job and all typecheck/build/workspace tests on Node 22.12.0 and Node 26, but both Node jobs failed at `npm run format:check` for the release-readiness Markdown table. The correction was made through the GitHub Contents API; no local Prettier command was available or executed. A new exact-head CI run must verify the correction.
+- **Scope boundary:** Documentation only. No application behavior, deployment pipeline, credentials, cloud resources, or release system was added. No local tests/build/format commands were run.
+- **Next step:** Wait for exact-head CI on the updated shared branch; merge only at a later eligible morning run after every conditional merge requirement is verified.
