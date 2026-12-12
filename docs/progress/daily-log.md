@@ -1752,3 +1752,30 @@ the password-hashing and HTTP abuse-control requirements are also verified.
 - **Current-state boundary:** Documentation only. No backup scheduler, managed backup destination, encryption/key management, WAL archiving/PITR, retention job, monitoring, or production restore drill was configured. The Compose volume remains local persistent storage, not a backup. No application code or database schema changed.
 - **Validation:** Exact-head CI will validate documentation formatting and the existing Node/Compose checks. No local backup or restore was executed; the commands are documented for user-run local synthetic data only.
 - **Next priority:** Add a service operational-readiness/release checklist and an incident response runbook with explicit owner, evidence, rollback, and recovery gates before any staging/production deployment is considered.
+
+## 2026-12-11 — Release-readiness evidence gate
+
+- **Focus:** Add an operational review control after the local backup/recovery guidance, without implying that a release pipeline or production operations exist.
+- **Changed:** Added an evidence-based release-readiness table to `docs/wiki/operations-and-observability.md`. It requires explicit ownership, security/privacy, configuration/supply-chain, runtime health, observability, reliability, data protection, release/rollback, and operational acceptance evidence. Missing evidence is a blocker; critical gaps cannot be hidden by an aggregate score.
+- **Commit:** `70662d0692cf2c66758539bac745d56dc4b0fbd2` — release-readiness gate.
+- **Validation:** GitHub Contents API accepted the documentation update on the shared branch. No local Prettier, Markdown-link, unit, build, database, or container command was executed. Exact-head CI must validate the branch before merge.
+- **Scope boundary:** Documentation only. No application code, deployment workflow, credentials, cloud resources, monitoring, release approval mechanism, or rollback implementation was added. Production CD remains disabled.
+
+## 2026-12-12 — Release-readiness formatting correction
+
+- **Focus:** Resolve the exact-head CI formatting failure on shared PR #31 without changing the release-readiness requirements.
+- **Changed:** Replaced the wide Markdown evidence table in `docs/wiki/operations-and-observability.md` with equivalent readable gate sections. All nine gates, required evidence, current-state assessments, blocker rules, and production-scope limitations are retained.
+- **Commits:** `b23e89d4684189b5b0b2e0c8fb9c93026259d767` — formatting correction; daily-log entry follows in this commit.
+- **Validation:** Previous exact-head run #206 passed the Docker Compose job and all typecheck/build/workspace tests on Node 22.12.0 and Node 26, but both Node jobs failed at `npm run format:check` for the release-readiness Markdown table. The correction was made through the GitHub Contents API; no local Prettier command was available or executed. A new exact-head CI run must verify the correction.
+- **Scope boundary:** Documentation only. No application behavior, deployment pipeline, credentials, cloud resources, or release system was added. No local tests/build/format commands were run.
+- **Next step:** Wait for exact-head CI on the updated shared branch; merge only at a later eligible morning run after every conditional merge requirement is verified.
+
+
+## 2026-12-12 — Incident response runbook template
+
+- **Focus:** Extend the release-readiness documentation with a controlled incident response and recovery procedure, without representing future production operations as available today.
+- **Changed:** Added a future-operating-procedure section to `docs/wiki/runbooks.md`: incident declaration and role assignment, impact-based triage, reversible containment, security/evidence preservation, service-boundary-safe diagnosis, authorized recovery, database and messaging recovery limitations, approved communications boundaries, closure criteria, a reusable incident record template, and prerequisites before operational adoption.
+- **Commit:** `ba686ff80c2a5a5d0f3e1a28354b04bd58179248` — incident response runbook template.
+- **Validation:** GitHub Contents API accepted the documentation update on the shared PR #31 branch. No local Markdown formatter, link checker, tests, build, database, or container command was executed. The prior exact-head CI run #208 passed all three required jobs on head `a1fae5822a9b46556894800a3e7fadcf45930cd0`; that result does not validate this subsequent commit. New exact-head CI is required.
+- **Scope boundary:** Documentation only. No incident tooling, on-call rota, monitoring, production access, alerting, release system, external communications, or recovery capability was implemented. RabbitMQ remains infrastructure only; production backups and restore drills remain unconfigured.
+- **Next handoff:** Evening review should inspect the new incident template against the release-readiness gates, check links/formatting and current-state claims, then validate the new exact-head CI. Keep PR #31 open and do not merge during this slot.

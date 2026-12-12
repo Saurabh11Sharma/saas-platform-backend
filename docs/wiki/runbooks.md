@@ -83,3 +83,53 @@ Never paste passwords, tokens, cookies, private keys, or customer data into an i
 The repository documents a safe local-only PostgreSQL backup and restore check in [Backup and Recovery](backup-and-recovery.md). It stores custom-format dumps outside the repository, restores into a separate validation database, and does not overwrite identity_db. Use synthetic local data only. This is not a configured backup schedule or production recovery procedure.
 
 Do not remove the Compose PostgreSQL volume as a substitute for backup. A normal docker compose down retains the named volume; docker compose down --volumes deletes it. The latter is destructive and must only be used when all data in the selected local project volume is intentionally disposable.
+
+
+## 9. Production incident response (future operating procedure)
+
+This section is a preparation template, not evidence that an on-call rota, incident tooling, production environment, or response authority exists. Do not use it to access or modify a live system until the service owner has approved the environment-specific procedure and responders have the required access and training.
+
+### Declare and coordinate
+
+1. Record the detection source, first observed time (UTC), affected service/version/environment, and the person coordinating the response.
+2. Assess severity from demonstrated customer and business impact: scope of affected tenants and journeys, duration, data integrity/confidentiality/availability, safety or legal implications, and whether impact is spreading. Record uncertainty; do not downgrade an incident solely because telemetry is incomplete.
+3. Assign explicit roles where staffing permits: incident lead (coordinates decisions and timeline), technical lead (directs diagnosis and mitigation), communications owner (approved stakeholder updates), and scribe (records evidence and decisions). One person may cover multiple roles in a small team, but decision ownership must remain clear.
+4. Establish one authoritative incident record. Keep timestamps in UTC, distinguish observations from hypotheses, and link dashboards, sanitized logs, traces, deployments, changes, and relevant runbooks.
+
+### Triage and contain
+
+- Confirm impact using more than one independent signal when possible. Identify affected tenant/service boundaries and dependencies; do not query another service's database to diagnose an incident.
+- Check recent releases, configuration changes, dependency health, resource saturation, error/latency trends, queue age (if messaging exists), and database connection/migration state.
+- Prefer reversible, narrowly scoped mitigations with an identified owner, expected effect, risk, verification signal, and rollback step. Preserve evidence before restarting, deleting, replaying, or changing state when safe to do so.
+- Do not disable authentication, authorization, tenant isolation, validation, audit controls, or security checks as a shortcut. Do not run destructive SQL, delete persistent volumes, purge queues, replay messages, rotate production credentials, or restore backups without explicit environment-specific authorization and a verified recovery plan.
+- If compromise or exposure is suspected, preserve relevant evidence, restrict access through the approved security process, avoid copying sensitive data into tickets/chat, and involve the designated security/privacy and legal contacts. Do not conduct ad hoc forensic collection that alters evidence.
+
+### Recover and verify
+
+1. State the recovery hypothesis and the precise change/action before execution; record who authorized it and when.
+2. Verify the affected user journey and service-owned data invariants, not just process health. Check neighboring services through their supported contracts/health signals.
+3. For database recovery, use the approved service-specific recovery procedure and validate schema/version, roles/privileges, row counts or domain invariants, and application compatibility. A database restore does not restore broker state or reverse external side effects.
+4. For asynchronous workflows, only use a documented idempotent replay/reconciliation procedure with bounded scope and duplicate-effect checks. The current platform has no application publisher/consumer, outbox/inbox, or replay worker; do not infer these capabilities from the RabbitMQ container.
+5. Keep the incident open until the technical lead and service owner agree that impact has stopped, recovery checks pass, and residual risk/monitoring ownership is explicit.
+
+### Communicate and close
+
+- The communications owner uses only the organization's approved channels, audience, cadence, and reviewed wording. This repository procedure does not authorize external customer, regulator, media, or vendor communications.
+- Record material decisions, rejected alternatives, mitigation start/end, impact window, affected capabilities, and any data/security assessment. Redact secrets, tokens, personal data, and customer content from shared records.
+- Within the service owner's agreed review window, produce a blameless review: impact, detection, timeline, contributing conditions, what worked/failed, recovery evidence, data/security implications, and prioritized corrective actions with accountable owners and target dates.
+- Convert corrective actions into tests, alerts, capacity work, runbook changes, or product backlog items. Track them to verified closure; do not treat the review document itself as remediation.
+
+### Incident record template
+
+| Field | Record |
+| --- | --- |
+| Incident ID / coordinator | Unique reference and accountable incident lead |
+| Start, detection, mitigation, recovery (UTC) | Observed timestamps; mark unknown values explicitly |
+| Environment / services / versions | Exact affected boundary; no credentials |
+| Impact and confidence | Affected journeys/tenants, duration, data/security impact, known unknowns |
+| Signals and evidence | Links to sanitized logs, traces, metrics, deployment and change records |
+| Decisions and actions | Owner, authorization, timestamp, expected result, rollback and observed result |
+| Recovery verification | User journey, service-owned data invariants, dependencies and residual risk |
+| Follow-up | Action, accountable owner, target date, verification evidence and status |
+
+Before this becomes an operational production procedure, each service needs a named owner, approved severity/escalation model, staffed response coverage, secure incident record location, approved communications path, tested access and recovery procedures, and a tabletop or restore exercise. None is asserted to exist by this documentation.
