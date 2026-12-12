@@ -65,17 +65,50 @@ See [Backup and Recovery](backup-and-recovery.md) for the local Identity-only va
 
 A successful build or healthy local Compose stack is not authorization to release. Before any shared staging or production deployment is proposed, the service and platform owners must review a release record containing evidence for every applicable gate below. A missing item is a blocker, not an assumed pass.
 
-| Gate | Required evidence | Current baseline |
-| --- | --- | --- |
-| Scope and ownership | Named service owner, supported user journey, dependency/data-flow map, and accountable on-call contact | Not established for production |
-| Security and privacy | Threat review, authentication/authorization and tenant-isolation tests, secret handling, dependency/container findings, data-retention decision | Partial Identity foundation; public account flows and tenant authorization remain unimplemented |
-| Configuration and supply chain | Validated environment-specific configuration, external secrets, reproducible locked build, pinned images/actions, and artifact provenance appropriate to the target | Locked CI install and pinned Actions; no release artifact/provenance pipeline |
-| Runtime health | Bounded liveness/readiness probes, dependency failure behavior, resource limits, graceful shutdown, and tested startup ordering | Process/Identity database readiness and local Compose health checks; full production behavior not established |
-| Observability | Service/traffic/error/saturation signals, trace propagation, dashboards, actionable alerts, and alert ownership | OpenTelemetry instrumentation, dashboards, and alerts are not implemented |
-| Reliability | Timeout/retry/idempotency behavior, overload limits, dependency-failure tests, and recovery behavior for durable/asynchronous work | Some local smoke coverage; application messaging and production resilience evidence remain absent |
-| Data protection | Approved RPO/RTO, protected backups, encryption/key recovery, retention, and a successful restore drill for each owned store | Local Identity backup/restore procedure is documented; no managed backup or production restore drill |
-| Release and rollback | Immutable versioned artifacts, migration compatibility plan, health-based rollout, tested rollback/forward-fix, and data rollback limitations | CI builds and tests only; no image publishing or deployment workflow |
-| Operational acceptance | Runbooks, incident escalation, support window, capacity evidence, cost owner, and explicit release approval | Local engineering runbooks exist; production operations and approval model are not established |
+### Scope and ownership
+
+- **Required evidence:** Named service owner, supported user journey, dependency/data-flow map, and accountable on-call contact.
+- **Current baseline:** Not established for production.
+
+### Security and privacy
+
+- **Required evidence:** Threat review, authentication/authorization and tenant-isolation tests, secret handling, dependency/container findings, and data-retention decision.
+- **Current baseline:** Partial Identity foundation; public account flows and tenant authorization remain unimplemented.
+
+### Configuration and supply chain
+
+- **Required evidence:** Validated environment-specific configuration, external secrets, reproducible locked build, pinned images/actions, and artifact provenance appropriate to the target.
+- **Current baseline:** Locked CI install and pinned Actions; no release artifact/provenance pipeline.
+
+### Runtime health
+
+- **Required evidence:** Bounded liveness/readiness probes, dependency failure behavior, resource limits, graceful shutdown, and tested startup ordering.
+- **Current baseline:** Process/Identity database readiness and local Compose health checks; full production behavior not established.
+
+### Observability
+
+- **Required evidence:** Service/traffic/error/saturation signals, trace propagation, dashboards, actionable alerts, and alert ownership.
+- **Current baseline:** OpenTelemetry instrumentation, dashboards, and alerts are not implemented.
+
+### Reliability
+
+- **Required evidence:** Timeout/retry/idempotency behavior, overload limits, dependency-failure tests, and recovery behavior for durable/asynchronous work.
+- **Current baseline:** Some local smoke coverage; application messaging and production resilience evidence remain absent.
+
+### Data protection
+
+- **Required evidence:** Approved RPO/RTO, protected backups, encryption/key recovery, retention, and a successful restore drill for each owned store.
+- **Current baseline:** Local Identity backup/restore procedure is documented; no managed backup or production restore drill.
+
+### Release and rollback
+
+- **Required evidence:** Immutable versioned artifacts, migration compatibility plan, health-based rollout, tested rollback/forward-fix, and data rollback limitations.
+- **Current baseline:** CI builds and tests only; no image publishing or deployment workflow.
+
+### Operational acceptance
+
+- **Required evidence:** Runbooks, incident escalation, support window, capacity evidence, cost owner, and explicit release approval.
+- **Current baseline:** Local engineering runbooks exist; production operations and approval model are not established.
 
 For each gate, record one of **pass**, **not applicable with rationale**, or **blocked**, with a link to evidence and an owner for remediation. Do not use a percentage score to conceal a critical blocker. Database migrations require a reviewed expand/contract and recovery plan; restoring a database backup does not automatically restore broker state or reconcile external side effects.
 
