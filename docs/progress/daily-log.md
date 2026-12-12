@@ -1769,3 +1769,13 @@ the password-hashing and HTTP abuse-control requirements are also verified.
 - **Validation:** Previous exact-head run #206 passed the Docker Compose job and all typecheck/build/workspace tests on Node 22.12.0 and Node 26, but both Node jobs failed at `npm run format:check` for the release-readiness Markdown table. The correction was made through the GitHub Contents API; no local Prettier command was available or executed. A new exact-head CI run must verify the correction.
 - **Scope boundary:** Documentation only. No application behavior, deployment pipeline, credentials, cloud resources, or release system was added. No local tests/build/format commands were run.
 - **Next step:** Wait for exact-head CI on the updated shared branch; merge only at a later eligible morning run after every conditional merge requirement is verified.
+
+
+## 2026-12-12 — Incident response runbook template
+
+- **Focus:** Extend the release-readiness documentation with a controlled incident response and recovery procedure, without representing future production operations as available today.
+- **Changed:** Added a future-operating-procedure section to `docs/wiki/runbooks.md`: incident declaration and role assignment, impact-based triage, reversible containment, security/evidence preservation, service-boundary-safe diagnosis, authorized recovery, database and messaging recovery limitations, approved communications boundaries, closure criteria, a reusable incident record template, and prerequisites before operational adoption.
+- **Commit:** `ba686ff80c2a5a5d0f3e1a28354b04bd58179248` — incident response runbook template.
+- **Validation:** GitHub Contents API accepted the documentation update on the shared PR #31 branch. No local Markdown formatter, link checker, tests, build, database, or container command was executed. The prior exact-head CI run #208 passed all three required jobs on head `a1fae5822a9b46556894800a3e7fadcf45930cd0`; that result does not validate this subsequent commit. New exact-head CI is required.
+- **Scope boundary:** Documentation only. No incident tooling, on-call rota, monitoring, production access, alerting, release system, external communications, or recovery capability was implemented. RabbitMQ remains infrastructure only; production backups and restore drills remain unconfigured.
+- **Next handoff:** Evening review should inspect the new incident template against the release-readiness gates, check links/formatting and current-state claims, then validate the new exact-head CI. Keep PR #31 open and do not merge during this slot.
