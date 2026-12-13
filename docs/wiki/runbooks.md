@@ -62,15 +62,40 @@ Use docker compose logs before teardown when investigating a failure. The Identi
 
 ## 6. Common failures
 
-| Symptom                                      | Likely cause                                           | Action                                                                                       |
-| -------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| Identity exits with missing IDENTITY_DB_HOST | Standalone smoke started without DB environment        | Start PostgreSQL and pass documented IDENTITY_DB_* variables                                 |
-| docker info cannot connect                   | Docker-in-Docker engine is not ready                   | Check Codespaces feature logs and post-start script; verify daemon before Compose            |
-| npm ci fails                                 | Registry/network, Node/npm mismatch, lockfile mismatch | Check tool versions and registry connectivity; do not edit lockfile by hand                  |
-| Compose port already allocated               | Another process/container uses local port              | Inspect docker compose ps and local listeners; use documented port overrides                 |
-| PostgreSQL integration fails                 | Migration, credentials, role grants, or schema drift   | Preserve full output and inspect database logs; use a fresh disposable volume only when safe |
-| Format check fails                           | Markdown/source does not match Prettier                | Run npx prettier --write on changed files and review the diff                                |
-| Native module fails in service image         | OS/libc/Node ABI or install-script issue               | Validate in exact service Docker image; do not rely only on host install                     |
+### Identity exits with missing IDENTITY_DB_HOST
+
+- **Likely cause:** Standalone smoke started without the database environment.
+- **Action:** Start PostgreSQL and pass the documented IDENTITY_DB_* variables.
+
+### Docker cannot connect
+
+- **Likely cause:** Docker-in-Docker engine is not ready.
+- **Action:** Check Codespaces feature logs and the post-start script; verify the daemon before running Compose.
+
+### npm ci fails
+
+- **Likely cause:** Registry/network, Node/npm mismatch, or lockfile mismatch.
+- **Action:** Check tool versions and registry connectivity; do not edit the lockfile by hand.
+
+### Compose port already allocated
+
+- **Likely cause:** Another process or container uses the local port.
+- **Action:** Inspect docker compose ps and local listeners; use documented port overrides.
+
+### PostgreSQL integration fails
+
+- **Likely cause:** Migration, credentials, role grants, or schema drift.
+- **Action:** Preserve full output and inspect database logs; use a fresh disposable volume only when safe.
+
+### Format check fails
+
+- **Likely cause:** Markdown or source does not match Prettier.
+- **Action:** Run npx prettier --write on changed files and review the diff.
+
+### Native module fails in service image
+
+- **Likely cause:** OS/libc/Node ABI or install-script issue.
+- **Action:** Validate in the exact service Docker image; do not rely only on a host install.
 
 ## 7. Failure reporting
 
@@ -120,15 +145,13 @@ This section is a preparation template, not evidence that an on-call rota, incid
 
 ### Incident record template
 
-| Field | Record |
-| --- | --- |
-| Incident ID / coordinator | Unique reference and accountable incident lead |
-| Start, detection, mitigation, recovery (UTC) | Observed timestamps; mark unknown values explicitly |
-| Environment / services / versions | Exact affected boundary; no credentials |
-| Impact and confidence | Affected journeys/tenants, duration, data/security impact, known unknowns |
-| Signals and evidence | Links to sanitized logs, traces, metrics, deployment and change records |
-| Decisions and actions | Owner, authorization, timestamp, expected result, rollback and observed result |
-| Recovery verification | User journey, service-owned data invariants, dependencies and residual risk |
-| Follow-up | Action, accountable owner, target date, verification evidence and status |
+- **Incident ID and coordinator:** Unique reference and accountable incident lead.
+- **Start, detection, mitigation, and recovery (UTC):** Observed timestamps; mark unknown values explicitly.
+- **Environment, services, and versions:** Exact affected boundary; no credentials.
+- **Impact and confidence:** Affected journeys/tenants, duration, data/security impact, and known unknowns.
+- **Signals and evidence:** Links to sanitized logs, traces, metrics, deployment, and change records.
+- **Decisions and actions:** Owner, authorization, timestamp, expected result, rollback, and observed result.
+- **Recovery verification:** User journey, service-owned data invariants, dependencies, and residual risk.
+- **Follow-up:** Action, accountable owner, target date, verification evidence, and status.
 
 Before this becomes an operational production procedure, each service needs a named owner, approved severity/escalation model, staffed response coverage, secure incident record location, approved communications path, tested access and recovery procedures, and a tabletop or restore exercise. None is asserted to exist by this documentation.
