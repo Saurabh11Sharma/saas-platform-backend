@@ -84,7 +84,6 @@ The repository documents a safe local-only PostgreSQL backup and restore check i
 
 Do not remove the Compose PostgreSQL volume as a substitute for backup. A normal docker compose down retains the named volume; docker compose down --volumes deletes it. The latter is destructive and must only be used when all data in the selected local project volume is intentionally disposable.
 
-
 ## 9. Production incident response (future operating procedure)
 
 This section is a preparation template, not evidence that an on-call rota, incident tooling, production environment, or response authority exists. Do not use it to access or modify a live system until the service owner has approved the environment-specific procedure and responders have the required access and training.
