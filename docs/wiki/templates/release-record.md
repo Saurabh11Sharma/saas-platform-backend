@@ -41,22 +41,22 @@ For each changed service, record:
 
 Record one result and evidence link for every applicable gate. A gate owner is accountable for the evidence, not merely for checking a box.
 
-| Gate | Result (pass / blocked / N/A) | Evidence and rationale | Owner |
-| --- | --- | --- | --- |
-| Scope, service ownership, dependency map | | | |
-| Security, privacy, threat review, tenant isolation | | | |
-| Input validation, authorization and abuse controls | | | |
-| Dependency/container findings and artifact provenance | | | |
-| Configuration validation and least-privilege access | | | |
-| Unit, integration, contract and end-to-end tests | | | |
-| Exact-head CI required checks | | | |
-| Runtime health, capacity and dependency failure behavior | | | |
-| Logs, metrics, traces, dashboards and alert ownership | | | |
-| Data protection, backup evidence and restore validation | | | |
-| Migration compatibility and recovery plan | | | |
-| Support coverage, incident escalation and runbooks | | | |
-| Cost, operational ownership and support window | | | |
-| Rollout, rollback/forward-fix rehearsal and verification | | | |
+| Gate                                                     | Result (pass / blocked / N/A) | Evidence and rationale | Owner |
+| -------------------------------------------------------- | ----------------------------- | ---------------------- | ----- |
+| Scope, service ownership, dependency map                 |                               |                        |       |
+| Security, privacy, threat review, tenant isolation       |                               |                        |       |
+| Input validation, authorization and abuse controls       |                               |                        |       |
+| Dependency/container findings and artifact provenance    |                               |                        |       |
+| Configuration validation and least-privilege access      |                               |                        |       |
+| Unit, integration, contract and end-to-end tests         |                               |                        |       |
+| Exact-head CI required checks                            |                               |                        |       |
+| Runtime health, capacity and dependency failure behavior |                               |                        |       |
+| Logs, metrics, traces, dashboards and alert ownership    |                               |                        |       |
+| Data protection, backup evidence and restore validation  |                               |                        |       |
+| Migration compatibility and recovery plan                |                               |                        |       |
+| Support coverage, incident escalation and runbooks       |                               |                        |       |
+| Cost, operational ownership and support window           |                               |                        |       |
+| Rollout, rollback/forward-fix rehearsal and verification |                               |                        |       |
 
 For this repository's current baseline, do not mark production observability, tenant authorization, managed backups/PITR, restore drills, release deployment, or production rollback as passed without new implementation and evidence. Local Compose persistence is not a backup. A healthy CI run is not a release approval.
 
