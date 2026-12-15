@@ -60,3 +60,56 @@ The local PostgreSQL named volume is persistent across ordinary Compose teardown
 Before production, each service owner must approve RPO/RTO, backup frequency and method, off-boundary storage, encryption/key recovery, retention/deletion rules, backup monitoring, restore validation, and incident ownership. Recovery must include schema/role provisioning and, when messaging is implemented, outbox/inbox, broker state, and external-provider reconciliation.
 
 See [Backup and Recovery](backup-and-recovery.md) for the local Identity-only validation procedure and future production gates. The local procedure is not a production backup service.
+
+## Release-readiness gate
+
+A successful build or healthy local Compose stack is not authorization to release. Before any shared staging or production deployment is proposed, the service and platform owners must review a release record containing evidence for every applicable gate below. A missing item is a blocker, not an assumed pass.
+
+### Scope and ownership
+
+- **Required evidence:** Named service owner, supported user journey, dependency/data-flow map, and accountable on-call contact.
+- **Current baseline:** Not established for production.
+
+### Security and privacy
+
+- **Required evidence:** Threat review, authentication/authorization and tenant-isolation tests, secret handling, dependency/container findings, and data-retention decision.
+- **Current baseline:** Partial Identity foundation; public account flows and tenant authorization remain unimplemented.
+
+### Configuration and supply chain
+
+- **Required evidence:** Validated environment-specific configuration, external secrets, reproducible locked build, pinned images/actions, and artifact provenance appropriate to the target.
+- **Current baseline:** Locked CI install and pinned Actions; no release artifact/provenance pipeline.
+
+### Runtime health
+
+- **Required evidence:** Bounded liveness/readiness probes, dependency failure behavior, resource limits, graceful shutdown, and tested startup ordering.
+- **Current baseline:** Process/Identity database readiness and local Compose health checks; full production behavior not established.
+
+### Observability
+
+- **Required evidence:** Service/traffic/error/saturation signals, trace propagation, dashboards, actionable alerts, and alert ownership.
+- **Current baseline:** OpenTelemetry instrumentation, dashboards, and alerts are not implemented.
+
+### Reliability
+
+- **Required evidence:** Timeout/retry/idempotency behavior, overload limits, dependency-failure tests, and recovery behavior for durable/asynchronous work.
+- **Current baseline:** Some local smoke coverage; application messaging and production resilience evidence remain absent.
+
+### Data protection
+
+- **Required evidence:** Approved RPO/RTO, protected backups, encryption/key recovery, retention, and a successful restore drill for each owned store.
+- **Current baseline:** Local Identity backup/restore procedure is documented; no managed backup or production restore drill.
+
+### Release and rollback
+
+- **Required evidence:** Immutable versioned artifacts, migration compatibility plan, health-based rollout, tested rollback/forward-fix, and data rollback limitations.
+- **Current baseline:** CI builds and tests only; no image publishing or deployment workflow.
+
+### Operational acceptance
+
+- **Required evidence:** Runbooks, incident escalation, support window, capacity evidence, cost owner, and explicit release approval.
+- **Current baseline:** Local engineering runbooks exist; production operations and approval model are not established.
+
+For each gate, record one of **pass**, **not applicable with rationale**, or **blocked**, with a link to evidence and an owner for remediation. Do not use a percentage score to conceal a critical blocker. Database migrations require a reviewed expand/contract and recovery plan; restoring a database backup does not automatically restore broker state or reconcile external side effects.
+
+This checklist is a design and review control, not an implemented release-management system. The repository currently has no deployment target, production credentials, image registry workflow, production monitoring, or production rollback mechanism. Production CD remains disabled until the target, access model, cost/security approvals, and rollback path are explicitly established.
