@@ -62,6 +62,7 @@ A planned provider, adapter, API, or service must be labelled planned until code
 - [ADR template](templates/adr-template.md)
 - [Feature/work-item template](templates/feature-template.md)
 - [Test-plan template](templates/test-plan-template.md)
+- [Release record template](templates/release-record.md)
 
 ## Related documentation
 
