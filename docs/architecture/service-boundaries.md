@@ -15,6 +15,10 @@ This table records the **target ownership model**, not a claim that every deploy
 
 Only Identity currently connects to its service-owned PostgreSQL database. Tenant, Project, and Billing are runnable process shells; their target stores are not provisioned as application persistence. MongoDB, Redis, and RabbitMQ are currently local infrastructure dependencies, not integrated backend capabilities.
 
+## Accountability and operational ownership
+
+The table above describes bounded-context responsibility, not assigned personnel or production support. Use the [Service Ownership and Operational Handoff record](../wiki/templates/service-ownership.md) when a service owner is formally established. Until then, treat ownership, on-call coverage, escalation, SLOs, and recovery authority as unassigned/not established; do not infer them from a service name or team boundary.
+
 ## Boundary rules
 
 - A service is the sole writer and schema owner for its business data. Identity is the only service with implemented business persistence today.
