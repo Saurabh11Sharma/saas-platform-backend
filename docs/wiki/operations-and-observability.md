@@ -4,6 +4,14 @@
 
 A service is not production-ready merely because its container starts. Before production use, every service needs a named owner, dependency map, validated config, health semantics, resource limits, telemetry, runbooks, backup/recovery plan, alerting, release/rollback procedure and support expectations.
 
+## Service ownership and handoff
+
+Each service should have a reviewed ownership record before production operation is proposed. Use the [Service Ownership and Operational Handoff template](templates/service-ownership.md) to capture the bounded-context boundary, source-of-truth data, dependency/failure responsibilities, security stewardship, operational evidence, support model, and incoming-owner handoff.
+
+The record assigns no owner by itself. Names, support hours, escalation contacts, access, and recovery authority must be agreed through the organization's approved internal process. Keep this public repository free of private contact details, credentials, and customer information.
+
+The current repository documents target responsibilities in [Service Boundaries](../architecture/service-boundaries.md); it does not establish named production owners, on-call coverage, service-level objectives, or a production support model. Do not mark an ownership or operational gate as passed until accountable roles and evidence are established.
+
 ## Health checks
 
 Keep liveness and readiness distinct:
