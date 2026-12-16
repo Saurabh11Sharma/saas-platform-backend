@@ -63,7 +63,7 @@ See [Backup and Recovery](backup-and-recovery.md) for the local Identity-only va
 
 ## Release-readiness gate
 
-A successful build or healthy local Compose stack is not authorization to release. Before any shared staging or production deployment is proposed, the service and platform owners must review a release record containing evidence for every applicable gate below. A missing item is a blocker, not an assumed pass.
+A successful build or healthy local Compose stack is not authorization to release. Before any shared staging or production deployment is proposed, the service and platform owners must review a release record containing evidence for every applicable gate below. A missing item is a blocker, not an assumed pass. Use the [Release Record template](templates/release-record.md) to capture the scope, evidence, ownership, compatibility, rollout, recovery, approvals, and post-release outcome for each proposed release. The template is a review artifact, not a deployment mechanism or authorization.
 
 ### Scope and ownership
 
