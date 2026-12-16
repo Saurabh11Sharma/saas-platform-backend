@@ -63,6 +63,7 @@ A planned provider, adapter, API, or service must be labelled planned until code
 - [Feature/work-item template](templates/feature-template.md)
 - [Test-plan template](templates/test-plan-template.md)
 - [Release record template](templates/release-record.md)
+- [Service ownership and operational handoff](templates/service-ownership.md)
 
 ## Related documentation
 
