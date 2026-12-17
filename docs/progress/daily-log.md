@@ -1867,7 +1867,6 @@ the password-hashing and HTTP abuse-control requirements are also verified.
 - **Risks and limitations:** PR #33 remains open because its current head has no verifiable green required-check result. The service-ownership template does not establish real owners, on-call coverage, SLOs, recovery authority, or production readiness. Production telemetry, deployment, managed backup/PITR, restore drills and rollback execution remain unimplemented.
 - **Next handoff:** Morning should first inspect the exact current PR head and Actions runs. Do not merge unless all conditional merge prerequisites are verified on that exact SHA; otherwise diagnose why the branch update did not produce a visible workflow run and obtain all three required checks before any merge decision.
 
-
 ## 2026-12-17 — Midday roadmap consistency review
 
 - **Focus:** Remove duplicated asynchronous-integration priorities so the roadmap has one coherent, evidence-based implementation gate rather than repeating the same target in two consecutive milestones.
