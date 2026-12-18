@@ -154,6 +154,8 @@ If refresh tokens are selected, they must be rotated on use, reuse must be detec
 
 ### Tenant authorization and service identity
 
+The platform decision and its implementation gates are recorded in [ADR-0007: Tenant context and service-level authorization](../architecture/decisions/0007-tenant-context-and-service-authorization.md). The ADR does not select a token format or claim that principal propagation, membership storage, or tenant enforcement is implemented.
+
 - Authentication establishes the principal; it does not grant access to every tenant or resource.
 - Tenant context must be derived from server-verified identity and current membership. A tenant ID supplied by a client is only a requested context and must be checked against membership.
 - The resource-owning service enforces object-level, function-level, and tenant-level authorization on every access path, including list, export, background job, and event consumer paths.
