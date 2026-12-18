@@ -34,13 +34,11 @@ This is a target design decision. It does not establish implemented authenticati
 
 ## Alternatives considered
 
-| Alternative | Advantages | Disadvantages/reason rejected |
-| ----------- | ---------- | ----------------------------- |
-| Gateway-only authorization | Centralized ingress policy and fewer duplicated checks | Does not protect direct service access, background jobs, consumers, or internal callers; rejected as the sole enforcement point |
-| Trust client-supplied tenant headers/IDs | Simple routing and UI tenant selection | Allows forged context and confused-deputy/cross-tenant access; rejected |
-| One central authorization service for all decisions | Central policy management | Adds synchronous availability/latency dependency and a new high-value trust boundary before ownership, policy, and consistency needs are known; deferred |
-| Database RLS as the only control | Can provide defense in depth for supported databases | Does not cover non-database paths or replace object/function policy; session context and pooled connection safety are provider-specific; rejected as sole control |
-| Service-owned authorization with optional RLS defense in depth | Enforcement remains with resource owner and works across request/background paths | Requires consistent service-level implementation, tests, and explicit membership freshness policy; accepted |
+- **Gateway-only authorization:** Centralizes ingress policy, but does not protect direct service access, background jobs, consumers, or internal callers. Rejected as the sole enforcement point.
+- **Trust client-supplied tenant headers or IDs:** Simplifies routing and UI tenant selection, but permits forged context and confused-deputy or cross-tenant access. Rejected.
+- **One central authorization service for all decisions:** Centralizes policy, but adds a synchronous availability and latency dependency plus a high-value trust boundary before ownership and consistency needs are known. Deferred.
+- **Database RLS as the only control:** Adds defense in depth for supported databases, but does not cover non-database paths or replace object/function policy. Session context and pooled-connection safety are provider-specific. Rejected as the sole control.
+- **Service-owned authorization with optional RLS defense in depth:** Keeps enforcement with the resource owner across request and background paths. Accepted, with the cost of consistent service-level implementation, tests, and an explicit membership-freshness policy.
 
 ## Consequences
 
