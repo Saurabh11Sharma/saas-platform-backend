@@ -56,6 +56,8 @@ PostgreSQL is the current default transactional store for Identity, not a univer
 
 ## Security and tenant isolation
 
+The target enforcement model is recorded in [ADR-0007: Tenant context and service-level authorization](decisions/0007-tenant-context-and-service-authorization.md). Authentication establishes a principal; each resource-owning service must independently authorize tenant membership and resource access. This is a target decision, not an implemented flow.
+
 - Authenticate at the gateway and verify credentials at relevant service trust boundaries.
 - Never trust a client-supplied tenant ID by itself.
 - Resolve active tenant from authenticated membership and authorize every operation against it.
