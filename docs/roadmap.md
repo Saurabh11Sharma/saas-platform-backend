@@ -55,15 +55,11 @@ Implement organization lifecycle, memberships, invitations, roles/permissions, v
 
 Add Project and Billing workflows only when bounded contexts, persistence needs, APIs/events, failure semantics, and integration tests are defined. Avoid placeholder APIs that imply completeness.
 
-### 5. Reliable asynchronous integration
+### 5. Reliable data and asynchronous integration
 
-Introduce versioned contracts, outbox/inbox, idempotent consumers, bounded retries, dead-letter handling, schema evolution, and replay/operations procedures around real business workflows.
+The target architecture and release gate are documented in [Reliable Data and Event Delivery](architecture/reliable-data-and-event-delivery.md) and [ADR-0006](architecture/decisions/0006-reliable-event-delivery.md). Implementation remains deferred until a real producer/consumer workflow is selected. The first vertical slice must include versioned contracts, service-owned outbox/inbox persistence, broker confirms and acknowledgements, idempotency, bounded retries and dead-letter handling, explicit replay/reconciliation, schema compatibility, migration/retention policy, real integration/contract tests, and operational ownership. RabbitMQ is currently infrastructure only; no application publisher, consumer, outbox, inbox, or replay worker exists.
 
-### 6. Reliable data and asynchronous integration design
-
-The target architecture and release gate are documented in [Reliable Data and Event Delivery](architecture/reliable-data-and-event-delivery.md) and [ADR-0006](architecture/decisions/0006-reliable-event-delivery.md). Implementation remains deferred until a real producer/consumer workflow is selected. The first vertical slice must include service-owned outbox/inbox persistence, broker confirms and acknowledgements, idempotency, bounded retry/DLQ/replay, contract compatibility, migration/retention policy, integration tests, and operational ownership. RabbitMQ is currently infrastructure only.
-
-### 7. Operations and delivery maturity
+### 6. Operations and delivery maturity
 
 Add structured logs, correlation/trace propagation, OpenTelemetry, metrics/dashboards, SLOs, alerting, runbooks, load/security testing, infrastructure-as-code, release/rollback design, and deployment only after environment and cost controls exist.
 
