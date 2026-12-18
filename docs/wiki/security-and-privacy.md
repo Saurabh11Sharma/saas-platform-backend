@@ -25,6 +25,8 @@ The [Identity Account Lifecycle Threat Model](../security/identity-account-lifec
 
 ## Authentication, authorization and tenancy
 
+See [ADR-0007: Tenant context and service-level authorization](../architecture/decisions/0007-tenant-context-and-service-authorization.md) for the accepted target enforcement model and required negative tests. The current repository does not yet implement authenticated principal propagation or tenant authorization.
+
 - Authentication proves a principal; authorization decides whether that principal may perform an action on a resource.
 - The resource-owning service must enforce authorization, not rely only on the API Gateway.
 - Derive tenant context from verified membership/claims and reject client-supplied tenant IDs that do not match authorized context.
