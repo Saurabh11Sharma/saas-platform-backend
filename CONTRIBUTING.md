@@ -20,3 +20,7 @@ Start with the [Project Engineering Wiki](docs/wiki/README.md), especially the [
 A pull request should explain the problem, scope, design, acceptance criteria, test evidence, security/privacy implications, data/API/event compatibility, operational impact, and rollback. Keep changes focused and preserve backward compatibility unless a reviewed migration says otherwise.
 
 Run the checks in [Testing and Quality](docs/wiki/testing-and-quality.md). CI must pass before merge.
+
+## Security reports
+
+Do not report suspected vulnerabilities in public issues or pull requests. Follow the private process in [SECURITY.md](SECURITY.md).
