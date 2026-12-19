@@ -20,7 +20,7 @@ It is the **single navigation point** for product and engineering knowledge. Foc
 | Plan database backup and recovery                        | [Backup and recovery](backup-and-recovery.md)                                           |
 | Integrate services or external providers                 | [API, events, and integration](api-events-and-integration.md)                           |
 | Design versioned HTTP API contracts                      | [HTTP API contract standards](../api/http-api-contract-standards.md)                    |
-| Assess security and privacy                              | [Security and privacy](security-and-privacy.md)                                         |
+| Assess security and privacy                              | [Security and privacy](security-and-privacy.md); [vulnerability reporting](../../SECURITY.md) |
 | Operate and troubleshoot the platform                    | [Operations and observability](operations-and-observability.md)                         |
 | Plan features, PRs, releases, and milestones             | [Project management and delivery](project-management-and-delivery.md)                   |
 | Configure local/CI/production environments               | [Environments and deployment](environments-and-deployment.md)                           |
