@@ -11,6 +11,7 @@ Significant and long-lived architecture decisions are recorded as numbered Markd
 - [ADR-0005: HTTP API contracts and error semantics](0005-http-api-contracts-and-error-semantics.md)
 - [ADR-0006: Reliable event delivery](0006-reliable-event-delivery.md)
 - [ADR-0007: Tenant context and service-level authorization](0007-tenant-context-and-service-authorization.md)
+- [ADR-0008: OpenTelemetry instrumentation and telemetry export boundary](0008-opentelemetry-instrumentation.md)
 
 ## When to write an ADR
 

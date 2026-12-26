@@ -35,7 +35,7 @@ Target observability:
 
 Do not record secrets, authorization headers, plaintext passwords, password hashes, tokens, payment data, or unnecessary personal data. Avoid high-cardinality and sensitive metric labels.
 
-OpenTelemetry and dashboard/alert integration are planned, not implemented in the current baseline.
+OpenTelemetry and dashboard/alert integration are planned, not implemented in the current baseline. The target instrumentation boundary, trace-context rules, privacy controls, and exporter failure requirements are recorded in [ADR-0008](../architecture/decisions/0008-opentelemetry-instrumentation.md).
 
 ## Reliability controls
 
