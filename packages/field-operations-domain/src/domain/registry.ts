@@ -10,9 +10,14 @@ export class RegistryValidationError extends Error {
   }
 }
 
+function characterLength(value: string): number {
+  return Array.from(value).length;
+}
+
 function requiredText(value: string, field: string, maxLength = 160): string {
   const normalized = value.trim();
-  if (normalized.length === 0 || normalized.length > maxLength) {
+  const length = characterLength(normalized);
+  if (length === 0 || length > maxLength) {
     throw new RegistryValidationError(
       `${field} must contain between 1 and ${maxLength} characters`,
     );
@@ -20,10 +25,15 @@ function requiredText(value: string, field: string, maxLength = 160): string {
   return normalized;
 }
 
-function requiredId<T extends string>(value: string, field: string): T {
+function requiredId<T extends string>(value: string, field: string, maxLength?: number): T {
   const normalized = value.trim();
-  if (normalized.length === 0) {
-    throw new RegistryValidationError(`${field} is required`);
+  const length = characterLength(normalized);
+  if (length === 0 || (maxLength !== undefined && length > maxLength)) {
+    throw new RegistryValidationError(
+      maxLength === undefined
+        ? `${field} is required`
+        : `${field} must contain between 1 and ${maxLength} characters`,
+    );
   }
   return normalized as T;
 }
@@ -43,7 +53,7 @@ export class Customer {
 
   private constructor(props: CustomerProps) {
     this.id = requiredId<CustomerId>(props.id, 'Customer id');
-    this.tenantId = requiredId<TenantId>(props.tenantId, 'Tenant id');
+    this.tenantId = requiredId<TenantId>(props.tenantId, 'Tenant id', 160);
     this.name = requiredText(props.name, 'Customer name');
     if (Number.isNaN(props.createdAt.getTime())) {
       throw new RegistryValidationError('Customer createdAt must be a valid date');
@@ -130,7 +140,11 @@ export class Asset {
     this.tenantId = requiredId<TenantId>(props.tenantId, 'Tenant id');
     this.siteId = requiredId<SiteId>(props.siteId, 'Site id');
     this.name = requiredText(props.name, 'Asset name');
-    this.serialNumber = requiredText(props.serialNumber, 'Asset serial number', 100).toUpperCase();
+    this.serialNumber = requiredText(
+      requiredText(props.serialNumber, 'Asset serial number', 100).toUpperCase(),
+      'Asset serial number',
+      100,
+    );
     this.status = props.status ?? 'in_service';
     if (!['in_service', 'out_of_service', 'retired'].includes(this.status)) {
       throw new RegistryValidationError('Asset status is invalid');
