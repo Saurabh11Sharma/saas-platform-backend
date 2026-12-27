@@ -32,15 +32,25 @@ admin_psql() {
     --set=ON_ERROR_STOP=1 --quiet "$@"
 }
 
-# Keep schema ownership separate from the runtime login.
-admin_psql <<'SQL'
-SELECT 'CREATE ROLE identity_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS'
+# Keep every service's database owner separate from its runtime login.
+owner_roles=(identity_owner tenant_owner project_owner billing_owner notification_owner)
+for owner_role in "${owner_roles[@]}"; do
+  admin_psql --set=owner_role="$owner_role" <<'SQL'
+SELECT format(
+  'CREATE ROLE %I NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS',
+  :'owner_role'
+)
 WHERE NOT EXISTS (
-  SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'identity_owner'
+  SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = :'owner_role'
 )
 \gexec
-ALTER ROLE identity_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+SELECT format(
+  'ALTER ROLE %I NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS',
+  :'owner_role'
+)
+\gexec
 SQL
+done
 
 # Refuse to reuse an existing privileged role or a role that owns another database.
 role_exists="$(
@@ -96,18 +106,23 @@ SQL
 fi
 
 for database in "${databases[@]}"; do
+  case "$database" in
+    identity_db) owner_role=identity_owner ;;
+    tenant_db) owner_role=tenant_owner ;;
+    project_db) owner_role=project_owner ;;
+    billing_db) owner_role=billing_owner ;;
+    notification_db) owner_role=notification_owner ;;
+    *) echo "No database owner is defined for $database" >&2; exit 1 ;;
+  esac
+
   exists="$(admin_psql --tuples-only --no-align \
     --command="SELECT 1 FROM pg_catalog.pg_database WHERE datname = '$database'")"
 
   if [[ "$exists" != "1" ]]; then
     echo "Creating service database: $database"
-    if [[ "$database" == "identity_db" ]]; then
-      admin_psql --command='CREATE DATABASE identity_db OWNER identity_owner'
-    else
-      admin_psql --command="CREATE DATABASE \"$database\" OWNER \"$POSTGRES_USER\""
-    fi
-  elif [[ "$database" == "identity_db" ]]; then
-    admin_psql --command='ALTER DATABASE identity_db OWNER TO identity_owner'
+    admin_psql --command="CREATE DATABASE \\"$database\\" OWNER \\"$owner_role\\""
+  else
+    admin_psql --command="ALTER DATABASE \\"$database\\" OWNER TO \\"$owner_role\\""
   fi
 done
 
