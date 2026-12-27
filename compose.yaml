@@ -10,12 +10,15 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-platform_admin}
       IDENTITY_DB_USER: ${IDENTITY_DB_USER:-identity_app}
       IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:-change_me_for_local_development}
+      FIELD_OPERATIONS_DB_USER: ${FIELD_OPERATIONS_DB_USER:-field_operations_app}
+      FIELD_OPERATIONS_DB_PASSWORD: ${FIELD_OPERATIONS_DB_PASSWORD:-change_me_for_local_development}
     ports:
       - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/docker/postgres/init-databases.sh:/docker-entrypoint-initdb.d/10-init-databases.sh:ro
       - ./apps/services/identity/migrations:/migrations/identity:ro
+      - ./apps/services/field-operations/migrations:/migrations/field-operations:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
       interval: 5s
