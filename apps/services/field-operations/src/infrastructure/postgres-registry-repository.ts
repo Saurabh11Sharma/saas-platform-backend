@@ -105,10 +105,7 @@ export class PostgresRegistryRepository {
     });
   }
 
-  async findCustomerById(
-    tenantId: string,
-    customerId: string,
-  ): Promise<Customer | null> {
+  async findCustomerById(tenantId: string, customerId: string): Promise<Customer | null> {
     const scope = tenantScope(tenantId);
     return this.sql.begin(async (tx) => {
       await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [scope]);

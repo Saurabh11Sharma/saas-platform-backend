@@ -75,7 +75,10 @@ describe('RegistryUseCases', () => {
     await h.useCases.createCustomer({ tenantId: 'tenant-a', name: 'Acme' });
     await h.useCases.createCustomer({ tenantId: 'tenant-b', name: 'Private' });
     const customers = await h.useCases.listCustomers('tenant-a');
-    assert.deepEqual(customers.map((customer) => customer.name), ['Acme']);
+    assert.deepEqual(
+      customers.map((customer) => customer.name),
+      ['Acme'],
+    );
   });
 
   it('creates a site only when its customer exists in the same tenant', async () => {

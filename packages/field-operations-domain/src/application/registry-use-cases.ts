@@ -81,10 +81,7 @@ export class RegistryUseCases {
   }
 
   async listSitesForCustomer(tenantId: string, customerId: string): Promise<Site[]> {
-    const customer = await this.dependencies.repository.findCustomerById(
-      tenantId,
-      customerId,
-    );
+    const customer = await this.dependencies.repository.findCustomerById(tenantId, customerId);
     if (customer === null) {
       throw new RegistryResourceNotFoundError('Customer');
     }
@@ -92,10 +89,7 @@ export class RegistryUseCases {
   }
 
   async createAsset(command: CreateAssetCommand): Promise<Asset> {
-    const site = await this.dependencies.repository.findSiteById(
-      command.tenantId,
-      command.siteId,
-    );
+    const site = await this.dependencies.repository.findSiteById(command.tenantId, command.siteId);
     if (site === null) {
       throw new RegistryResourceNotFoundError('Site');
     }

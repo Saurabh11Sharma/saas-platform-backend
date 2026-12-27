@@ -70,16 +70,6 @@ jobs:
       - name: Verify Field Operations migration and tenant isolation
         run: bash scripts/ci/smoke-postgres-field-operations.sh
 
-      - name: Normalize new registry workflow files for formatter review
-        run: |
-          npx prettier --write apps/services/field-operations/src/infrastructure/postgres-registry-repository.ts packages/field-operations-domain/src/application/registry-use-cases.ts packages/field-operations-domain/src/application/registry-use-cases.spec.ts
-          printf '\nREGISTRY_FILE_0_BASE64='
-          base64 -w0 apps/services/field-operations/src/infrastructure/postgres-registry-repository.ts
-          printf '\nREGISTRY_FILE_1_BASE64='
-          base64 -w0 packages/field-operations-domain/src/application/registry-use-cases.ts
-          printf '\nREGISTRY_FILE_2_BASE64='
-          base64 -w0 packages/field-operations-domain/src/application/registry-use-cases.spec.ts
-          printf '\n'
       - name: Check formatting
         run: npm run format:check
 
