@@ -22,7 +22,7 @@ New to the repository? Follow this sequence:
 4. **Set up your environment:** [Codespaces guide](docs/development/codespaces.md) or the [local development steps](#quick-start).
 5. **Learn how to contribute:** [Contributing guide](CONTRIBUTING.md) and [coding standards](docs/wiki/coding-and-engineering-standards.md).
 6. **Verify changes:** [Testing and quality strategy](docs/wiki/testing-and-quality.md).
-7. **Find the next work:** [Core Platform Foundation — Issue #44](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/44), then the [Delivery roadmap](docs/roadmap.md).
+7. **Find the next work:** [Delivery roadmap](docs/roadmap.md).
 
 The [Project Engineering Wiki](docs/wiki/README.md) is the handbook index. It links product management, architecture, coding, testing, security, data, APIs/events, operations, runbooks, environments, and delivery templates.
 
@@ -133,12 +133,3 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a change. The [Project En
 - [Engineering daily log](docs/progress/daily-log.md) — chronological implementation and validation record.
 
 Production deployment is intentionally out of scope until security, infrastructure, cost controls, release approvals, rollback, and operational ownership are designed and verified.
-
-
-## Flagship product demonstration
-
-The platform's flagship product scenario is a **Field Service & Asset Operations Platform**. The goal is to let a demo user manage customer sites/assets, raise a service request, schedule a qualified technician, reserve parts, complete field work and inspect the resulting asset history and operational activity. Maps/address lookup, warehouse/fleet, tenant administration, audit, integrations and observability are connected capabilities within the same product journey—not disconnected sample pages.
-
-The product is paired with an interactive **Platform Capability Centre** for safe load tests, controlled dependency faults, observability, SLO/incident workflows, recovery drills, security checks and integration reliability. The lab must distinguish measured telemetry, synthetic traffic and simulated faults; it must never run uncontrolled experiments against production. These experiences are planned, not yet implemented. See the [Platform Capability Centre design](docs/product/platform-capability-centre.md).
-
-The product is being built incrementally. **These workflows and the Web application are not yet implemented.** Follow [Issue #43](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/43), the [product brief](docs/product/field-service-asset-operations-demo.md), and the [delivery roadmap](docs/roadmap.md) for verified status and acceptance criteria.
