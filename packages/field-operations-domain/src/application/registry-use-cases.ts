@@ -77,10 +77,7 @@ export class RegistryUseCases {
   }
 
   async createAsset(command: CreateAssetCommand): Promise<Asset> {
-    const site = await this.dependencies.repository.findSiteById(
-      command.tenantId,
-      command.siteId,
-    );
+    const site = await this.dependencies.repository.findSiteById(command.tenantId, command.siteId);
     if (site === null) {
       throw new RegistryResourceNotFoundError('Site');
     }

@@ -130,11 +130,7 @@ export class Asset {
     this.tenantId = requiredId<TenantId>(props.tenantId, 'Tenant id');
     this.siteId = requiredId<SiteId>(props.siteId, 'Site id');
     this.name = requiredText(props.name, 'Asset name');
-    this.serialNumber = requiredText(
-      props.serialNumber,
-      'Asset serial number',
-      100,
-    ).toUpperCase();
+    this.serialNumber = requiredText(props.serialNumber, 'Asset serial number', 100).toUpperCase();
     this.status = props.status ?? 'in_service';
     if (!['in_service', 'out_of_service', 'retired'].includes(this.status)) {
       throw new RegistryValidationError('Asset status is invalid');
