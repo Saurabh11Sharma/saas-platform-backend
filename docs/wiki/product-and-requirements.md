@@ -72,3 +72,10 @@ Do not add a feature solely to demonstrate a library or pattern. For every propo
 - what is intentionally excluded.
 
 A proposal without a real owner, acceptance criteria, or operational plan should remain a discovery item rather than a production feature.
+
+
+## Flagship interactive product: Field Service & Asset Operations
+
+The flagship product scenario is a multi-tenant **Field Service & Asset Operations Platform**, tracked by [Issue #43](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/43). Its purpose is to demonstrate a real customer journey: site/asset management, service-request intake, work-order triage and SLA, skill-aware technician scheduling, parts reservation, field execution, completion and asset service history.
+
+This product intentionally subsumes related warehouse, fleet, geospatial, audit, administration, integration and observability capabilities into one coherent workflow rather than creating disconnected feature showcases. See the [product brief](../product/field-service-asset-operations-demo.md) for personas, invariants, capability boundaries and acceptance criteria.

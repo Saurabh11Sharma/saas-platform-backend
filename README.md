@@ -133,3 +133,10 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a change. The [Project En
 - [Engineering daily log](docs/progress/daily-log.md) — chronological implementation and validation record.
 
 Production deployment is intentionally out of scope until security, infrastructure, cost controls, release approvals, rollback, and operational ownership are designed and verified.
+
+
+## Flagship product demonstration
+
+The platform's flagship product scenario is a **Field Service & Asset Operations Platform**. The goal is to let a demo user manage customer sites/assets, raise a service request, schedule a qualified technician, reserve parts, complete field work and inspect the resulting asset history and operational activity. Maps/address lookup, warehouse/fleet, tenant administration, audit, integrations and observability are connected capabilities within the same product journey—not disconnected sample pages.
+
+The product is being built incrementally. **These workflows and the Web application are not yet implemented.** Follow [Issue #43](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/43), the [product brief](docs/product/field-service-asset-operations-demo.md), and the [delivery roadmap](docs/roadmap.md) for verified status and acceptance criteria.

@@ -36,6 +36,15 @@ This roadmap separates verified implementation from target architecture. A check
 | Observability  | Planned             | No OpenTelemetry implementation or dashboards                                                                                                   |
 | Deployment     | Planned             | No infrastructure-as-code, registry publishing, or production CD                                                                                |
 
+
+## Flagship interactive product — Field Service & Asset Operations
+
+**Status: product direction selected; business workflows and Web experience not implemented.** Tracking: [Issue #43](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/43). See the [product brief](product/field-service-asset-operations-demo.md).
+
+The flagship demo is a multi-tenant Field Service & Asset Operations Platform. Its connected workflow is site/asset → service request → work order/SLA → qualified technician assignment → parts reservation → field execution → completion and service history. Maps/address lookup, warehouse/fleet capabilities, tenant administration, audit and operational observability extend that same scenario.
+
+The first implementation priority is real service-management domain/application logic and invariant tests, followed by service-owned PostgreSQL persistence and versioned APIs, then a runnable Web workspace integrated with real APIs. Do not prioritize dashboard appearance over business behavior or mark static mock data as implemented. Issues #40 and #41 remain prerequisites for exposing authenticated tenant data. Local development and CI must remain usable without paid providers or a credit card; use synthetic data and deterministic geospatial test adapters.
+
 ## Delivery priorities
 
 ### 1. Identity credential foundation
