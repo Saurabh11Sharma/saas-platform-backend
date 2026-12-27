@@ -36,6 +36,8 @@ it('enforces row-level tenant isolation and composite same-tenant foreign keys',
       return tx.unsafe('SELECT id FROM field_operations.customers WHERE id = $1', [customerId]);
     });
     assert.equal(rlsHiddenRows.length, 0);
+    assert.equal((await repository.listCustomers(tenantA)).length, 1);
+    assert.equal((await repository.listCustomers(tenantB)).length, 0);
 
     const site = {
       id: siteId,
@@ -50,6 +52,8 @@ it('enforces row-level tenant isolation and composite same-tenant foreign keys',
     await repository.createSite(tenantA, site);
     assert.equal((await repository.findSiteById(tenantA, siteId))?.customerId, customerId);
     assert.equal(await repository.findSiteById(tenantB, siteId), null);
+    assert.equal((await repository.listSitesForCustomer(tenantA, customerId)).length, 1);
+    assert.equal((await repository.listSitesForCustomer(tenantB, customerId)).length, 0);
 
     await repository.createAsset(tenantA, {
       id: assetId,
@@ -60,6 +64,9 @@ it('enforces row-level tenant isolation and composite same-tenant foreign keys',
       status: 'in_service',
       createdAt,
     });
+
+    assert.equal((await repository.listAssetsForSite(tenantA, siteId)).length, 1);
+    assert.equal((await repository.listAssetsForSite(tenantB, siteId)).length, 0);
 
     await assert.rejects(repository.createCustomer(tenantB, customer), /matching tenant scope/);
     await assert.rejects(
