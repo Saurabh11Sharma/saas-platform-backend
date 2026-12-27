@@ -40,8 +40,9 @@ admin_psql() {
     --set=ON_ERROR_STOP=1 --quiet "$@"
 }
 
-# Keep every service's database owner separate from its runtime login.
-owner_roles=(identity_owner field_operations_owner tenant_owner project_owner billing_owner notification_owner)
+# Keep active service database owners separate from their runtime logins.
+# Dormant service databases retain the local bootstrap owner until a real service needs them.
+owner_roles=(identity_owner field_operations_owner)
 for owner_role in "${owner_roles[@]}"; do
   admin_psql --set=owner_role="$owner_role" <<'SQL'
 SELECT format(
@@ -170,11 +171,7 @@ for database in "${databases[@]}"; do
   case "$database" in
     identity_db) owner_role=identity_owner ;;
     field_operations_db) owner_role=field_operations_owner ;;
-    tenant_db) owner_role=tenant_owner ;;
-    project_db) owner_role=project_owner ;;
-    billing_db) owner_role=billing_owner ;;
-    notification_db) owner_role=notification_owner ;;
-    *) echo "No database owner is defined for $database" >&2; exit 1 ;;
+    *) owner_role="$POSTGRES_USER" ;;
   esac
 
   exists="$(admin_psql --tuples-only --no-align \
