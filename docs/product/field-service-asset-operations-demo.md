@@ -1,7 +1,13 @@
 # Field Service & Asset Operations Platform — Flagship Demo Product
 
-**Status:** Product direction selected; implementation not started.  
+**Status:** Product direction selected; business implementation intentionally follows the Core Platform Foundation in [Issue #44](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/44).  
 **Tracking:** [Issue #43 — interactive Field Service & Asset Operations Platform](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/43)
+
+## Implementation priority
+
+This document defines the product destination, not the current engineering queue. First finish the finite platform baseline tracked by [Issue #44](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/44): service runtime/configuration, HTTP validation/errors/contracts, service-owned persistence/migrations/transactions, local seed/reset, and integration/contract testing. Then implement business capabilities in complete vertical slices.
+
+Public login/session rollout, advanced telemetry/monitoring, maps/geospatial providers and the Platform Capability Centre are intentionally later. Do not block core foundation on optional provider integrations or cloud hosting.
 
 ## Product intent
 
