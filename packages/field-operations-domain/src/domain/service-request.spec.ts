@@ -38,11 +38,14 @@ describe('ServiceRequest aggregate', () => {
     assert.equal(request.priority, 'high');
     request.triage('urgent', 'Safety risk identified');
     assert.equal(request.priority, 'urgent');
+    assert.equal(request.triageNote, 'Safety risk identified');
   });
 
   it('requires triage before a work order can be created', () => {
     const request = ServiceRequest.submit(base);
     assert.throws(() => request.markWorkOrderCreated(), ServiceRequestValidationError);
+    assert.throws(() => request.triage('urgent', ' '), ServiceRequestValidationError);
+    assert.equal(request.priority, 'normal');
     request.triage('normal', 'Initial assessment complete');
     request.markWorkOrderCreated();
     assert.equal(request.status, 'work_order_created');
@@ -52,6 +55,8 @@ describe('ServiceRequest aggregate', () => {
     const request = ServiceRequest.submit(base);
     request.cancel('Duplicate request');
     assert.equal(request.status, 'cancelled');
+    assert.equal(request.cancellationReason, 'Duplicate request');
+    assert.equal(request.triageNote, undefined);
     assert.throws(() => request.triage('high', 'Reopen'), ServiceRequestValidationError);
     assert.throws(() => request.cancel('Again'), ServiceRequestValidationError);
   });
