@@ -21,30 +21,59 @@ it('enforces row-level tenant isolation and composite same-tenant foreign keys',
   const createdAt = new Date();
 
   try {
-    const customer = { id: customerId, tenantId: tenantA, name: 'Acme', createdAt };
+    const customer = {
+      id: customerId,
+      tenantId: tenantA,
+      name: 'Acme',
+      createdAt,
+    };
     await repository.createCustomer(tenantA, customer);
-    assert.equal((await repository.findCustomerById(tenantA, customerId))?.name, 'Acme');
+    assert.equal(
+      (await repository.findCustomerById(tenantA, customerId))?.name,
+      'Acme',
+    );
     assert.equal(await repository.findCustomerById(tenantB, customerId), null);
+
     const rlsHiddenRows = await sql.begin(async (tx) => {
       await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [tenantB]);
-      return tx.unsafe('SELECT id FROM field_operations.customers WHERE id = $1', [customerId]);
+      return tx.unsafe(
+        'SELECT id FROM field_operations.customers WHERE id = $1',
+        [customerId],
+      );
     });
     assert.equal(rlsHiddenRows.length, 0);
 
     const site = {
-      id: siteId, tenantId: tenantA, customerId, name: 'Plant',
-      addressLine1: '1 Industrial Way', city: 'Pune', postalCode: '411001', createdAt,
+      id: siteId,
+      tenantId: tenantA,
+      customerId,
+      name: 'Plant',
+      addressLine1: '1 Industrial Way',
+      city: 'Pune',
+      postalCode: '411001',
+      createdAt,
     };
     await repository.createSite(tenantA, site);
-    assert.equal((await repository.findSiteById(tenantA, siteId))?.customerId, customerId);
+    assert.equal(
+      (await repository.findSiteById(tenantA, siteId))?.customerId,
+      customerId,
+    );
     assert.equal(await repository.findSiteById(tenantB, siteId), null);
 
     await repository.createAsset(tenantA, {
-      id: assetId, tenantId: tenantA, siteId, name: 'HVAC',
-      serialNumber: 'HVAC-001', status: 'in_service', createdAt,
+      id: assetId,
+      tenantId: tenantA,
+      siteId,
+      name: 'HVAC',
+      serialNumber: 'HVAC-001',
+      status: 'in_service',
+      createdAt,
     });
 
-    await assert.rejects(repository.createCustomer(tenantB, customer), /matching tenant scope/);
+    await assert.rejects(
+      repository.createCustomer(tenantB, customer),
+      /matching tenant scope/,
+    );
     await assert.rejects(
       sql.begin(async (tx) => {
         await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [tenantB]);
@@ -53,15 +82,26 @@ it('enforces row-level tenant isolation and composite same-tenant foreign keys',
           [tenantB, customerId, 'Cross-tenant site', '1 Road', 'Pune', '411001'],
         );
       }),
-      (error: unknown) => typeof error === 'object' && error !== null &&
+      (error: unknown) =>
+        typeof error === 'object' &&
+        error !== null &&
         (error as { code?: string }).code === '23503',
     );
   } finally {
     await sql.begin(async (tx) => {
       await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [tenantA]);
-      await tx.unsafe('DELETE FROM field_operations.assets WHERE tenant_id = $1 AND id = $2', [tenantA, assetId]);
-      await tx.unsafe('DELETE FROM field_operations.sites WHERE tenant_id = $1 AND id = $2', [tenantA, siteId]);
-      await tx.unsafe('DELETE FROM field_operations.customers WHERE tenant_id = $1 AND id = $2', [tenantA, customerId]);
+      await tx.unsafe(
+        'DELETE FROM field_operations.assets WHERE tenant_id = $1 AND id = $2',
+        [tenantA, assetId],
+      );
+      await tx.unsafe(
+        'DELETE FROM field_operations.sites WHERE tenant_id = $1 AND id = $2',
+        [tenantA, siteId],
+      );
+      await tx.unsafe(
+        'DELETE FROM field_operations.customers WHERE tenant_id = $1 AND id = $2',
+        [tenantA, customerId],
+      );
     });
   }
 });
