@@ -22,7 +22,7 @@ New to the repository? Follow this sequence:
 4. **Set up your environment:** [Codespaces guide](docs/development/codespaces.md) or the [local development steps](#quick-start).
 5. **Learn how to contribute:** [Contributing guide](CONTRIBUTING.md) and [coding standards](docs/wiki/coding-and-engineering-standards.md).
 6. **Verify changes:** [Testing and quality strategy](docs/wiki/testing-and-quality.md).
-7. **Find the next work:** [Delivery roadmap](docs/roadmap.md).
+7. **Find the next work:** [Core Platform Foundation — Issue #44](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/44), then the [Delivery roadmap](docs/roadmap.md).
 
 The [Project Engineering Wiki](docs/wiki/README.md) is the handbook index. It links product management, architecture, coding, testing, security, data, APIs/events, operations, runbooks, environments, and delivery templates.
 
