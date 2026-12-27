@@ -20,6 +20,7 @@ export interface ServiceRequestProps {
   readonly status?: ServiceRequestStatus;
   readonly priority?: ServiceRequestPriority;
   readonly triageNote?: string;
+  readonly cancellationReason?: string;
 }
 
 function requiredText(value: string, field: string, maxLength: number): string {
@@ -45,6 +46,7 @@ export class ServiceRequest {
   private currentStatus: ServiceRequestStatus;
   private currentPriority: ServiceRequestPriority;
   private currentTriageNote?: string;
+  private currentCancellationReason?: string;
 
   private constructor(props: ServiceRequestProps) {
     this.id = requiredText(props.id, 'Service request id', 160);
@@ -62,6 +64,7 @@ export class ServiceRequest {
     this.currentStatus = props.status ?? 'submitted';
     this.currentPriority = props.priority ?? 'normal';
     this.currentTriageNote = props.triageNote;
+    this.currentCancellationReason = props.cancellationReason;
     if (!['submitted', 'triaged', 'work_order_created', 'cancelled'].includes(this.currentStatus)) {
       throw new ServiceRequestValidationError('Service request status is invalid');
     }
@@ -86,6 +89,10 @@ export class ServiceRequest {
     return this.currentTriageNote;
   }
 
+  get cancellationReason(): string | undefined {
+    return this.currentCancellationReason;
+  }
+
   triage(priority: ServiceRequestPriority, note: string): void {
     if (this.currentStatus !== 'submitted' && this.currentStatus !== 'triaged') {
       throw new ServiceRequestValidationError('Only submitted or triaged requests can be triaged');
@@ -93,8 +100,9 @@ export class ServiceRequest {
     if (!['low', 'normal', 'high', 'urgent'].includes(priority)) {
       throw new ServiceRequestValidationError('Service request priority is invalid');
     }
+    const normalizedNote = requiredText(note, 'Triage note', 2000);
     this.currentPriority = priority;
-    this.currentTriageNote = requiredText(note, 'Triage note', 2000);
+    this.currentTriageNote = normalizedNote;
     this.currentStatus = 'triaged';
   }
 
@@ -111,7 +119,7 @@ export class ServiceRequest {
     if (this.currentStatus === 'work_order_created' || this.currentStatus === 'cancelled') {
       throw new ServiceRequestValidationError('This service request cannot be cancelled');
     }
-    this.currentTriageNote = requiredText(reason, 'Cancellation reason', 2000);
+    this.currentCancellationReason = requiredText(reason, 'Cancellation reason', 2000);
     this.currentStatus = 'cancelled';
   }
 }
