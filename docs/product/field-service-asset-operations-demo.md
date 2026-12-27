@@ -131,3 +131,8 @@ This is a capability roadmap, not a mandate to implement everything at once. Add
 A fresh environment can start and seed the application. An authorized user can complete service request → triage → qualified scheduling → parts reservation → field execution → completion/verification through the UI. State persists across refresh/restart. Invalid transitions, double-booking, duplicate commands, stock oversell and cross-tenant access are rejected by server controls and tests. Address/map workflows work with a policy-compliant adapter. Audit records show real actions. Operational panels show real signals. End-to-end and integration tests pass on exact-head CI.
 
 A screen backed only by static arrays, a health endpoint, a container, an unconnected SDK or fabricated metrics does not meet this definition.
+
+
+## Platform Capability Centre
+
+The business workspace is paired with a first-class technical demonstration environment. Clients should be able to run safe, bounded load tests; inject reversible faults into demo-only dependencies; inspect service topology and availability; correlate logs/traces/metrics; explore SLO/error-budget and incident/runbook workflows; run disposable data-recovery drills; test tenant isolation/security controls; and inspect event/webhook retry and dead-letter behavior. The lab must show problem → expected impact → measured observation → control → recovery evidence. It must distinguish live measurements from synthetic traffic and simulated faults. See the [Platform Capability Centre design](platform-capability-centre.md). This is planned capability, not implemented functionality.
