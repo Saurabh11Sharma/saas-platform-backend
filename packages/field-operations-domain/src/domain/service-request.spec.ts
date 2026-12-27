@@ -21,8 +21,14 @@ describe('ServiceRequest aggregate', () => {
   });
 
   it('validates required request content and timestamps', () => {
-    assert.throws(() => ServiceRequest.submit({ ...base, title: ' ' }), ServiceRequestValidationError);
-    assert.throws(() => ServiceRequest.submit({ ...base, createdAt: new Date('invalid') }), ServiceRequestValidationError);
+    assert.throws(
+      () => ServiceRequest.submit({ ...base, title: ' ' }),
+      ServiceRequestValidationError,
+    );
+    assert.throws(
+      () => ServiceRequest.submit({ ...base, createdAt: new Date('invalid') }),
+      ServiceRequestValidationError,
+    );
   });
 
   it('supports triage and allows priority to be revised before dispatch', () => {
