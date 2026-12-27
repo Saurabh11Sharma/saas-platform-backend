@@ -39,6 +39,28 @@ describe('Field Operations registry domain', () => {
     );
   });
 
+  it('validates tenant identifiers using the database character limit', () => {
+    assert.throws(
+      () =>
+        Customer.create({
+          id: 'customer-1',
+          tenantId: 't'.repeat(161),
+          name: 'Acme',
+          createdAt,
+        }),
+      RegistryValidationError,
+    );
+
+    assert.doesNotThrow(() =>
+      Customer.create({
+        id: 'customer-1',
+        tenantId: '租'.repeat(160),
+        name: '客户',
+        createdAt,
+      }),
+    );
+  });
+
   it('requires a site customer to match both customer id and tenant', () => {
     const customer = Customer.create({
       id: 'customer-1',
@@ -79,6 +101,21 @@ describe('Field Operations registry domain', () => {
     assert.equal(asset.name, 'HVAC Unit');
     assert.equal(asset.serialNumber, 'AB-123');
     assert.equal(asset.status, 'in_service');
+  });
+
+  it('enforces the serial-number limit after uppercase normalization', () => {
+    assert.throws(
+      () =>
+        Asset.create({
+          id: 'asset-1',
+          tenantId: 'tenant-1',
+          siteId: 'site-1',
+          name: 'Pump',
+          serialNumber: 'ß'.repeat(51),
+          createdAt,
+        }),
+      RegistryValidationError,
+    );
   });
 
   it('prevents an asset from referencing a site in another tenant', () => {
