@@ -28,18 +28,12 @@ it('enforces row-level tenant isolation and composite same-tenant foreign keys',
       createdAt,
     };
     await repository.createCustomer(tenantA, customer);
-    assert.equal(
-      (await repository.findCustomerById(tenantA, customerId))?.name,
-      'Acme',
-    );
+    assert.equal((await repository.findCustomerById(tenantA, customerId))?.name, 'Acme');
     assert.equal(await repository.findCustomerById(tenantB, customerId), null);
 
     const rlsHiddenRows = await sql.begin(async (tx) => {
       await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [tenantB]);
-      return tx.unsafe(
-        'SELECT id FROM field_operations.customers WHERE id = $1',
-        [customerId],
-      );
+      return tx.unsafe('SELECT id FROM field_operations.customers WHERE id = $1', [customerId]);
     });
     assert.equal(rlsHiddenRows.length, 0);
 
@@ -54,10 +48,7 @@ it('enforces row-level tenant isolation and composite same-tenant foreign keys',
       createdAt,
     };
     await repository.createSite(tenantA, site);
-    assert.equal(
-      (await repository.findSiteById(tenantA, siteId))?.customerId,
-      customerId,
-    );
+    assert.equal((await repository.findSiteById(tenantA, siteId))?.customerId, customerId);
     assert.equal(await repository.findSiteById(tenantB, siteId), null);
 
     await repository.createAsset(tenantA, {
@@ -70,10 +61,7 @@ it('enforces row-level tenant isolation and composite same-tenant foreign keys',
       createdAt,
     });
 
-    await assert.rejects(
-      repository.createCustomer(tenantB, customer),
-      /matching tenant scope/,
-    );
+    await assert.rejects(repository.createCustomer(tenantB, customer), /matching tenant scope/);
     await assert.rejects(
       sql.begin(async (tx) => {
         await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [tenantB]);
@@ -90,18 +78,18 @@ it('enforces row-level tenant isolation and composite same-tenant foreign keys',
   } finally {
     await sql.begin(async (tx) => {
       await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [tenantA]);
-      await tx.unsafe(
-        'DELETE FROM field_operations.assets WHERE tenant_id = $1 AND id = $2',
-        [tenantA, assetId],
-      );
-      await tx.unsafe(
-        'DELETE FROM field_operations.sites WHERE tenant_id = $1 AND id = $2',
-        [tenantA, siteId],
-      );
-      await tx.unsafe(
-        'DELETE FROM field_operations.customers WHERE tenant_id = $1 AND id = $2',
-        [tenantA, customerId],
-      );
+      await tx.unsafe('DELETE FROM field_operations.assets WHERE tenant_id = $1 AND id = $2', [
+        tenantA,
+        assetId,
+      ]);
+      await tx.unsafe('DELETE FROM field_operations.sites WHERE tenant_id = $1 AND id = $2', [
+        tenantA,
+        siteId,
+      ]);
+      await tx.unsafe('DELETE FROM field_operations.customers WHERE tenant_id = $1 AND id = $2', [
+        tenantA,
+        customerId,
+      ]);
     });
   }
 });

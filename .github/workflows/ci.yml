@@ -70,14 +70,6 @@ jobs:
       - name: Verify Field Operations migration and tenant isolation
         run: bash scripts/ci/smoke-postgres-field-operations.sh
 
-      - name: Normalize Field Operations files and expose formatter output for review
-        run: |
-          npx prettier --write apps/services/field-operations/src/infrastructure/postgres-registry-repository.ts apps/services/field-operations/src/infrastructure/postgres-registry-repository.integration.spec.ts
-          printf 'FIELD_OPERATIONS_REPOSITORY_BASE64='
-          base64 -w0 apps/services/field-operations/src/infrastructure/postgres-registry-repository.ts
-          printf '\nFIELD_OPERATIONS_INTEGRATION_BASE64='
-          base64 -w0 apps/services/field-operations/src/infrastructure/postgres-registry-repository.integration.spec.ts
-          printf '\n'
       - name: Check formatting
         run: npm run format:check
 
