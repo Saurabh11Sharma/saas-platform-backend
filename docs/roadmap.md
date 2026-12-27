@@ -50,7 +50,7 @@ Use the [Identity Account Lifecycle Threat Model](security/identity-account-life
 
 ### 3. Tenant and authorization foundations
 
-Implement organization lifecycle, memberships, invitations, roles/permissions, verified principal context, tenant scoping, and cross-tenant denial tests. The owning services must enforce authorization; the gateway is not the only security boundary.
+Implement organization lifecycle, memberships, invitations, roles/permissions, verified principal context, tenant scoping, and cross-tenant denial tests. The owning services must enforce authorization; the gateway is not the only security boundary. Before persistence or public tenant-scoped endpoints, resolve the trust and consistency prerequisites tracked in [Issue #41](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/41): authenticated workload identity, end-user principal assertions, membership source/freshness, revocation, and fail-closed outage semantics.
 
 ### 4. Product capabilities
 
