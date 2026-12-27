@@ -91,7 +91,7 @@ SQL
 done
 echo "PASS dormant service owner roles are not provisioned"
 
-for database in "$POSTGRES_DB" postgres template1 tenant_db project_db billing_db notification_db; do
+for database in "$POSTGRES_DB" postgres template1 field_operations_db tenant_db project_db billing_db notification_db; do
   exists="$(
     identity_psql --tuples-only --no-align --set=database="$database" <<'SQL'
 SELECT 1 FROM pg_catalog.pg_database WHERE datname = :'database';
