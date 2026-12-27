@@ -54,6 +54,34 @@ fi
 
 echo "PASS Identity role has database connect and schema usage without elevated privileges"
 
+for database in identity_db tenant_db project_db billing_db notification_db; do
+  case "$database" in
+    identity_db) expected_owner=identity_owner ;;
+    tenant_db) expected_owner=tenant_owner ;;
+    project_db) expected_owner=project_owner ;;
+    billing_db) expected_owner=billing_owner ;;
+    notification_db) expected_owner=notification_owner ;;
+  esac
+
+  owner_state="$(
+    admin_psql --tuples-only --no-align --field-separator='|' --set=database="$database" <<'SQL'
+SELECT owner.rolname, owner.rolcanlogin, owner.rolsuper,
+       owner.rolcreatedb, owner.rolcreaterole, owner.rolreplication,
+       owner.rolbypassrls
+FROM pg_catalog.pg_database AS database
+JOIN pg_catalog.pg_roles AS owner ON owner.oid = database.datdba
+WHERE database.datname = :'database';
+SQL
+  )"
+
+  if [ "$owner_state" != "$expected_owner|f|f|f|f|f|f" ]; then
+    echo "FAIL $database must be owned by restricted NOLOGIN role $expected_owner (actual=$owner_state)" >&2
+    exit 1
+  fi
+
+  echo "PASS $database is owned by restricted NOLOGIN role $expected_owner"
+done
+
 for database in "$POSTGRES_DB" postgres template1 tenant_db project_db billing_db notification_db; do
   exists="$(
     identity_psql --tuples-only --no-align --set=database="$database" <<'SQL'
