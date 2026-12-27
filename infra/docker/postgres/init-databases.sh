@@ -120,9 +120,9 @@ for database in "${databases[@]}"; do
 
   if [[ "$exists" != "1" ]]; then
     echo "Creating service database: $database"
-    admin_psql --command="CREATE DATABASE \\"$database\\" OWNER \\"$owner_role\\""
+    admin_psql --command="CREATE DATABASE $database OWNER $owner_role"
   else
-    admin_psql --command="ALTER DATABASE \\"$database\\" OWNER TO \\"$owner_role\\""
+    admin_psql --command="ALTER DATABASE $database OWNER TO $owner_role"
   fi
 done
 
