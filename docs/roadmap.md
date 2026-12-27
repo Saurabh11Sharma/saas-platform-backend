@@ -2,6 +2,14 @@
 
 This roadmap separates verified implementation from target architecture. A checkbox is complete only when behavior exists and relevant automated or manual verification evidence is available. The [Project Engineering Wiki](wiki/README.md) explains the project process and quality rules.
 
+## Immediate priority — Core Platform Foundation
+
+**Issue #44 is the active engineering milestone.** The repository has a substantial starter base, but repeatable configuration, transport validation/error handling, a second service's owned-database/migration example, transactional integration tests and a one-command local seed/reset path still need to be closed.
+
+Finish only the bounded items in [Issue #44](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/44). Do not turn this phase into an open-ended platform rewrite. Build a reusable pattern by proving it in real services, keep optional technology out until a use case requires it, and require exact-head CI evidence.
+
+**Explicitly later:** public login/session/refresh rollout, business UI/workflows, advanced telemetry/monitoring, geospatial providers, Capability Centre/load/fault labs, and cloud deployment.
+
 ## Verified baseline
 
 - **Repository foundation — implemented:** npm workspaces, shared TypeScript configuration, lockfile, Prettier formatting, and GitHub Actions CI.
@@ -45,7 +53,7 @@ The flagship demo is a multi-tenant Field Service & Asset Operations Platform. I
 
 The first implementation priority is real service-management domain/application logic and invariant tests, followed by service-owned PostgreSQL persistence and versioned APIs, then a runnable Web workspace integrated with real APIs. Do not prioritize dashboard appearance over business behavior or mark static mock data as implemented. Issues #40 and #41 remain prerequisites for exposing authenticated tenant data. Local development and CI must remain usable without paid providers or a credit card; use synthetic data and deterministic geospatial test adapters.
 
-## Platform Capability Centre
+## Later phase — Platform Capability Centre
 
 **Status: planned; no operational lab, telemetry backend or scenario runner is implemented.** See the [design](product/platform-capability-centre.md) and [Issue #43](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/43).
 
