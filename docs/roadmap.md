@@ -45,6 +45,12 @@ The flagship demo is a multi-tenant Field Service & Asset Operations Platform. I
 
 The first implementation priority is real service-management domain/application logic and invariant tests, followed by service-owned PostgreSQL persistence and versioned APIs, then a runnable Web workspace integrated with real APIs. Do not prioritize dashboard appearance over business behavior or mark static mock data as implemented. Issues #40 and #41 remain prerequisites for exposing authenticated tenant data. Local development and CI must remain usable without paid providers or a credit card; use synthetic data and deterministic geospatial test adapters.
 
+## Platform Capability Centre
+
+**Status: planned; no operational lab, telemetry backend or scenario runner is implemented.** See the [design](product/platform-capability-centre.md) and [Issue #43](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/43).
+
+The client-facing lab must provide hands-on evidence for availability, scalability, reliability, operability, performance, security, recovery, integration and portability. Build in this order: instrument real service paths; live topology/health view; bounded load tests; reversible demo-only fault scenarios; correlated logs/traces/metrics; SLO/incident/runbook workflows; disposable restore drills; tenant-isolation/security and event reliability scenarios; then real replica scale-out. Every run must capture expected vs actual outcome and recovery evidence. Clearly separate measured runtime observations, generated traffic and simulated failures.
+
 ## Delivery priorities
 
 ### 1. Identity credential foundation
