@@ -18,23 +18,33 @@ describe('Field Operations registry domain', () => {
 
   it('rejects blank customer names and invalid timestamps', () => {
     assert.throws(
-      () => Customer.create({ id: 'customer-1', tenantId: 'tenant-1', name: '  ', createdAt }),
+      () =>
+        Customer.create({
+          id: 'customer-1',
+          tenantId: 'tenant-1',
+          name: '  ',
+          createdAt,
+        }),
       RegistryValidationError,
     );
     assert.throws(
-      () => Customer.create({
-        id: 'customer-1',
-        tenantId: 'tenant-1',
-        name: 'Acme',
-        createdAt: new Date('invalid'),
-      }),
+      () =>
+        Customer.create({
+          id: 'customer-1',
+          tenantId: 'tenant-1',
+          name: 'Acme',
+          createdAt: new Date('invalid'),
+        }),
       RegistryValidationError,
     );
   });
 
   it('requires a site customer to match both customer id and tenant', () => {
     const customer = Customer.create({
-      id: 'customer-1', tenantId: 'tenant-1', name: 'Acme', createdAt,
+      id: 'customer-1',
+      tenantId: 'tenant-1',
+      name: 'Acme',
+      createdAt,
     });
     const site = Site.create({
       id: 'site-1',
@@ -49,7 +59,10 @@ describe('Field Operations registry domain', () => {
     assert.doesNotThrow(() => site.assertCustomer(customer));
 
     const otherTenantCustomer = Customer.create({
-      id: 'customer-1', tenantId: 'tenant-2', name: 'Other tenant', createdAt,
+      id: 'customer-1',
+      tenantId: 'tenant-2',
+      name: 'Other tenant',
+      createdAt,
     });
     assert.throws(() => site.assertCustomer(otherTenantCustomer), RegistryValidationError);
   });
@@ -92,15 +105,16 @@ describe('Field Operations registry domain', () => {
 
   it('rejects an invalid asset lifecycle status', () => {
     assert.throws(
-      () => Asset.create({
-        id: 'asset-1',
-        tenantId: 'tenant-1',
-        siteId: 'site-1',
-        name: 'Pump',
-        serialNumber: 'P-100',
-        status: 'unknown' as never,
-        createdAt,
-      }),
+      () =>
+        Asset.create({
+          id: 'asset-1',
+          tenantId: 'tenant-1',
+          siteId: 'site-1',
+          name: 'Pump',
+          serialNumber: 'P-100',
+          status: 'unknown' as never,
+          createdAt,
+        }),
       RegistryValidationError,
     );
   });

@@ -13,7 +13,9 @@ export class RegistryValidationError extends Error {
 function requiredText(value: string, field: string, maxLength = 160): string {
   const normalized = value.trim();
   if (normalized.length === 0 || normalized.length > maxLength) {
-    throw new RegistryValidationError(`${field} must contain between 1 and ${maxLength} characters`);
+    throw new RegistryValidationError(
+      `${field} must contain between 1 and ${maxLength} characters`,
+    );
   }
   return normalized;
 }
@@ -95,7 +97,9 @@ export class Site {
 
   assertCustomer(customer: Customer): void {
     if (customer.id !== this.customerId || customer.tenantId !== this.tenantId) {
-      throw new RegistryValidationError('Site customer must belong to the same tenant and match customerId');
+      throw new RegistryValidationError(
+        'Site customer must belong to the same tenant and match customerId',
+      );
     }
   }
 }
@@ -143,7 +147,9 @@ export class Asset {
 
   assertSite(site: Site): void {
     if (site.id !== this.siteId || site.tenantId !== this.tenantId) {
-      throw new RegistryValidationError('Asset site must belong to the same tenant and match siteId');
+      throw new RegistryValidationError(
+        'Asset site must belong to the same tenant and match siteId',
+      );
     }
   }
 }
