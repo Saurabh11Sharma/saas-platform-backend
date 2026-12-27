@@ -25,7 +25,9 @@ export interface ServiceRequestProps {
 function requiredText(value: string, field: string, maxLength: number): string {
   const normalized = value.trim();
   if (normalized.length === 0 || Array.from(normalized).length > maxLength) {
-    throw new ServiceRequestValidationError(`${field} must contain between 1 and ${maxLength} characters`);
+    throw new ServiceRequestValidationError(
+      `${field} must contain between 1 and ${maxLength} characters`,
+    );
   }
   return normalized;
 }
@@ -49,7 +51,8 @@ export class ServiceRequest {
     this.tenantId = requiredText(props.tenantId, 'Tenant id', 160);
     this.customerId = requiredText(props.customerId, 'Customer id', 160);
     this.siteId = requiredText(props.siteId, 'Site id', 160);
-    this.assetId = props.assetId === undefined ? undefined : requiredText(props.assetId, 'Asset id', 160);
+    this.assetId =
+      props.assetId === undefined ? undefined : requiredText(props.assetId, 'Asset id', 160);
     this.title = requiredText(props.title, 'Title', 160);
     this.description = requiredText(props.description, 'Description', 5000);
     if (Number.isNaN(props.createdAt.getTime())) {
@@ -71,9 +74,17 @@ export class ServiceRequest {
     return new ServiceRequest(props);
   }
 
-  get status(): ServiceRequestStatus { return this.currentStatus; }
-  get priority(): ServiceRequestPriority { return this.currentPriority; }
-  get triageNote(): string | undefined { return this.currentTriageNote; }
+  get status(): ServiceRequestStatus {
+    return this.currentStatus;
+  }
+
+  get priority(): ServiceRequestPriority {
+    return this.currentPriority;
+  }
+
+  get triageNote(): string | undefined {
+    return this.currentTriageNote;
+  }
 
   triage(priority: ServiceRequestPriority, note: string): void {
     if (this.currentStatus !== 'submitted' && this.currentStatus !== 'triaged') {
@@ -89,7 +100,9 @@ export class ServiceRequest {
 
   markWorkOrderCreated(): void {
     if (this.currentStatus !== 'triaged') {
-      throw new ServiceRequestValidationError('A request must be triaged before a work order is created');
+      throw new ServiceRequestValidationError(
+        'A request must be triaged before a work order is created',
+      );
     }
     this.currentStatus = 'work_order_created';
   }
