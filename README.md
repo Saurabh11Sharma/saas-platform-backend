@@ -39,7 +39,7 @@ There is **no platform-wide mandatory vendor stack** for future services. Choose
 
 This is **not** a universal runtime plugin loader. Hexagonal Architecture does not make a TypeScript service runnable on another programming language by changing a setting. Replacing a language/runtime or a provider with different data or delivery semantics is a service migration. See [ADR-0004](docs/architecture/decisions/0004-hexagonal-architecture-and-adapter-selection.md).
 
-The repository currently contains TypeScript/Node.js and NestJS applications, with PostgreSQL persistence implemented for Identity. These are facts about the existing code, **not a requirement that every future service use the same technology**. Other infrastructure containers or target technologies are not considered application integrations until working adapters and tests exist. See the [current implementation status](docs/roadmap.md).
+The repository currently contains TypeScript/Node.js and NestJS applications, with PostgreSQL persistence implemented for Identity and an in-progress Field Operations registry workspace. These are facts about the existing code, **not a requirement that every future service use the same technology**. Other infrastructure containers or target technologies are not considered application integrations until working adapters and tests exist. See the [current implementation status](docs/roadmap.md).
 
 ## Architecture at a glance
 
@@ -65,7 +65,7 @@ Dependencies point inward. Business rules do not import framework decorators, tr
 
 ## Current implementation
 
-The runnable baseline includes the API Gateway and Identity, Tenant, Project, and Billing service processes. Identity has a tested domain/application registration foundation, service-owned PostgreSQL persistence, and a concrete Argon2id password-hashing and verification adapter behind the application-owned `PasswordHasher` port. The adapter passed the Node 22.12.0 and Node 26 CI matrix and a real native hash/verify smoke test inside the Identity Bookworm runtime container. The other business services are currently shells.
+The runnable baseline includes the API Gateway and Identity, Tenant, Project, and Billing service processes. Identity has a tested domain/application registration foundation, service-owned PostgreSQL persistence, and a concrete Argon2id password-hashing and verification adapter behind the application-owned `PasswordHasher` port. The adapter passed the Node 22.12.0 and Node 26 CI matrix and a real native hash/verify smoke test inside the Identity Bookworm runtime container. The active Field Operations increment adds framework-independent Customer, Site, and Asset domain/application workflows plus a dedicated PostgreSQL schema and repository integration tests. It is not yet a running service process and has no authenticated inbound adapter or public tenant-data API. Tenant, Project, and Billing remain health-only shells.
 
 Public registration and authentication flows, sessions/tokens, password recovery, compromised-password screening, rate limiting and abuse controls, most business workflows, application-level messaging, Web, Audit, Notification, full observability, infrastructure-as-code, and production deployment are not yet implemented. Do not infer feature completeness from a container, package, port, or design document.
 
@@ -90,6 +90,7 @@ docker compose config --quiet
 docker compose up --detach --build --wait --wait-timeout 240
 bash scripts/ci/smoke-postgres-identity-isolation.sh
 bash scripts/ci/smoke-postgres-identity-repository.sh
+bash scripts/ci/smoke-postgres-field-operations.sh
 npm run smoke:compose
 docker compose down
 ```
