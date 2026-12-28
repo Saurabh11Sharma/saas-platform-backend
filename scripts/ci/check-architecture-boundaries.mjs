@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const roots = ['packages', 'apps/services'];
-const forbiddenExact = new Set([
+const forbiddenPackages = new Set([
   'postgres',
   'pg',
   'typeorm',
@@ -19,56 +19,56 @@ const forbiddenExact = new Set([
 const forbiddenPrefixes = ['@nestjs/', '@prisma/', '@aws-sdk/'];
 const forbiddenLayerPath =
   /(?:^|\/)(?:infrastructure|interfaces?|presentation|transport)(?:\/|$)/;
-const importPattern = /\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)['"]([^'"]+)['"]/g;
+const importPattern =
+  /\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)['"]([^'"]+)['"]/g;
 
-function isForbiddenModule(specifier) {
-  return (
-    forbiddenExact.has(specifier) ||
-    forbiddenPrefixes.some((prefix) => specifier.startsWith(prefix))
-  );
-}
-
-async function visit(directory, files = []) {
-  let entries;
-  try {
-    entries = await readdir(directory, { withFileTypes: true });
-  } catch (error) {
-    const isMissingDirectory =
-      error &&
-      typeof error === 'object' &&
-      'code' in error &&
-      error.code === 'ENOENT';
-    if (isMissingDirectory) return files;
-    throw error;
-  }
+async function collectSourceFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
 
   for (const entry of entries) {
-    if (entry.name === 'node_modules' || entry.name === 'dist') continue;
+    if (entry.name === 'node_modules' || entry.name === 'dist') {
+      continue;
+    }
+
     const absolute = path.join(directory, entry.name);
     if (entry.isDirectory()) {
-      await visit(absolute, files);
+      files.push(...(await collectSourceFiles(absolute)));
     } else if (/\.(?:[cm]?tsx?|jsx?)$/.test(entry.name)) {
       files.push(absolute);
     }
   }
+
   return files;
 }
 
-const violations = [];
+function isForbiddenModule(specifier) {
+  const isKnownPackage = forbiddenPackages.has(specifier);
+  const isKnownPrefix = forbiddenPrefixes.some((prefix) => specifier.startsWith(prefix));
+  return isKnownPackage || isKnownPrefix;
+}
+
+const sourceFiles = [];
 for (const root of roots) {
-  for (const file of await visit(root)) {
-    const normalized = file.split(path.sep).join('/');
-    if (!/\/src\/(?:domain|application)\//.test(normalized)) continue;
-    const source = await readFile(file, 'utf8');
-    for (const match of source.matchAll(importPattern)) {
-      const specifier = match[1];
-      if (
-        isForbiddenModule(specifier) ||
-        (specifier.startsWith('.') && forbiddenLayerPath.test(specifier))
-      ) {
-        const message = normalized + ': forbidden dependency "' + specifier + '"';
-        violations.push(message);
-      }
+  sourceFiles.push(...(await collectSourceFiles(root)));
+}
+
+const violations = [];
+for (const file of sourceFiles) {
+  const normalized = file.split(path.sep).join('/');
+  const isDomainOrApplication =
+    normalized.includes('/src/domain/') || normalized.includes('/src/application/');
+  if (!isDomainOrApplication) {
+    continue;
+  }
+
+  const source = await readFile(file, 'utf8');
+  for (const match of source.matchAll(importPattern)) {
+    const specifier = match[1];
+    const importsInfrastructure =
+      specifier.startsWith('.') && forbiddenLayerPath.test(specifier);
+    if (isForbiddenModule(specifier) || importsInfrastructure) {
+      violations.push(normalized + ': forbidden dependency "' + specifier + '"');
     }
   }
 }
