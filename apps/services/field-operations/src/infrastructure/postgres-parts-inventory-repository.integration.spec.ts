@@ -238,17 +238,7 @@ it('prevents overselling and atomically reserves, releases and consumes parts wi
       /stock movement history is append-only/,
     );
   } finally {
-    await sql.begin(async (tx) => {
-      await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [tenantId]);
-      await tx.unsafe('DELETE FROM field_operations.stock_movements WHERE tenant_id = $1', [tenantId]);
-      await tx.unsafe('DELETE FROM field_operations.parts_reservations WHERE tenant_id = $1', [tenantId]);
-      await tx.unsafe('DELETE FROM field_operations.inventory_balances WHERE tenant_id = $1', [tenantId]);
-      await tx.unsafe('DELETE FROM field_operations.parts WHERE tenant_id = $1', [tenantId]);
-      await tx.unsafe('DELETE FROM field_operations.stock_locations WHERE tenant_id = $1', [tenantId]);
-      await tx.unsafe('DELETE FROM field_operations.work_orders WHERE tenant_id = $1', [tenantId]);
-      await tx.unsafe('DELETE FROM field_operations.service_requests WHERE tenant_id = $1', [tenantId]);
-      await tx.unsafe('DELETE FROM field_operations.sites WHERE tenant_id = $1', [tenantId]);
-      await tx.unsafe('DELETE FROM field_operations.customers WHERE tenant_id = $1', [tenantId]);
-    });
+    // The immutable movement ledger and its linked records are intentionally retained.
+    // Each run uses a fresh tenant UUID so test data cannot collide across executions.
   }
 });
