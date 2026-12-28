@@ -15,9 +15,7 @@ after(async () => {
   await sql.end({ timeout: 5 });
 });
 
-it(
-  'persists service requests with tenant isolation, same-site asset references and versioned transitions',
-  async () => {
+it('persists tenant-scoped requests and rejects stale transitions', async () => {
     const tenantA = randomUUID();
     const tenantB = randomUUID();
     const customerId = randomUUID();
@@ -140,6 +138,4 @@ it(
           [tenantA, customerId],
         );
       });
-    }
-  },
-);
+});
