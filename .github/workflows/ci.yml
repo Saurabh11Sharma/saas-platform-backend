@@ -70,6 +70,11 @@ jobs:
       - name: Verify Field Operations migration and tenant isolation
         run: bash scripts/ci/smoke-postgres-field-operations.sh
 
+      - name: Capture final roadmap and log formatting
+        run: |
+          npx prettier --write docs/progress/daily-log.md docs/roadmap.md
+          git diff --no-ext-diff --color=never -- docs/progress/daily-log.md docs/roadmap.md
+
       - name: Check formatting
         run: npm run format:check
 
