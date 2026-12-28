@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-  WorkOrderAssignment,
-  WorkOrderAssignmentValidationError,
-} from './work-order-assignment';
+import { WorkOrderAssignment, WorkOrderAssignmentValidationError } from './work-order-assignment';
 
 const base = {
   id: 'assignment-1',

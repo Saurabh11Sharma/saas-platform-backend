@@ -1,7 +1,4 @@
-import {
-  WorkOrderAssignment,
-  WorkOrderAssignmentRepository,
-} from '@saas/field-operations-domain';
+import { WorkOrderAssignment, WorkOrderAssignmentRepository } from '@saas/field-operations-domain';
 import postgres = require('postgres');
 
 interface AssignmentRow {
@@ -54,10 +51,10 @@ export class PostgresWorkOrderAssignmentRepository implements WorkOrderAssignmen
       await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [scope]);
       // Acquire a transaction-scoped technician lock as a separate statement so
       // the following overlap query receives a fresh READ COMMITTED snapshot.
-      await tx.unsafe(
-        "SELECT pg_advisory_xact_lock(hashtextextended($1 || ':' || $2, 0))",
-        [scope, assignment.technicianId],
-      );
+      await tx.unsafe("SELECT pg_advisory_xact_lock(hashtextextended($1 || ':' || $2, 0))", [
+        scope,
+        assignment.technicianId,
+      ]);
       const overlaps = await tx.unsafe<{ id: string }[]>(
         "SELECT id::text AS id FROM field_operations.work_order_assignments WHERE tenant_id = $1 AND technician_id = $2::uuid AND status = 'active' AND scheduled_start_at < $4 AND scheduled_end_at > $3 LIMIT 1",
         [scope, assignment.technicianId, assignment.scheduledStartAt, assignment.scheduledEndAt],
