@@ -65,8 +65,6 @@ docker compose exec -T postgres sh -eu -c '
     --set=ON_ERROR_STOP=1 --file /migrations/field-operations/006_create_parts_inventory.sql
   psql --no-psqlrc --username "$POSTGRES_USER" --dbname field_operations_db \
     --set=ON_ERROR_STOP=1 --file /migrations/field-operations/007_create_field_execution.sql
-  psql --no-psqlrc --username "$POSTGRES_USER" --dbname field_operations_db \
-    --set=ON_ERROR_STOP=1 --file /migrations/field-operations/007_create_field_execution.sql
 '
 
 FIELD_OPERATIONS_DB_HOST=127.0.0.1 \
@@ -82,5 +80,4 @@ FIELD_OPERATIONS_DB_SSL=false \
     apps/services/field-operations/dist/infrastructure/postgres-technician-repository.integration.spec.js \
     apps/services/field-operations/dist/infrastructure/postgres-work-order-assignment-repository.integration.spec.js \
     apps/services/field-operations/dist/infrastructure/postgres-parts-inventory-repository.integration.spec.js \
-    apps/services/field-operations/dist/infrastructure/postgres-field-execution-repository.integration.spec.js \
     apps/services/field-operations/dist/infrastructure/postgres-field-execution-repository.integration.spec.js
