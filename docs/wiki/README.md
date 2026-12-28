@@ -34,6 +34,8 @@ It is the **single navigation point** for product and engineering knowledge. Foc
 | Identity domain/application registration foundation       | Implemented and unit-tested                                 |
 | Identity-owned PostgreSQL persistence                     | Implemented and real-database integration-tested            |
 | Identity Argon2id password hashing and verification       | Implemented in Infrastructure; PR and main CI passed        |
+| Field Operations Registry, Service Requests and Work Orders | Persisted in open PR #45; exact-head checks required          |
+| Field Operations technician profiles and availability     | Persisted in open PR #45; assignment not yet implemented     |
 | Public registration/authentication/session APIs           | Not implemented                                             |
 | Tenant membership and authorization                       | Planned                                                     |
 | Project and Billing business workflows                    | Planned                                                     |
@@ -76,6 +78,7 @@ A planned provider, adapter, API, or service must be labelled planned until code
 - [HTTP API Contract Standards](../api/http-api-contract-standards.md)
 - [CI/CD guide](../ci-cd.md)
 - [Identity PostgreSQL persistence](../identity-persistence.md)
+- [Field Operations implementation guide](../field-operations/README.md)
 - [Identity account lifecycle threat model](../security/identity-account-lifecycle-threat-model.md)
 - [Security reporting policy](../../SECURITY.md)
 - [Development Standards](../development-standards.md)

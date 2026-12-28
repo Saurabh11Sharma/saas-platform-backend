@@ -41,6 +41,26 @@ For every schema change:
 
 Do not edit a migration already applied to shared environments unless an explicit safe repair policy exists. Add a follow-up migration.
 
+## Field Operations persistence
+
+Field Operations owns the dedicated `field_operations_db` and its `field_operations` schema.
+Migrations are applied in order:
+
+1. `001_create_registry` — customers, sites and assets.
+2. `002_create_service_requests` — request intake and tenant-aware customer/site/asset links.
+3. `003_create_work_orders` — SLA snapshots, lifecycle state and unique request handoff.
+4. `004_create_technicians` — technician profiles, qualifications and declared availability.
+
+All tenant-owned tables use forced row-level security and tenant-aware keys. Runtime repository
+operations use a transaction-local `app.tenant_id` setting, parameterized SQL, explicit tenant
+predicates and version-checked updates. Request-to-Work-Order creation is one transaction;
+technician profile/qualification/availability changes are one transaction.
+
+The runtime role can set its own PostgreSQL custom tenant setting. Therefore, this RLS policy is
+defense in depth, not proof of caller identity or authorization. A future inbound adapter must
+derive tenant scope from a verified principal and enforce membership plus resource-owner
+authorization before calling application workflows. The current service has no public data API.
+
 ## Provider migration
 
 Switching PostgreSQL to another database provider is not only an adapter implementation. Review:

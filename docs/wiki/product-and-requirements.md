@@ -27,6 +27,7 @@ The project is also an engineering reference. It must explain why choices were m
 | Web          | User-facing tenant-aware SaaS experience                              | Planned                                                                                                                             |
 | Notification | User preferences, templates, delivery and retries                     | Planned                                                                                                                             |
 | Audit        | Security/business activity history and query model                    | Planned                                                                                                                             |
+| Field Operations | Customer sites/assets, service requests, work orders, technicians, field execution | Persisted Registry, Service Requests, Work Orders/SLA, technician profiles/qualifications/availability; no public API or assignment yet |
 | Gateway      | Public API boundary, routing, request policy and response composition | Health and downstream aggregation only                                                                                              |
 
 These are intended bounded contexts, not a commitment to implement all capabilities in one release.
@@ -42,6 +43,7 @@ Capture end-to-end journeys before implementation. Initial candidates:
 5. A tenant administrator manages plans, subscriptions, and billing status.
 6. Authorized users inspect audit activity for their organization.
 7. Users receive security and workflow notifications.
+8. A field-service operator manages customer sites/assets, raises a request, triages it, creates an SLA-backed Work Order, assigns a qualified technician, reserves parts, and records verified field completion.
 
 Journeys involving registration, authentication, authorization, billing, or personal data require explicit threat modelling and abuse controls before public exposure.
 
