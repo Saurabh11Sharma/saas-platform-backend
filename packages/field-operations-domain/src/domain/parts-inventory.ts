@@ -1,11 +1,7 @@
 export type InventoryUnit = string;
 export type InventoryReservationStatus = 'reserved' | 'released' | 'consumed';
 export type StockMovementType =
-  | 'receipt'
-  | 'adjustment'
-  | 'reservation'
-  | 'release'
-  | 'consumption';
+  'receipt' | 'adjustment' | 'reservation' | 'release' | 'consumption';
 
 export class PartsInventoryValidationError extends Error {
   constructor(message: string) {
@@ -243,9 +239,7 @@ export class PartsReservation {
         ? undefined
         : requiredText(props.releaseReason, 'Release reason', 2000);
     this.currentConsumedAt =
-      props.consumedAt === undefined
-        ? undefined
-        : validDate(props.consumedAt, 'Consumption date');
+      props.consumedAt === undefined ? undefined : validDate(props.consumedAt, 'Consumption date');
     this.currentVersion = props.version ?? 1;
 
     if (!['reserved', 'released', 'consumed'].includes(this.currentStatus)) {
@@ -402,9 +396,7 @@ export class StockMovement {
         : requiredText(props.reference, 'Movement reference', 160);
     this.createdAt = validDate(props.createdAt, 'Movement creation date');
 
-    if (
-      !['receipt', 'adjustment', 'reservation', 'release', 'consumption'].includes(this.type)
-    ) {
+    if (!['receipt', 'adjustment', 'reservation', 'release', 'consumption'].includes(this.type)) {
       throw new PartsInventoryValidationError('Stock movement type is invalid');
     }
     if (
@@ -437,8 +429,8 @@ export class StockMovement {
           this.reason === undefined
         ) {
           throw new PartsInventoryValidationError(
-        'Adjustment movement requires a reason and valid delta',
-      );
+            'Adjustment movement requires a reason and valid delta',
+          );
         }
         break;
       case 'reservation':

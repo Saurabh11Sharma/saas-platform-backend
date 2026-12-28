@@ -13,10 +13,7 @@ import {
 } from '../domain/parts-inventory';
 import { Clock } from './ports/clock';
 import { IdGenerator } from './ports/id-generator';
-import {
-  PartsInventoryRepository,
-  StockMovementFilter,
-} from './ports/parts-inventory-repository';
+import { PartsInventoryRepository, StockMovementFilter } from './ports/parts-inventory-repository';
 
 export interface WorkOrderLookup {
   findById(tenantId: string, workOrderId: string): Promise<WorkOrder | null>;
@@ -119,9 +116,7 @@ export class PartsInventoryUseCases {
     if (!location.active) {
       throw new PartsInventoryValidationError('Stock location is already inactive');
     }
-    if (
-      !(await this.dependencies.repository.deactivateLocation(tenantId, locationId))
-    ) {
+    if (!(await this.dependencies.repository.deactivateLocation(tenantId, locationId))) {
       throw new PartsReservationConflictError();
     }
     location.deactivate();
@@ -170,11 +165,7 @@ export class PartsInventoryUseCases {
     return this.dependencies.repository.adjustStock(movement);
   }
 
-  async balance(
-    tenantId: string,
-    locationId: string,
-    partId: string,
-  ): Promise<InventoryBalance> {
+  async balance(tenantId: string, locationId: string, partId: string): Promise<InventoryBalance> {
     const balance = await this.dependencies.repository.findBalance(tenantId, locationId, partId);
     if (balance === null) {
       throw new PartsInventoryNotFoundError('Inventory balance');
@@ -315,11 +306,7 @@ export class PartsInventoryUseCases {
     if (filter.locationId !== undefined) {
       await this.requireLocation(tenantId, filter.locationId);
     }
-    return this.dependencies.repository.listMovements(
-      tenantId,
-      filter,
-      this.requireLimit(limit),
-    );
+    return this.dependencies.repository.listMovements(tenantId, filter, this.requireLimit(limit));
   }
 
   private async requirePart(tenantId: string, partId: string): Promise<PartCatalogItem> {

@@ -39,10 +39,7 @@ export interface PartsInventoryRepository {
 
   receiveStock(movement: StockMovement): Promise<InventoryBalance>;
   adjustStock(movement: StockMovement): Promise<InventoryBalance>;
-  reserveStock(
-    reservation: PartsReservation,
-    movement: StockMovement,
-  ): Promise<InventoryBalance>;
+  reserveStock(reservation: PartsReservation, movement: StockMovement): Promise<InventoryBalance>;
   releaseStock(
     reservation: PartsReservation,
     movement: StockMovement,
@@ -54,14 +51,8 @@ export interface PartsInventoryRepository {
     expectedVersion: number,
   ): Promise<boolean>;
 
-  findReservation(
-    tenantId: string,
-    reservationId: string,
-  ): Promise<PartsReservation | null>;
-  listReservationsForWorkOrder(
-    tenantId: string,
-    workOrderId: string,
-  ): Promise<PartsReservation[]>;
+  findReservation(tenantId: string, reservationId: string): Promise<PartsReservation | null>;
+  listReservationsForWorkOrder(tenantId: string, workOrderId: string): Promise<PartsReservation[]>;
   listMovements(
     tenantId: string,
     filter: StockMovementFilter,

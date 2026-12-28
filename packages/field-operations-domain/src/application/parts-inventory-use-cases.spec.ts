@@ -142,7 +142,8 @@ function fixture(status: 'open' | 'in_progress' | 'completed' | 'cancelled' = 'o
       if (
         reservation.version !== expectedVersion ||
         reservations.get(reservation.id)?.status !== 'released'
-      ) return false;
+      )
+        return false;
       movements.push(movement);
       balance = InventoryBalance.create({
         tenantId,
@@ -158,7 +159,8 @@ function fixture(status: 'open' | 'in_progress' | 'completed' | 'cancelled' = 'o
       if (
         reservation.version !== expectedVersion ||
         reservations.get(reservation.id)?.status !== 'consumed'
-      ) return false;
+      )
+        return false;
       movements.push(movement);
       balance = InventoryBalance.create({
         tenantId,
@@ -183,8 +185,7 @@ function fixture(status: 'open' | 'in_progress' | 'completed' | 'cancelled' = 'o
   const useCases = new PartsInventoryUseCases({
     repository,
     workOrders: {
-      findById: async (scope, id) =>
-        scope === tenantId && id === workOrderId ? workOrder : null,
+      findById: async (scope, id) => (scope === tenantId && id === workOrderId ? workOrder : null),
     },
     ids: { generate: () => `generated-${++nextId}` },
     clock: { now: () => at('2026-12-28T10:00:00Z') },
@@ -198,53 +199,50 @@ function fixture(status: 'open' | 'in_progress' | 'completed' | 'cancelled' = 'o
   };
 }
 
-it(
-  'receives, reserves, releases and consumes stock with a movement for every balance change',
-  async () => {
-    const test = fixture();
-    const received = await test.useCases.receiveStock({
-      tenantId,
-      partId,
-      locationId,
-      quantity: 10,
-      reference: 'GRN-100',
-    });
-    assert.equal(received.onHand, 10);
-    assert.equal(received.available, 10);
+it('receives, reserves, releases and consumes stock with a movement for every balance change', async () => {
+  const test = fixture();
+  const received = await test.useCases.receiveStock({
+    tenantId,
+    partId,
+    locationId,
+    quantity: 10,
+    reference: 'GRN-100',
+  });
+  assert.equal(received.onHand, 10);
+  assert.equal(received.available, 10);
 
-    const reserved = await test.useCases.reserve({
-      tenantId,
-      workOrderId,
-      partId,
-      locationId,
-      quantity: 6,
-    });
-    assert.equal(reserved.status, 'reserved');
-    assert.equal(test.balance().reserved, 6);
-    assert.equal(test.balance().available, 4);
+  const reserved = await test.useCases.reserve({
+    tenantId,
+    workOrderId,
+    partId,
+    locationId,
+    quantity: 6,
+  });
+  assert.equal(reserved.status, 'reserved');
+  assert.equal(test.balance().reserved, 6);
+  assert.equal(test.balance().available, 4);
 
-    const released = await test.useCases.release(tenantId, reserved.id, 'Part returned to shelf');
-    assert.equal(released.status, 'released');
-    assert.equal(test.balance().reserved, 0);
-    assert.equal(test.balance().available, 10);
+  const released = await test.useCases.release(tenantId, reserved.id, 'Part returned to shelf');
+  assert.equal(released.status, 'released');
+  assert.equal(test.balance().reserved, 0);
+  assert.equal(test.balance().available, 10);
 
-    const next = await test.useCases.reserve({
-      tenantId,
-      workOrderId,
-      partId,
-      locationId,
-      quantity: 3,
-    });
-    const consumed = await test.useCases.consume(tenantId, next.id);
-    assert.equal(consumed.status, 'consumed');
-    assert.equal(test.balance().onHand, 7);
-    assert.equal(test.balance().reserved, 0);
-    assert.deepEqual(
-      test.movements().map((movement) => movement.type),
-      ['receipt', 'reservation', 'release', 'reservation', 'consumption'],
-    );
-  },
-);
+  const next = await test.useCases.reserve({
+    tenantId,
+    workOrderId,
+    partId,
+    locationId,
+    quantity: 3,
+  });
+  const consumed = await test.useCases.consume(tenantId, next.id);
+  assert.equal(consumed.status, 'consumed');
+  assert.equal(test.balance().onHand, 7);
+  assert.equal(test.balance().reserved, 0);
+  assert.deepEqual(
+    test.movements().map((movement) => movement.type),
+    ['receipt', 'reservation', 'release', 'reservation', 'consumption'],
+  );
+});
 
 it('rejects insufficient stock before recording a reservation', async () => {
   const test = fixture();
@@ -281,37 +279,34 @@ it('does not allow parts to be reserved for completed or cancelled Work Orders',
   }
 });
 
-it(
-  'supports audited positive and negative stock adjustments without consuming reserved stock',
-  async () => {
-    const test = fixture();
-    await test.useCases.receiveStock({ tenantId, partId, locationId, quantity: 10 });
-    const adjusted = await test.useCases.adjustStock({
+it('supports audited positive and negative stock adjustments without consuming reserved stock', async () => {
+  const test = fixture();
+  await test.useCases.receiveStock({ tenantId, partId, locationId, quantity: 10 });
+  const adjusted = await test.useCases.adjustStock({
+    tenantId,
+    partId,
+    locationId,
+    deltaOnHand: -2,
+    reason: 'Cycle count correction',
+  });
+  assert.equal(adjusted.onHand, 8);
+  await test.useCases.reserve({
+    tenantId,
+    workOrderId,
+    partId,
+    locationId,
+    quantity: 6,
+  });
+  await assert.rejects(
+    test.useCases.adjustStock({
       tenantId,
       partId,
       locationId,
-      deltaOnHand: -2,
-      reason: 'Cycle count correction',
-    });
-    assert.equal(adjusted.onHand, 8);
-    await test.useCases.reserve({
-      tenantId,
-      workOrderId,
-      partId,
-      locationId,
-      quantity: 6,
-    });
-    await assert.rejects(
-      test.useCases.adjustStock({
-        tenantId,
-        partId,
-        locationId,
-        deltaOnHand: -3,
-        reason: 'Invalid shrinkage correction',
-      }),
-      InsufficientStockError,
-    );
-    assert.equal(test.balance().onHand, 8);
-    assert.equal(test.balance().reserved, 6);
-  },
-);
+      deltaOnHand: -3,
+      reason: 'Invalid shrinkage correction',
+    }),
+    InsufficientStockError,
+  );
+  assert.equal(test.balance().onHand, 8);
+  assert.equal(test.balance().reserved, 6);
+});

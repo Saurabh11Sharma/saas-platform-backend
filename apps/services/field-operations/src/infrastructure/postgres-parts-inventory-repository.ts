@@ -207,10 +207,7 @@ async function lockReservableWorkOrder(
   }
 }
 
-async function insertMovement(
-  tx: postgres.TransactionSql,
-  movement: StockMovement,
-): Promise<void> {
+async function insertMovement(tx: postgres.TransactionSql, movement: StockMovement): Promise<void> {
   await tx.unsafe(
     'INSERT INTO field_operations.stock_movements (id, tenant_id, movement_type, location_id, part_id, work_order_id, reservation_id, quantity, delta_on_hand, delta_reserved, reason, reference, created_at) VALUES ($1, $2, $3, $4::uuid, $5::uuid, $6::uuid, $7::uuid, $8, $9, $10, $11, $12, $13)',
     [
@@ -582,10 +579,7 @@ export class PostgresPartsInventoryRepository implements PartsInventoryRepositor
     });
   }
 
-  async findReservation(
-    tenantId: string,
-    reservationId: string,
-  ): Promise<PartsReservation | null> {
+  async findReservation(tenantId: string, reservationId: string): Promise<PartsReservation | null> {
     const scope = requireTenantScope(tenantId);
     return this.sql.begin(async (tx) => {
       await setTenant(tx, scope);
