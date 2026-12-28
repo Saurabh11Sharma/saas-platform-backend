@@ -25,7 +25,9 @@ after(async () => {
   await sql.end({ timeout: 5 });
 });
 
-it('prevents overselling and atomically reserves, releases and consumes parts with immutable movement history', async () => {
+it(
+  'prevents overselling and atomically reserves, releases and consumes parts with immutable movement history',
+  async () => {
   const tenantId = randomUUID();
   const customerId = randomUUID();
   const siteId = randomUUID();
@@ -225,7 +227,10 @@ it('prevents overselling and atomically reserves, releases and consumes parts wi
     const history = await useCases.movementHistory(tenantId, { workOrderId: winnerOrder.id });
     assert.ok(history.some((movement) => movement.type === 'reservation'));
     assert.ok(history.some((movement) => movement.type === 'release'));
-    assert.equal(await useCases.reservationsForWorkOrder(tenantId, winnerOrder.id).then((items) => items.length), 2);
+    assert.equal(
+      await useCases.reservationsForWorkOrder(tenantId, winnerOrder.id).then((items) => items.length),
+      2,
+    );
 
     await assert.rejects(
       sql.begin(async (tx) => {
@@ -241,4 +246,5 @@ it('prevents overselling and atomically reserves, releases and consumes parts wi
     // The immutable movement ledger and its linked records are intentionally retained.
     // Each run uses a fresh tenant UUID so test data cannot collide across executions.
   }
-});
+  },
+);
