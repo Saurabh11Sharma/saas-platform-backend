@@ -4,6 +4,7 @@
     "module": "commonjs",
     "moduleResolution": "node",
     "target": "ES2022",
+    "declaration": true,
     "rootDir": "src",
     "outDir": "dist",
     "types": ["node"]
