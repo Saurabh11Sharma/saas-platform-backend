@@ -7,8 +7,9 @@ Field Operations is one bounded context for field-service work:
 `Customer → Site → Asset → Service Request → Work Order/SLA → Technician assignment → Parts → Field execution → Verification → Service history`
 
 The Registry, Service Request, Work Order/SLA, technician and assignment foundation was merged
-in PR #45. Draft PR #46 adds parts inventory and Work Order reservations. Field Operations is still
-not a running service process and has no authenticated inbound adapter or public tenant-data API.
+in PR #45. Parts inventory and Work Order reservations were added and merged in PR #46.
+Field Operations is still not a running service process and has no authenticated inbound adapter or
+public tenant-data API.
 
 ## Implemented in the current PR
 
@@ -26,7 +27,7 @@ The PostgreSQL adapter, migrations and integration tests live in
 
 ## Parts inventory in PR #46
 
-The inventory increment adds tenant-scoped part and stock-location catalogs, on-hand/reserved/available balances with three-decimal precision, stock receipts and audited adjustments, Work Order reservations, release and consumption, and append-only stock movement history. Every balance mutation and its movement record share one PostgreSQL transaction. Reservations lock the Work Order and balance rows so concurrent requests cannot oversell; the database also prevents completion/cancellation while reservations remain outstanding. PR #46 is not merged yet.
+The inventory increment adds tenant-scoped part and stock-location catalogs, on-hand/reserved/available balances with three-decimal precision, stock receipts and audited adjustments, Work Order reservations, release and consumption, and append-only stock movement history. Every balance mutation and its movement record share one PostgreSQL transaction. Reservations lock the Work Order and balance rows so concurrent requests cannot oversell; the database also prevents completion/cancellation while reservations remain outstanding. This inventory increment was merged in PR #46.
 
 ## Persistence and isolation
 

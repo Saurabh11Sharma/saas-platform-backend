@@ -25,7 +25,7 @@ The project is also an engineering reference. It must explain why choices were m
 - **Web:** User-facing tenant-aware SaaS experience. Current state: planned.
 - **Notification:** User preferences, templates, delivery and retries. Current state: planned.
 - **Audit:** Security/business activity history and query model. Current state: planned.
-- **Field Operations:** Customer sites/assets, service requests, work orders, technicians, inventory and field execution. Current state: persisted Registry, Service Requests, Work Orders/SLA, technician profiles and conflict-safe assignments are merged; tenant-scoped parts catalog, stock balances, reservations and append-only movement history are in draft PR #46; no public API.
+- **Field Operations:** Customer sites/assets, service requests, work orders, technicians, inventory and field execution. Current state: persisted Registry, Service Requests, Work Orders/SLA, technician profiles, conflict-safe assignments and tenant-scoped parts catalog, stock balances, reservations and append-only movement history are merged in PRs #45 and #46; no public API.
 - **Gateway:** Public API boundary, routing, request policy and response composition. Current state: health and downstream aggregation only.
 
 These are intended bounded contexts, not a commitment to implement all capabilities in one release.
