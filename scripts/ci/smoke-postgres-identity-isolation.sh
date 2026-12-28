@@ -54,7 +54,44 @@ fi
 
 echo "PASS Identity role has database connect and schema usage without elevated privileges"
 
-for database in "$POSTGRES_DB" postgres template1 tenant_db project_db billing_db notification_db; do
+for database in identity_db field_operations_db; do
+  case "$database" in
+    identity_db) expected_owner=identity_owner ;;
+    field_operations_db) expected_owner=field_operations_owner ;;
+  esac
+
+  owner_state="$(
+    admin_psql --tuples-only --no-align --field-separator='|' --set=database="$database" <<'SQL'
+SELECT owner.rolname, owner.rolcanlogin, owner.rolsuper,
+       owner.rolcreatedb, owner.rolcreaterole, owner.rolreplication,
+       owner.rolbypassrls
+FROM pg_catalog.pg_database AS database
+JOIN pg_catalog.pg_roles AS owner ON owner.oid = database.datdba
+WHERE database.datname = :'database';
+SQL
+  )"
+
+  if [ "$owner_state" != "$expected_owner|f|f|f|f|f|f" ]; then
+    echo "FAIL $database must be owned by restricted NOLOGIN role $expected_owner (actual=$owner_state)" >&2
+    exit 1
+  fi
+
+  echo "PASS $database is owned by restricted NOLOGIN role $expected_owner"
+done
+
+for unused_owner in tenant_owner project_owner billing_owner notification_owner; do
+  exists="$(admin_psql --tuples-only --no-align --set=owner_role="$unused_owner" <<'SQL'
+SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = :'owner_role';
+SQL
+  )"
+  if [ "$exists" = "1" ]; then
+    echo "FAIL dormant service owner role $unused_owner must not be provisioned" >&2
+    exit 1
+  fi
+done
+echo "PASS dormant service owner roles are not provisioned"
+
+for database in "$POSTGRES_DB" postgres template1 field_operations_db tenant_db project_db billing_db notification_db; do
   exists="$(
     identity_psql --tuples-only --no-align --set=database="$database" <<'SQL'
 SELECT 1 FROM pg_catalog.pg_database WHERE datname = :'database';

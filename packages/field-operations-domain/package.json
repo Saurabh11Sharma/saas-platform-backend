@@ -1,0 +1,10 @@
+{
+  "name": "@saas/field-operations-domain",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "tsx --test src/domain/registry.spec.ts src/domain/service-request.spec.ts src/application/registry-use-cases.spec.ts"
+  }
+}

@@ -67,6 +67,9 @@ jobs:
       - name: Verify Identity migration and repository integration
         run: bash scripts/ci/smoke-postgres-identity-repository.sh
 
+      - name: Verify Field Operations migration and tenant isolation
+        run: bash scripts/ci/smoke-postgres-field-operations.sh
+
       - name: Check formatting
         run: npm run format:check
 
