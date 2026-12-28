@@ -134,18 +134,17 @@ BEGIN
       WHERE status = 'active';
 
 
-
-    CREATE TRIGGER work_order_assignments_no_overlap
-      BEFORE INSERT OR UPDATE OF tenant_id, technician_id, scheduled_start_at, scheduled_end_at, status
-      ON field_operations.work_order_assignments
-      FOR EACH ROW EXECUTE FUNCTION field_operations.prevent_technician_assignment_overlap();
-
     ALTER TABLE field_operations.work_order_assignments ENABLE ROW LEVEL SECURITY;
     ALTER TABLE field_operations.work_order_assignments FORCE ROW LEVEL SECURITY;
     CREATE POLICY work_order_assignments_tenant_isolation
       ON field_operations.work_order_assignments
       USING (tenant_id = current_setting('app.tenant_id', true))
       WITH CHECK (tenant_id = current_setting('app.tenant_id', true));
+
+    CREATE TRIGGER work_order_assignments_no_overlap
+      BEFORE INSERT OR UPDATE OF tenant_id, technician_id, scheduled_start_at, scheduled_end_at, status
+      ON field_operations.work_order_assignments
+      FOR EACH ROW EXECUTE FUNCTION field_operations.prevent_technician_assignment_overlap();
 
     INSERT INTO field_operations.schema_migrations (version)
       VALUES ('005_create_work_order_assignments');
