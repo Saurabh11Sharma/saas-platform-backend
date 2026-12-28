@@ -125,18 +125,18 @@ it('persists tenant-scoped requests and rejects stale transitions', async () => 
         'DELETE FROM field_operations.service_requests WHERE tenant_id = $1 AND id = $2',
         [tenantA, requestId],
       );
-      await tx.unsafe(
-        'DELETE FROM field_operations.assets WHERE tenant_id = $1 AND id = $2',
-        [tenantA, assetId],
-      );
-      await tx.unsafe(
-        'DELETE FROM field_operations.sites WHERE tenant_id = $1 AND id = $2',
-        [tenantA, siteId],
-      );
-      await tx.unsafe(
-        'DELETE FROM field_operations.customers WHERE tenant_id = $1 AND id = $2',
-        [tenantA, customerId],
-      );
+      await tx.unsafe('DELETE FROM field_operations.assets WHERE tenant_id = $1 AND id = $2', [
+        tenantA,
+        assetId,
+      ]);
+      await tx.unsafe('DELETE FROM field_operations.sites WHERE tenant_id = $1 AND id = $2', [
+        tenantA,
+        siteId,
+      ]);
+      await tx.unsafe('DELETE FROM field_operations.customers WHERE tenant_id = $1 AND id = $2', [
+        tenantA,
+        customerId,
+      ]);
     });
   }
 });

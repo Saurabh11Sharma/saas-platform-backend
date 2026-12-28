@@ -70,11 +70,6 @@ jobs:
       - name: Verify Field Operations migration and tenant isolation
         run: bash scripts/ci/smoke-postgres-field-operations.sh
 
-      - name: Capture Prettier output for the new integration spec
-        run: |
-          npx prettier --write apps/services/field-operations/src/infrastructure/postgres-service-request-repository.integration.spec.ts
-          git diff --no-ext-diff --color=never -- apps/services/field-operations/src/infrastructure/postgres-service-request-repository.integration.spec.ts
-
       - name: Check formatting
         run: npm run format:check
 
