@@ -1,4 +1,8 @@
-import { ServiceRequest, ServiceRequestPriority, ServiceRequestStatus } from '../domain/service-request';
+import {
+  ServiceRequest,
+  ServiceRequestPriority,
+  ServiceRequestStatus,
+} from '../domain/service-request';
 import { Clock } from './ports/clock';
 import { IdGenerator } from './ports/id-generator';
 import { RegistryRepository } from './ports/registry-repository';
