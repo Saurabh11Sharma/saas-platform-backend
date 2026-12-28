@@ -14,3 +14,6 @@ export * from './application/work-order-assignment-use-cases';
 export * from './domain/parts-inventory';
 export * from './application/ports/parts-inventory-repository';
 export * from './application/parts-inventory-use-cases';
+export * from './domain/field-execution';
+export * from './application/ports/field-execution-repository';
+export * from './application/field-execution-use-cases';
