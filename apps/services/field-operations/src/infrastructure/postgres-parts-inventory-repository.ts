@@ -498,7 +498,7 @@ export class PostgresPartsInventoryRepository implements PartsInventoryRepositor
              version = version + 1, updated_at = transaction_timestamp()
          WHERE tenant_id = $3 AND id = $4::uuid AND status = 'reserved' AND version = $5
          RETURNING id::text AS id`,
-        [reservation.releasedAt, reservation.releaseReason, scope, reservation.id, expectedVersion],
+        [reservation.releasedAt ?? null, reservation.releaseReason ?? null, scope, reservation.id, expectedVersion],
       );
       if (updated.length !== 1) {
         return false;
@@ -544,7 +544,7 @@ export class PostgresPartsInventoryRepository implements PartsInventoryRepositor
              version = version + 1, updated_at = transaction_timestamp()
          WHERE tenant_id = $2 AND id = $3::uuid AND status = 'reserved' AND version = $4
          RETURNING id::text AS id`,
-        [reservation.consumedAt, scope, reservation.id, expectedVersion],
+        [reservation.consumedAt ?? null, scope, reservation.id, expectedVersion],
       );
       if (updated.length !== 1) {
         return false;
@@ -609,7 +609,7 @@ export class PostgresPartsInventoryRepository implements PartsInventoryRepositor
     return this.sql.begin(async (tx) => {
       await setTenant(tx, scope);
       const conditions = ['tenant_id = $1'];
-      const parameters: unknown[] = [scope];
+      const parameters: (string | number)[] = [scope];
       for (const [column, value] of [
         ['work_order_id', filter.workOrderId],
         ['part_id', filter.partId],
