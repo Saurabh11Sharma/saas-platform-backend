@@ -59,6 +59,8 @@ docker compose exec -T postgres sh -eu -c '
     --set=ON_ERROR_STOP=1 --file /migrations/field-operations/003_create_work_orders.sql
   psql --no-psqlrc --username "$POSTGRES_USER" --dbname field_operations_db \
     --set=ON_ERROR_STOP=1 --file /migrations/field-operations/004_create_technicians.sql
+  psql --no-psqlrc --username "$POSTGRES_USER" --dbname field_operations_db \
+    --set=ON_ERROR_STOP=1 --file /migrations/field-operations/005_create_work_order_assignments.sql
 '
 
 FIELD_OPERATIONS_DB_HOST=127.0.0.1 \
