@@ -49,6 +49,28 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Format parts inventory sources for diagnostics (temporary)
+        run: |
+          npm exec -- prettier --write \
+            apps/services/field-operations/src/infrastructure/postgres-parts-inventory-repository.integration.spec.ts \
+            apps/services/field-operations/src/infrastructure/postgres-parts-inventory-repository.ts \
+            packages/field-operations-domain/src/application/parts-inventory-use-cases.spec.ts \
+            packages/field-operations-domain/src/application/parts-inventory-use-cases.ts \
+            packages/field-operations-domain/src/application/ports/parts-inventory-repository.ts \
+            packages/field-operations-domain/src/domain/parts-inventory.ts
+      - name: Upload canonical parts inventory formatting (temporary)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: parts-inventory-prettier-${{ matrix.node-version }}
+          path: |
+            apps/services/field-operations/src/infrastructure/postgres-parts-inventory-repository.integration.spec.ts
+            apps/services/field-operations/src/infrastructure/postgres-parts-inventory-repository.ts
+            packages/field-operations-domain/src/application/parts-inventory-use-cases.spec.ts
+            packages/field-operations-domain/src/application/parts-inventory-use-cases.ts
+            packages/field-operations-domain/src/application/ports/parts-inventory-repository.ts
+            packages/field-operations-domain/src/domain/parts-inventory.ts
+          retention-days: 1
+
       - name: Type-check all configured workspaces
         run: npm run typecheck
 
