@@ -6,6 +6,7 @@ This file is the concise repository-level ruleset. The [Project Engineering Wiki
 
 - Follow service-local Hexagonal Architecture: Domain → Application; Infrastructure and Interface depend inward.
 - Domain and Application must not import NestJS, transport frameworks, database drivers, ORM entities, broker/cloud SDKs, or vendor-specific errors.
+- The check:architecture CI gate scans Domain and Application source for infrastructure-layer and provider imports; keep provider SQL, migration code and driver types at the Infrastructure edge.
 - Ports are owned by the application/service that needs the capability. Keep them purpose-oriented and technology-neutral.
 - Infrastructure adapters translate between application contracts and provider APIs. The service composition root selects and wires supported adapters.
 - Do not add generic plugin registries, arbitrary dynamic imports, universal CRUD/database abstractions, or alternate providers without a real requirement.
