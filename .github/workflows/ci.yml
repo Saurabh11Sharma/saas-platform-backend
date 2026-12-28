@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -48,35 +48,6 @@ jobs:
 
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
-
-      - name: Format parts inventory sources for diagnostics (temporary)
-        run: |
-          git fetch origin "$GITHUB_HEAD_REF"
-          git checkout -B "$GITHUB_HEAD_REF" "origin/$GITHUB_HEAD_REF"
-          npm exec -- prettier --write \
-            apps/services/field-operations/src/infrastructure/postgres-parts-inventory-repository.integration.spec.ts \
-            apps/services/field-operations/src/infrastructure/postgres-parts-inventory-repository.ts \
-            packages/field-operations-domain/src/application/parts-inventory-use-cases.spec.ts \
-            packages/field-operations-domain/src/application/parts-inventory-use-cases.ts \
-            packages/field-operations-domain/src/application/ports/parts-inventory-repository.ts \
-            packages/field-operations-domain/src/domain/parts-inventory.ts
-
-      - name: Commit canonical parts inventory formatting (temporary)
-        if: matrix.node-version == '26'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add \
-            apps/services/field-operations/src/infrastructure/postgres-parts-inventory-repository.integration.spec.ts \
-            apps/services/field-operations/src/infrastructure/postgres-parts-inventory-repository.ts \
-            packages/field-operations-domain/src/application/parts-inventory-use-cases.spec.ts \
-            packages/field-operations-domain/src/application/parts-inventory-use-cases.ts \
-            packages/field-operations-domain/src/application/ports/parts-inventory-repository.ts \
-            packages/field-operations-domain/src/domain/parts-inventory.ts
-          if ! git diff --cached --quiet; then
-            git commit -m "style(field-operations): apply canonical Prettier formatting"
-            git push origin "HEAD:${GITHUB_HEAD_REF}"
-          fi
 
       - name: Type-check all configured workspaces
         run: npm run typecheck
