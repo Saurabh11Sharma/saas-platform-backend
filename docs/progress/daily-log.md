@@ -2186,7 +2186,6 @@ the password-hashing and HTTP abuse-control requirements are also verified.
   then parts reservation and field execution. Do not expose tenant data before trusted identity,
   membership and resource-owner authorization are implemented and negatively tested.
 
-
 ## 2026-12-28 — Conflict-safe technician assignment
 
 - **Shared PR:** PR [#45](https://github.com/Saurabh11Sharma/saas-platform-backend/pull/45) remains the single open Field Operations PR and is not merged. The implementation was validated on source commit `b45bb42d4e744fd8ea22efea0674f9f67b4dcd65`.
