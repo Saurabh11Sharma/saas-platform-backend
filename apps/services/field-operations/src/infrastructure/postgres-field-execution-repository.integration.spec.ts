@@ -5,6 +5,8 @@ import postgres = require('postgres');
 import {
   Asset,
   ConfiguredSlaPolicy,
+  Customer,
+  Site,
   FieldExecutionUseCases,
   ServiceRequest,
   TechnicianUseCases,
@@ -50,7 +52,7 @@ it('records checklist, labour and evidence, handles rework, verifies completion 
 
   await registry.createCustomer(
     tenantId,
-    (await import('@saas/field-operations-domain')).Customer.create({
+    Customer.create({
       id: customerId,
       tenantId,
       name: 'Execution customer',
@@ -59,7 +61,7 @@ it('records checklist, labour and evidence, handles rework, verifies completion 
   );
   await registry.createSite(
     tenantId,
-    (await import('@saas/field-operations-domain')).Site.create({
+    Site.create({
       id: siteId,
       tenantId,
       customerId,
@@ -143,7 +145,6 @@ it('records checklist, labour and evidence, handles rework, verifies completion 
   const workOrderInProgress = await workOrderCases.start(tenantId, workOrder.id);
   assert.equal(workOrderInProgress.status, 'in_progress');
 
-  let nextId = 0;
   const execution = new FieldExecutionUseCases(
     orders,
     executionRepository,
@@ -275,5 +276,4 @@ it('records checklist, labour and evidence, handles rework, verifies completion 
     }),
     /Field execution audit records are append-only/,
   );
-  assert.equal(nextId, 0);
 });
