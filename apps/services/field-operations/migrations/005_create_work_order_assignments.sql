@@ -1,6 +1,31 @@
 BEGIN;
 SET LOCAL ROLE field_operations_owner;
 
+CREATE OR REPLACE FUNCTION field_operations.prevent_technician_assignment_overlap()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+  IF NEW.status = 'active' THEN
+    PERFORM pg_advisory_xact_lock(hashtextextended(NEW.tenant_id || ':' || NEW.technician_id::text, 0));
+    IF EXISTS (
+      SELECT 1
+      FROM field_operations.work_order_assignments AS existing
+      WHERE existing.tenant_id = NEW.tenant_id
+        AND existing.technician_id = NEW.technician_id
+        AND existing.status = 'active'
+        AND existing.id <> NEW.id
+        AND existing.scheduled_start_at < NEW.scheduled_end_at
+        AND existing.scheduled_end_at > NEW.scheduled_start_at
+    ) THEN
+      RAISE EXCEPTION 'technician assignment overlaps an existing active assignment'
+        USING ERRCODE = '23P01';
+    END IF;
+  END IF;
+  RETURN NEW;
+END
+$function$;
+
 DO $migration$
 BEGIN
   IF NOT EXISTS (
@@ -53,30 +78,7 @@ BEGIN
       ON field_operations.work_order_assignments (tenant_id, technician_id, scheduled_start_at, scheduled_end_at)
       WHERE status = 'active';
 
-    CREATE FUNCTION field_operations.prevent_technician_assignment_overlap()
-    RETURNS trigger
-    LANGUAGE plpgsql
-    AS $function$
-    BEGIN
-      IF NEW.status = 'active' THEN
-        PERFORM pg_advisory_xact_lock(hashtextextended(NEW.tenant_id || ':' || NEW.technician_id::text, 0));
-        IF EXISTS (
-          SELECT 1
-          FROM field_operations.work_order_assignments AS existing
-          WHERE existing.tenant_id = NEW.tenant_id
-            AND existing.technician_id = NEW.technician_id
-            AND existing.status = 'active'
-            AND existing.id <> NEW.id
-            AND existing.scheduled_start_at < NEW.scheduled_end_at
-            AND existing.scheduled_end_at > NEW.scheduled_start_at
-        ) THEN
-          RAISE EXCEPTION 'technician assignment overlaps an existing active assignment'
-            USING ERRCODE = '23P01';
-        END IF;
-      END IF;
-      RETURN NEW;
-    END
-    $function$;
+
 
     CREATE TRIGGER work_order_assignments_no_overlap
       BEFORE INSERT OR UPDATE OF tenant_id, technician_id, scheduled_start_at, scheduled_end_at, status

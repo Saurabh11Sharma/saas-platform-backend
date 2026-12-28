@@ -13,6 +13,7 @@ export interface AssignmentTechnicianReader {
 export interface WorkOrderAssignmentRepository {
   create(assignment: WorkOrderAssignment): Promise<void>;
   findById(tenantId: string, assignmentId: string): Promise<WorkOrderAssignment | null>;
+  findById(tenantId: string, assignmentId: string): Promise<WorkOrderAssignment | null>;
   findActiveByWorkOrder(tenantId: string, workOrderId: string): Promise<WorkOrderAssignment | null>;
   listByWorkOrder(tenantId: string, workOrderId: string): Promise<WorkOrderAssignment[]>;
   release(assignment: WorkOrderAssignment, expectedVersion: number): Promise<boolean>;
