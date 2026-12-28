@@ -36,26 +36,31 @@ RETURNS trigger
 LANGUAGE plpgsql
 AS $function$
 DECLARE
-  v_reservation field_operations.parts_reservations%ROWTYPE;
+  v_work_order_id uuid;
+  v_location_id uuid;
+  v_part_id uuid;
+  v_quantity numeric(14,3);
+  v_status varchar(16);
 BEGIN
   IF NEW.reservation_id IS NOT NULL THEN
-    SELECT * INTO v_reservation
+    SELECT work_order_id, location_id, part_id, quantity, status
+      INTO v_work_order_id, v_location_id, v_part_id, v_quantity, v_status
     FROM field_operations.parts_reservations
     WHERE tenant_id = NEW.tenant_id
       AND id = NEW.reservation_id;
 
     IF NOT FOUND
-       OR v_reservation.work_order_id <> NEW.work_order_id
-       OR v_reservation.location_id <> NEW.location_id
-       OR v_reservation.part_id <> NEW.part_id
-       OR v_reservation.quantity <> NEW.quantity THEN
+       OR v_work_order_id IS DISTINCT FROM NEW.work_order_id
+       OR v_location_id IS DISTINCT FROM NEW.location_id
+       OR v_part_id IS DISTINCT FROM NEW.part_id
+       OR v_quantity IS DISTINCT FROM NEW.quantity THEN
       RAISE EXCEPTION 'stock movement does not match its reservation'
         USING ERRCODE = '23514';
     END IF;
 
-    IF (NEW.movement_type = 'reservation' AND v_reservation.status <> 'reserved')
-       OR (NEW.movement_type = 'release' AND v_reservation.status <> 'released')
-       OR (NEW.movement_type = 'consumption' AND v_reservation.status <> 'consumed') THEN
+    IF (NEW.movement_type = 'reservation' AND v_status <> 'reserved')
+       OR (NEW.movement_type = 'release' AND v_status <> 'released')
+       OR (NEW.movement_type = 'consumption' AND v_status <> 'consumed') THEN
       RAISE EXCEPTION 'stock movement does not match reservation lifecycle state'
         USING ERRCODE = '23514';
     END IF;
@@ -156,7 +161,7 @@ BEGIN
       CONSTRAINT parts_reservations_status_check CHECK (status IN ('reserved', 'released', 'consumed')),
       CONSTRAINT parts_reservations_lifecycle_check CHECK (
         (status = 'reserved' AND released_at IS NULL AND release_reason IS NULL AND consumed_at IS NULL)
-        OR (status = 'released' AND released_at IS NOT NULL AND length(btrim(release_reason)) BETWEEN 1 AND 2000 AND consumed_at IS NULL)
+        OR (status = 'released' AND released_at IS NOT NULL AND release_reason IS NOT NULL AND length(btrim(release_reason)) BETWEEN 1 AND 2000 AND consumed_at IS NULL)
         OR (status = 'consumed' AND released_at IS NULL AND release_reason IS NULL AND consumed_at IS NOT NULL)
       ),
       CONSTRAINT parts_reservations_date_check CHECK (
@@ -201,7 +206,7 @@ BEGIN
       CONSTRAINT stock_movements_quantity_check CHECK (quantity > 0 AND quantity <= 999999999.999),
       CONSTRAINT stock_movements_type_check CHECK (
         (movement_type = 'receipt' AND delta_on_hand = quantity AND delta_reserved = 0 AND work_order_id IS NULL AND reservation_id IS NULL)
-        OR (movement_type = 'adjustment' AND delta_on_hand <> 0 AND abs(delta_on_hand) = quantity AND delta_reserved = 0 AND work_order_id IS NULL AND reservation_id IS NULL AND length(btrim(reason)) BETWEEN 1 AND 2000)
+        OR (movement_type = 'adjustment' AND delta_on_hand <> 0 AND abs(delta_on_hand) = quantity AND delta_reserved = 0 AND work_order_id IS NULL AND reservation_id IS NULL AND reason IS NOT NULL AND length(btrim(reason)) BETWEEN 1 AND 2000)
         OR (movement_type = 'reservation' AND delta_on_hand = 0 AND delta_reserved = quantity AND work_order_id IS NOT NULL AND reservation_id IS NOT NULL)
         OR (movement_type = 'release' AND delta_on_hand = 0 AND delta_reserved = -quantity AND work_order_id IS NOT NULL AND reservation_id IS NOT NULL AND length(btrim(reason)) BETWEEN 1 AND 2000)
         OR (movement_type = 'consumption' AND delta_on_hand = -quantity AND delta_reserved = -quantity AND work_order_id IS NOT NULL AND reservation_id IS NOT NULL)
