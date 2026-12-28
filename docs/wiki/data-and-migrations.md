@@ -50,11 +50,16 @@ Migrations are applied in order:
 2. `002_create_service_requests` — request intake and tenant-aware customer/site/asset links.
 3. `003_create_work_orders` — SLA snapshots, lifecycle state and unique request handoff.
 4. `004_create_technicians` — technician profiles, qualifications and declared availability.
+5. `005_create_work_order_assignments` — required Work Order qualifications and tenant-scoped assignment history.
 
 All tenant-owned tables use forced row-level security and tenant-aware keys. Runtime repository
 operations use a transaction-local `app.tenant_id` setting, parameterized SQL, explicit tenant
 predicates and version-checked updates. Request-to-Work-Order creation is one transaction;
-technician profile/qualification/availability changes are one transaction.
+technician profile/qualification/availability changes are one transaction. Assignment writes use a
+transaction-scoped advisory lock per tenant/technician, followed by a separate overlap query and
+insert; this makes concurrent reservations serialize under READ COMMITTED. A database trigger
+provides an additional overlap check, and a partial unique index allows only one active assignment
+per Work Order. Release changes status and records reason/time; history is retained.
 
 The runtime role can set its own PostgreSQL custom tenant setting. Therefore, this RLS policy is
 defense in depth, not proof of caller identity or authorization. A future inbound adapter must

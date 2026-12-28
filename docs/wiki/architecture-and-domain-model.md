@@ -83,6 +83,7 @@ for every entity. The current persisted domain slices are:
 - **Service Requests:** intake, triage, priority and cancellation.
 - **Work Orders:** one-per-request handoff, priority-based SLA deadline snapshots and lifecycle.
 - **Technicians:** profile, normalized qualification codes and declared availability windows.
+- **Assignments:** qualification-checked Work Order assignment, availability validation, overlap prevention under concurrent requests, and retained release history.
 
 Domain and application code lives in `@saas/field-operations-domain`. PostgreSQL migrations,
 repository adapters and integration tests live under
@@ -92,8 +93,11 @@ while repository transactions set tenant context and forced RLS adds defense in 
 
 Optimistic version checks reject stale edits. Request-to-Work-Order handoff commits the source
 request transition and Work Order insert in one database transaction. Technician profile updates
-persist the profile, qualifications and availability atomically. Declared availability is not a
-booking: conflict-safe Work Order assignment is a separate next increment.
+persist the profile, qualifications and availability atomically. Work Orders persist their required
+qualification codes. Assignment use cases verify active status, all required qualifications and
+availability coverage. The PostgreSQL adapter serializes reservations per tenant/technician, checks
+overlap in a fresh transaction snapshot, and retains release history. The database also enforces
+one active assignment per Work Order and uses tenant-scoped foreign keys/RLS.
 
 There is not yet a running Field Operations process, HTTP adapter, trusted principal boundary,
 membership/resource authorization, or public tenant-data API. Never expose these repositories
