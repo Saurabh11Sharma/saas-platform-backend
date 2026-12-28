@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -58,18 +58,23 @@ jobs:
             packages/field-operations-domain/src/application/parts-inventory-use-cases.ts \
             packages/field-operations-domain/src/application/ports/parts-inventory-repository.ts \
             packages/field-operations-domain/src/domain/parts-inventory.ts
-      - name: Upload canonical parts inventory formatting (temporary)
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: parts-inventory-prettier-${{ matrix.node-version }}
-          path: |
-            apps/services/field-operations/src/infrastructure/postgres-parts-inventory-repository.integration.spec.ts
-            apps/services/field-operations/src/infrastructure/postgres-parts-inventory-repository.ts
-            packages/field-operations-domain/src/application/parts-inventory-use-cases.spec.ts
-            packages/field-operations-domain/src/application/parts-inventory-use-cases.ts
-            packages/field-operations-domain/src/application/ports/parts-inventory-repository.ts
+
+      - name: Commit canonical parts inventory formatting (temporary)
+        if: matrix.node-version == '26'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            apps/services/field-operations/src/infrastructure/postgres-parts-inventory-repository.integration.spec.ts \
+            apps/services/field-operations/src/infrastructure/postgres-parts-inventory-repository.ts \
+            packages/field-operations-domain/src/application/parts-inventory-use-cases.spec.ts \
+            packages/field-operations-domain/src/application/parts-inventory-use-cases.ts \
+            packages/field-operations-domain/src/application/ports/parts-inventory-repository.ts \
             packages/field-operations-domain/src/domain/parts-inventory.ts
-          retention-days: 1
+          if ! git diff --cached --quiet; then
+            git commit -m "style(field-operations): apply canonical Prettier formatting"
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+          fi
 
       - name: Type-check all configured workspaces
         run: npm run typecheck
