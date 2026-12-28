@@ -2144,3 +2144,42 @@ the password-hashing and HTTP abuse-control requirements are also verified.
 - **Tests authored and execution:** Added domain tests for tenant identifier bounds/Unicode character counting and serial-number length after normalization. Extended real PostgreSQL smoke checks for active/dormant owner roles, database connect isolation, and runtime-role privilege boundaries. No local shell, formatter, test, build, database, or container command was executed; all edits used the GitHub integration. CI run [#285](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52129938657) failed in both Node jobs at the new Field Operations owner assertion because the SQL literal was incorrectly quoted; compilation, workspace tests, Identity database checks, and Docker Compose job passed. After correcting the assertion, exact-head run [#286](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52130145626) passed all three required jobs on `3bec9440f0b7a39e059c898114fe380584520797`. After the domain validation/test increment, exact-head run [#287](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52130370326) passed all three required jobs on `aa895c9f4f254dc4dd6ed59cec153565d62ba772`. The daily-log append initially failed the Prettier gate in run [#288](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52130669920) because of an extra blank line; after correction, run [#289](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52130872403) passed all three jobs on `40be17b17c4e8d2f3128024053ca8a911ee94234`. README/roadmap alignment then exposed a Prettier table-formatting failure in run [#290](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52131162326); the table was aligned in `63a03b9a`, and exact-head run [#291](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52131368630) passed all three required jobs on `63a03b9ad735be3221db3b67584f9ff0d5fc0261`: **Build, test and smoke (Node 22.12.0)**, **Build, test and smoke (Node 26)**, and **Docker Compose build and runtime**. After this final evidence update, exact-head run [#292](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52131609616) passed all three required jobs on `ac14151254b809a4381e96f0bd2380c2c9f49a4c`. This follow-up log note changes the head and requires one fresh exact-head run.
 - **Architecture and security observations:** Domain/application remain free of PostgreSQL and NestJS imports. Database ownership and cross-database access are now explicitly checked for the two active persistence services. Forced RLS and transaction-local tenant context remain defense-in-depth only; the runtime role can set its own tenant GUC, so this is not a substitute for verified principal propagation and resource authorization. No authenticated inbound adapter, public tenant-data API, HTTP contract tests, membership store, or end-user session flow exists. Do not expose registry data publicly until Issues #40/#41 settle the shared principal assertion and workload-trust contract and the owning service enforces membership/resource authorization. Issue #43 slice 1 remains incomplete. Issue #22 remains open. No production deployment, managed backup/PITR, restore drill, or application-level RabbitMQ publisher/consumer/outbox/inbox is established.
 - **Handoff:** Keep PR #42 as the sole shared PR and do not merge from evening. Run #291 passed the README/roadmap and source changes before this evidence update; the new exact-head workflow must verify the final log-inclusive head, then the PR description should record that exact result. The next product action is to resolve the coordinated Issue #40/#41 principal contract and use it to implement the authenticated Registry inbound boundary with negative tenant/resource-authorization tests; only then can the first registry slice be considered complete.
+
+
+## 2026-12-28 — Field Operations technician foundation and documentation alignment
+
+- **Shared repository state:** PR [#45](https://github.com/Saurabh11Sharma/saas-platform-backend/pull/45)
+  remains the single open Field Operations PR and is not merged. The technician profile,
+  qualification, availability, migration, repository adapter and integration test are included.
+- **Implementation:** Added a framework-independent Technician aggregate and application use
+  cases for registration, tenant-scoped lookup/listing, qualification updates, availability
+  replacement and deactivation. PostgreSQL migration 004 adds technician, qualification and
+  availability tables with tenant-aware foreign keys and forced RLS. The adapter commits parent
+  and child changes atomically and uses optimistic version checks.
+- **Domain coverage:** Qualification codes and email addresses are normalized; duplicate
+  qualifications and overlapping/invalid availability windows are rejected. Availability and
+  qualification getters return defensive copies. A technician is considered capable only when
+  active and holding every required qualification. Declared availability is not a booking and
+  does not prevent overlapping Work Order assignments.
+- **CI correction:** The previous CI run passed type-check, build, tests, PostgreSQL integration
+  and Compose checks, but a temporary formatter-write step modified three source files before
+  the formatting gate. That could mask formatting differences in the committed source. The
+  formatter output is now committed directly and the temporary mutation step is removed. A
+  fresh exact-head run is required; do not treat the earlier green run as final merge evidence.
+- **Documentation:** Updated the README, delivery roadmap, product requirements, architecture
+  and domain model, data/migration guidance, testing strategy, security guidance, wiki index,
+  and added the [Field Operations implementation guide](../field-operations/README.md).
+- **Security boundary:** Tenant IDs still must come from a verified principal. Forced RLS and a
+  transaction-local custom tenant setting are defense in depth only; the runtime role can set
+  that setting itself. No authenticated inbound adapter, membership/resource authorization,
+  public API, assignment workflow or web journey is implemented.
+- **Validation and execution:** GitHub Actions run
+  [#52317118607](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52317118607)
+  passed Node 22.12.0, Node 26 and Docker Compose jobs on commit
+  `5af30e3b6f40f59db453b3251224e85f021d2a41`. However, the formatter-write step ran before
+  `format:check`, so this is not final exact-head formatting evidence. No local shell, formatter,
+  build, test, database or container commands were executed in this session.
+- **Handoff:** Keep PR #45 open and unmerged until a clean exact-head run passes all required
+  checks without mutating the checkout. Next implement conflict-safe technician assignment,
+  then parts reservation and field execution. Do not expose tenant data before trusted identity,
+  membership and resource-owner authorization are implemented and negatively tested.
