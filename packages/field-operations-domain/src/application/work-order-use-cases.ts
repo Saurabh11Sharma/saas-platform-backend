@@ -1,8 +1,8 @@
 import { ServiceRequest, ServiceRequestPriority } from '../domain/service-request';
-import { ServiceRequestRepository } from './service-request-use-cases';
+import { WorkOrder, WorkOrderStatus } from '../domain/work-order';
 import { Clock } from './ports/clock';
 import { IdGenerator } from './ports/id-generator';
-import { WorkOrder, WorkOrderStatus } from '../domain/work-order';
+import { ServiceRequestRepository } from './service-request-use-cases';
 
 export interface SlaTargets {
   readonly responseMinutes: number;
@@ -80,7 +80,11 @@ export class WorkOrderUseCases {
     private readonly slaPolicy: SlaPolicy,
   ) {}
 
-  async createFromServiceRequest(tenantId: string, requestId: string, requiredQualifications: string[] = []): Promise<WorkOrder> {
+  async createFromServiceRequest(
+    tenantId: string,
+    requestId: string,
+    requiredQualifications: string[] = [],
+  ): Promise<WorkOrder> {
     const request = await this.requests.findById(tenantId, requestId);
     if (request === null) {
       throw new WorkOrderNotFoundError();

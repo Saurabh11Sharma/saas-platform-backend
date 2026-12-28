@@ -7,26 +7,40 @@ import { IdGenerator } from './ports/id-generator';
 export interface AssignmentWorkOrderReader {
   findById(tenantId: string, workOrderId: string): Promise<WorkOrder | null>;
 }
+
 export interface AssignmentTechnicianReader {
   findById(tenantId: string, technicianId: string): Promise<Technician | null>;
 }
+
 export interface WorkOrderAssignmentRepository {
   create(assignment: WorkOrderAssignment): Promise<void>;
-  findById(tenantId: string, assignmentId: string): Promise<WorkOrderAssignment | null>;
   findById(tenantId: string, assignmentId: string): Promise<WorkOrderAssignment | null>;
   findActiveByWorkOrder(tenantId: string, workOrderId: string): Promise<WorkOrderAssignment | null>;
   listByWorkOrder(tenantId: string, workOrderId: string): Promise<WorkOrderAssignment[]>;
   release(assignment: WorkOrderAssignment, expectedVersion: number): Promise<boolean>;
 }
+
 export class AssignmentNotFoundError extends Error {
-  constructor() { super('Work order or technician was not found'); this.name = 'AssignmentNotFoundError'; }
+  constructor() {
+    super('Work order or technician was not found');
+    this.name = 'AssignmentNotFoundError';
+  }
 }
+
 export class AssignmentConflictError extends Error {
-  constructor() { super('The work order or technician assignment changed, or the schedule conflicts'); this.name = 'AssignmentConflictError'; }
+  constructor() {
+    super('The work order or technician assignment changed, or the schedule conflicts');
+    this.name = 'AssignmentConflictError';
+  }
 }
+
 export class AssignmentEligibilityError extends Error {
-  constructor(message: string) { super(message); this.name = 'AssignmentEligibilityError'; }
+  constructor(message: string) {
+    super(message);
+    this.name = 'AssignmentEligibilityError';
+  }
 }
+
 export interface AssignTechnicianCommand {
   readonly tenantId: string;
   readonly workOrderId: string;
@@ -34,6 +48,7 @@ export interface AssignTechnicianCommand {
   readonly scheduledStartAt: Date;
   readonly scheduledEndAt: Date;
 }
+
 export class WorkOrderAssignmentUseCases {
   constructor(
     private readonly workOrders: AssignmentWorkOrderReader,
@@ -48,14 +63,25 @@ export class WorkOrderAssignmentUseCases {
       this.workOrders.findById(command.tenantId, command.workOrderId),
       this.technicians.findById(command.tenantId, command.technicianId),
     ]);
-    if (!workOrder || !technician) throw new AssignmentNotFoundError();
-    if (workOrder.status !== 'open') throw new AssignmentEligibilityError('Only open work orders can be assigned');
-    if (technician.status !== 'active') throw new AssignmentEligibilityError('Inactive technicians cannot be assigned');
-    if (!technician.canPerform(workOrder.requiredQualifications)) throw new AssignmentEligibilityError('Technician does not hold all required qualifications');
-    if (!technician.isAvailable(command.scheduledStartAt, command.scheduledEndAt)) throw new AssignmentEligibilityError('Scheduled window is outside technician availability');
+    if (!workOrder || !technician) {
+      throw new AssignmentNotFoundError();
+    }
+    if (workOrder.status !== 'open') {
+      throw new AssignmentEligibilityError('Only open work orders can be assigned');
+    }
+    if (technician.status !== 'active') {
+      throw new AssignmentEligibilityError('Inactive technicians cannot be assigned');
+    }
+    if (!technician.canPerform(workOrder.requiredQualifications)) {
+      throw new AssignmentEligibilityError('Technician does not hold all required qualifications');
+    }
+    if (!technician.isAvailable(command.scheduledStartAt, command.scheduledEndAt)) {
+      throw new AssignmentEligibilityError('Scheduled window is outside technician availability');
+    }
     if (await this.assignments.findActiveByWorkOrder(command.tenantId, command.workOrderId)) {
       throw new AssignmentConflictError();
     }
+
     const assignment = WorkOrderAssignment.create({
       id: this.ids.generate(),
       tenantId: command.tenantId,
@@ -65,6 +91,7 @@ export class WorkOrderAssignmentUseCases {
       scheduledEndAt: command.scheduledEndAt,
       createdAt: this.clock.now(),
     });
+
     try {
       await this.assignments.create(assignment);
     } catch (error) {
@@ -76,12 +103,20 @@ export class WorkOrderAssignmentUseCases {
     return assignment;
   }
 
-  async release(tenantId: string, assignmentId: string, reason: string): Promise<WorkOrderAssignment> {
+  async release(
+    tenantId: string,
+    assignmentId: string,
+    reason: string,
+  ): Promise<WorkOrderAssignment> {
     const assignment = await this.assignments.findById(tenantId, assignmentId);
-    if (!assignment) throw new AssignmentNotFoundError();
+    if (!assignment) {
+      throw new AssignmentNotFoundError();
+    }
     const expectedVersion = assignment.version;
     assignment.release(reason, this.clock.now());
-    if (!(await this.assignments.release(assignment, expectedVersion))) throw new AssignmentConflictError();
+    if (!(await this.assignments.release(assignment, expectedVersion))) {
+      throw new AssignmentConflictError();
+    }
     assignment.advanceVersion(expectedVersion);
     return assignment;
   }

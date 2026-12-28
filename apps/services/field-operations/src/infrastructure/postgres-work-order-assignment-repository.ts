@@ -42,7 +42,8 @@ function mapAssignment(row: AssignmentRow): WorkOrderAssignment {
   });
 }
 
-const columns = 'id::text AS id, tenant_id, work_order_id::text AS work_order_id, technician_id::text AS technician_id, scheduled_start_at, scheduled_end_at, status, released_at, release_reason, version, created_at';
+const columns =
+  'id::text AS id, tenant_id, work_order_id::text AS work_order_id, technician_id::text AS technician_id, scheduled_start_at, scheduled_end_at, status, released_at, release_reason, version, created_at';
 
 export class PostgresWorkOrderAssignmentRepository implements WorkOrderAssignmentRepository {
   constructor(private readonly sql: postgres.Sql) {}
@@ -66,7 +67,17 @@ export class PostgresWorkOrderAssignmentRepository implements WorkOrderAssignmen
       }
       await tx.unsafe(
         'INSERT INTO field_operations.work_order_assignments (id, tenant_id, work_order_id, technician_id, scheduled_start_at, scheduled_end_at, status, version, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
-        [assignment.id, scope, assignment.workOrderId, assignment.technicianId, assignment.scheduledStartAt, assignment.scheduledEndAt, assignment.status, assignment.version, assignment.createdAt],
+        [
+          assignment.id,
+          scope,
+          assignment.workOrderId,
+          assignment.technicianId,
+          assignment.scheduledStartAt,
+          assignment.scheduledEndAt,
+          assignment.status,
+          assignment.version,
+          assignment.createdAt,
+        ],
       );
     });
   }
@@ -83,7 +94,10 @@ export class PostgresWorkOrderAssignmentRepository implements WorkOrderAssignmen
     });
   }
 
-  async findActiveByWorkOrder(tenantId: string, workOrderId: string): Promise<WorkOrderAssignment | null> {
+  async findActiveByWorkOrder(
+    tenantId: string,
+    workOrderId: string,
+  ): Promise<WorkOrderAssignment | null> {
     const scope = requireTenantScope(tenantId);
     return this.sql.begin(async (tx) => {
       await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [scope]);
@@ -113,7 +127,13 @@ export class PostgresWorkOrderAssignmentRepository implements WorkOrderAssignmen
       await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [scope]);
       const rows = await tx.unsafe<{ id: string }[]>(
         "UPDATE field_operations.work_order_assignments SET status = 'released', released_at = $1, release_reason = $2, version = version + 1, updated_at = transaction_timestamp() WHERE tenant_id = $3 AND id = $4::uuid AND status = 'active' AND version = $5 RETURNING id::text AS id",
-        [assignment.releasedAt ?? null, assignment.releaseReason ?? null, scope, assignment.id, expectedVersion],
+        [
+          assignment.releasedAt ?? null,
+          assignment.releaseReason ?? null,
+          scope,
+          assignment.id,
+          expectedVersion,
+        ],
       );
       return rows.length === 1;
     });

@@ -77,13 +77,19 @@ export class WorkOrder {
     this.title = requiredText(props.title, 'Title', 160);
     this.description = requiredText(props.description, 'Description', 5000);
     this.priority = props.priority;
-    this.requiredQualifications = [...new Set((props.requiredQualifications ?? []).map((code) => {
-      const normalized = requiredText(code, 'Required qualification', 64).toUpperCase();
-      if (!/^[A-Z0-9][A-Z0-9._-]{1,63}$/.test(normalized)) {
-        throw new WorkOrderValidationError('Required qualification contains unsupported characters');
-      }
-      return normalized;
-    }))].sort();
+    this.requiredQualifications = [
+      ...new Set(
+        (props.requiredQualifications ?? []).map((code) => {
+          const normalized = requiredText(code, 'Required qualification', 64).toUpperCase();
+          if (!/^[A-Z0-9][A-Z0-9._-]{1,63}$/.test(normalized)) {
+            throw new WorkOrderValidationError(
+              'Required qualification contains unsupported characters',
+            );
+          }
+          return normalized;
+        }),
+      ),
+    ].sort();
     this.createdAt = validDate(props.createdAt, 'Created date');
     this.responseDueAt = validDate(props.responseDueAt, 'Response due date');
     this.resolutionDueAt = validDate(props.resolutionDueAt, 'Resolution due date');
