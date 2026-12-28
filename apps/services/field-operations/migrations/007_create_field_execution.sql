@@ -10,16 +10,16 @@ DECLARE
   v_checklist_status text;
   v_work_order_status text;
 BEGIN
-  IF TG_OP = 'UPDATE' AND (
-    NEW.tenant_id IS DISTINCT FROM OLD.tenant_id
-    OR NEW.checklist_id IS DISTINCT FROM OLD.checklist_id
-    OR NEW.item_code IS DISTINCT FROM OLD.item_code
-    OR NEW.description IS DISTINCT FROM OLD.description
-    OR NEW.required IS DISTINCT FROM OLD.required
-    OR NEW.position IS DISTINCT FROM OLD.position
-  ) THEN
-    RAISE EXCEPTION 'Checklist item definitions are immutable after creation'
-      USING ERRCODE = '55000';
+  IF TG_OP = 'UPDATE' THEN
+    IF NEW.tenant_id IS DISTINCT FROM OLD.tenant_id
+       OR NEW.checklist_id IS DISTINCT FROM OLD.checklist_id
+       OR NEW.item_code IS DISTINCT FROM OLD.item_code
+       OR NEW.description IS DISTINCT FROM OLD.description
+       OR NEW.required IS DISTINCT FROM OLD.required
+       OR NEW.position IS DISTINCT FROM OLD.position THEN
+      RAISE EXCEPTION 'Checklist item definitions are immutable after creation'
+        USING ERRCODE = '55000';
+    END IF;
   END IF;
 
   SELECT checklist.work_order_id, checklist.status, work_order.status
@@ -145,16 +145,18 @@ BEGIN
       USING ERRCODE = '23514';
   END IF;
 
-  IF TG_TABLE_NAME = 'work_order_labour_entries' AND EXISTS (
-    SELECT 1
-    FROM field_operations.work_order_labour_entries AS existing
-    WHERE existing.tenant_id = NEW.tenant_id
-      AND existing.technician_id = NEW.technician_id
-      AND existing.started_at < NEW.ended_at
-      AND existing.ended_at > NEW.started_at
-  ) THEN
-    RAISE EXCEPTION 'Technician labour entries cannot overlap'
-      USING ERRCODE = '23P01';
+  IF TG_TABLE_NAME = 'work_order_labour_entries' THEN
+    IF EXISTS (
+      SELECT 1
+      FROM field_operations.work_order_labour_entries AS existing
+      WHERE existing.tenant_id = NEW.tenant_id
+        AND existing.technician_id = NEW.technician_id
+        AND existing.started_at < NEW.ended_at
+        AND existing.ended_at > NEW.started_at
+    ) THEN
+      RAISE EXCEPTION 'Technician labour entries cannot overlap'
+        USING ERRCODE = '23P01';
+    END IF;
   END IF;
 
   RETURN NEW;
