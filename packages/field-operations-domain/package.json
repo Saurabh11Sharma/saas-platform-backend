@@ -7,6 +7,6 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "tsx --test src/domain/registry.spec.ts src/domain/service-request.spec.ts src/domain/work-order.spec.ts src/domain/technician.spec.ts src/application/registry-use-cases.spec.ts src/domain/work-order-assignment.spec.ts src/application/work-order-assignment-use-cases.spec.ts"
+    "test": "tsx --test src/domain/registry.spec.ts src/domain/service-request.spec.ts src/domain/work-order.spec.ts src/domain/technician.spec.ts src/application/registry-use-cases.spec.ts src/domain/work-order-assignment.spec.ts src/application/work-order-assignment-use-cases.spec.ts src/domain/parts-inventory.spec.ts src/application/parts-inventory-use-cases.spec.ts"
   }
 }
