@@ -36,7 +36,7 @@ This roadmap separates verified implementation from target architecture. A check
 | Cache            | Infrastructure only  | Redis container exists; no application integration                                                                                                                                                    |
 | Document store   | Infrastructure only  | MongoDB container exists; no application integration                                                                                                                                                  |
 | Observability    | Planned              | No OpenTelemetry implementation or dashboards                                                                                                                                                         |
-| Deployment       | Planned              | No infrastructure-as-code, registry publishing, or production CD                                                                                                                                     |
+| Deployment       | Planned              | No infrastructure-as-code, registry publishing, or production CD                                                                                                                                      |
 
 ## Delivery priorities
 
