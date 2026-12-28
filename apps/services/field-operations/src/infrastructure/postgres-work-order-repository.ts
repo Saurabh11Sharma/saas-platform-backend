@@ -1,9 +1,5 @@
-import {
-  ServiceRequest,
-  WorkOrder,
-  WorkOrderRepository,
-  WorkOrderStatus,
-} from '@saas/field-operations-domain';
+import { ServiceRequest, WorkOrder, WorkOrderStatus } from '@saas/field-operations-domain';
+import { WorkOrderRepository } from '@saas/field-operations-domain';
 import postgres = require('postgres');
 
 interface WorkOrderRow {

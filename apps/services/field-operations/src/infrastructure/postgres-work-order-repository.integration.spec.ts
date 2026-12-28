@@ -94,7 +94,7 @@ it('creates work orders atomically from triaged requests and applies SLA targets
     assert.equal(workOrder.responseDueAt.toISOString(), '2026-12-28T15:00:00.000Z');
     assert.equal(workOrder.resolutionDueAt.toISOString(), '2026-12-30T11:00:00.000Z');
     assert.equal((await useCases.list(tenantId)).length, 1);
-    assert.equal(await useCases.find(randomUUID(), workOrderId).catch(() => null), null);
+    assert.equal(await workOrders.findById(randomUUID(), workOrderId), null);
 
     const source = await requests.findById(tenantId, requestId);
     assert.ok(source);

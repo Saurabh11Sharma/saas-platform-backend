@@ -1,8 +1,6 @@
-import {
-  ServiceRequest,
-  ServiceRequestPriority,
-  ServiceRequestRepository,
-} from './service-request-use-cases';
+import { ServiceRequest } from '../domain/service-request';
+import { ServiceRequestPriority } from '../domain/service-request';
+import { ServiceRequestRepository } from './service-request-use-cases';
 import { Clock } from './ports/clock';
 import { IdGenerator } from './ports/id-generator';
 import { WorkOrder, WorkOrderStatus } from '../domain/work-order';
