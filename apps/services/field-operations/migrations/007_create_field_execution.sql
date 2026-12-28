@@ -10,6 +10,18 @@ DECLARE
   v_checklist_status text;
   v_work_order_status text;
 BEGIN
+  IF TG_OP = 'UPDATE' AND (
+    NEW.tenant_id IS DISTINCT FROM OLD.tenant_id
+    OR NEW.checklist_id IS DISTINCT FROM OLD.checklist_id
+    OR NEW.item_code IS DISTINCT FROM OLD.item_code
+    OR NEW.description IS DISTINCT FROM OLD.description
+    OR NEW.required IS DISTINCT FROM OLD.required
+    OR NEW.position IS DISTINCT FROM OLD.position
+  ) THEN
+    RAISE EXCEPTION 'Checklist item definitions are immutable after creation'
+      USING ERRCODE = '55000';
+  END IF;
+
   SELECT checklist.work_order_id, checklist.status, work_order.status
     INTO v_work_order_id, v_checklist_status, v_work_order_status
   FROM field_operations.work_order_checklists AS checklist
@@ -32,7 +44,22 @@ CREATE OR REPLACE FUNCTION field_operations.validate_work_order_checklist_submis
 RETURNS trigger
 LANGUAGE plpgsql
 AS $function$
+DECLARE
+  v_work_order_status text;
 BEGIN
+  IF NEW.status IS DISTINCT FROM OLD.status THEN
+    SELECT status INTO v_work_order_status
+    FROM field_operations.work_orders
+    WHERE tenant_id = NEW.tenant_id
+      AND id = NEW.work_order_id
+    FOR UPDATE;
+
+    IF NOT FOUND OR v_work_order_status <> 'in_progress' THEN
+      RAISE EXCEPTION 'Checklist status can only change while its Work Order is in progress'
+        USING ERRCODE = '23514';
+    END IF;
+  END IF;
+
   IF NEW.status = 'submitted' AND OLD.status IS DISTINCT FROM NEW.status THEN
     IF NOT EXISTS (
       SELECT 1 FROM field_operations.work_order_checklist_items AS item
@@ -96,6 +123,16 @@ LANGUAGE plpgsql
 AS $function$
 BEGIN
   RAISE EXCEPTION 'Field execution audit records are append-only'
+    USING ERRCODE = '55000';
+END
+$function$;
+
+CREATE OR REPLACE FUNCTION field_operations.prevent_checklist_definition_deletion()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+  RAISE EXCEPTION 'Checklist definitions and responses are retained for audit'
     USING ERRCODE = '55000';
 END
 $function$;
@@ -451,6 +488,12 @@ BEGIN
     CREATE TRIGGER work_order_checklist_items_validate
       BEFORE INSERT OR UPDATE ON field_operations.work_order_checklist_items
       FOR EACH ROW EXECUTE FUNCTION field_operations.validate_work_order_checklist_item();
+    CREATE TRIGGER work_order_checklist_items_no_delete
+      BEFORE DELETE ON field_operations.work_order_checklist_items
+      FOR EACH ROW EXECUTE FUNCTION field_operations.prevent_checklist_definition_deletion();
+    CREATE TRIGGER work_order_checklists_no_delete
+      BEFORE DELETE ON field_operations.work_order_checklists
+      FOR EACH ROW EXECUTE FUNCTION field_operations.prevent_checklist_definition_deletion();
     CREATE TRIGGER work_order_checklist_submission_validate
       BEFORE UPDATE OF status ON field_operations.work_order_checklists
       FOR EACH ROW EXECUTE FUNCTION field_operations.validate_work_order_checklist_submission();
