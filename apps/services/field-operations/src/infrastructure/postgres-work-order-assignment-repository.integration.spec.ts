@@ -14,7 +14,7 @@ const registry=new PostgresRegistryRepository(sql), requests=new PostgresService
 after(async()=>{await sql.end({timeout:5});});
 it('persists qualification-aware assignments, prevents schedule overlap and retains release history',async()=>{
  const tenantId=randomUUID(),customerId=randomUUID(),siteId=randomUUID(),technicianId=randomUUID();
- const requestIds=[randomUUID(),randomUUID()],workOrderIds=[randomUUID(),randomUUID()],assignmentIds=[randomUUID(),randomUUID()];
+ const requestIds=[randomUUID(),randomUUID()],workOrderIds=[randomUUID(),randomUUID()],assignmentIds=[randomUUID(),randomUUID(),randomUUID()];
  const now=new Date('2026-12-28T08:00:00Z'),orderIds=[...workOrderIds],assignmentIdQueue=[...assignmentIds];
  const sla=new ConfiguredSlaPolicy({low:{responseMinutes:60,resolutionMinutes:480},normal:{responseMinutes:60,resolutionMinutes:480},high:{responseMinutes:60,resolutionMinutes:480},urgent:{responseMinutes:30,resolutionMinutes:240}});
  try{
