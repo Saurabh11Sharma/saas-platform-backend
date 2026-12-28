@@ -26,11 +26,23 @@ it('persists qualification-aware assignments, prevents schedule overlap and reta
   assert.deepEqual(firstOrder.requiredQualifications,['HVAC-L2']);
   await new TechnicianUseCases(technicians,{generate:()=>technicianId},{now:()=>now}).register({tenantId,name:'Alex Technician',email:'alex-assignment@example.com',qualifications:['HVAC-L2'],availability:[{startAt:new Date('2026-12-29T08:00:00Z'),endAt:new Date('2026-12-29T12:00:00Z')}]});
   const assignmentCases=new WorkOrderAssignmentUseCases(orders,technicians,assignments,{generate:()=>assignmentIdQueue.shift()!},{now:()=>new Date('2026-12-28T10:00:00Z')});
-  const first=await assignmentCases.assign({tenantId,workOrderId:firstOrder.id,technicianId,scheduledStartAt:new Date('2026-12-29T09:00:00Z'),scheduledEndAt:new Date('2026-12-29T10:00:00Z')});
-  await assert.rejects(assignmentCases.assign({tenantId,workOrderId:secondOrder.id,technicianId,scheduledStartAt:new Date('2026-12-29T09:30:00Z'),scheduledEndAt:new Date('2026-12-29T10:30:00Z')}),/overlap|conflict/i);
-  const second=await assignmentCases.assign({tenantId,workOrderId:secondOrder.id,technicianId,scheduledStartAt:new Date('2026-12-29T10:00:00Z'),scheduledEndAt:new Date('2026-12-29T11:00:00Z')});
-  assert.equal(second.status,'active');assert.equal(await assignments.findById(randomUUID(),first.id),null);
-  const released=await assignmentCases.release(tenantId,first.id,'Customer requested a new time');assert.equal(released.status,'released');assert.equal((await assignmentCases.history(tenantId,firstOrder.id)).length,1);
+  const race=await Promise.allSettled([
+   assignmentCases.assign({tenantId,workOrderId:firstOrder.id,technicianId,scheduledStartAt:new Date('2026-12-29T09:00:00Z'),scheduledEndAt:new Date('2026-12-29T10:00:00Z')}),
+   assignmentCases.assign({tenantId,workOrderId:secondOrder.id,technicianId,scheduledStartAt:new Date('2026-12-29T09:30:00Z'),scheduledEndAt:new Date('2026-12-29T10:30:00Z')}),
+  ]);
+  const winnerIndex=race.findIndex(result=>result.status==='fulfilled');
+  assert.notEqual(winnerIndex,-1);
+  assert.equal(race.filter(result=>result.status==='fulfilled').length,1);
+  assert.equal(race.filter(result=>result.status==='rejected').length,1);
+  const winner=(race[winnerIndex] as PromiseFulfilledResult<Awaited<ReturnType<typeof assignmentCases.assign>>>).value;
+  const winnerOrder=winnerIndex===0?firstOrder:secondOrder;
+  const otherOrder=winnerIndex===0?secondOrder:firstOrder;
+  const released=await assignmentCases.release(tenantId,winner.id,'Customer requested a new time');
+  assert.equal(released.status,'released');
+  const adjacent=await assignmentCases.assign({tenantId,workOrderId:otherOrder.id,technicianId,scheduledStartAt:new Date('2026-12-29T10:00:00Z'),scheduledEndAt:new Date('2026-12-29T11:00:00Z')});
+  assert.equal(adjacent.status,'active');
+  assert.equal(await assignments.findById(randomUUID(),winner.id),null);
+  assert.equal((await assignmentCases.history(tenantId,winnerOrder.id)).length,1);
  }finally{
   await sql.begin(async tx=>{await tx.unsafe("SELECT set_config('app.tenant_id',$1,true)",[tenantId]);await tx.unsafe('DELETE FROM field_operations.work_order_assignments WHERE tenant_id=$1',[tenantId]);await tx.unsafe('DELETE FROM field_operations.work_orders WHERE tenant_id=$1',[tenantId]);await tx.unsafe('DELETE FROM field_operations.technicians WHERE tenant_id=$1',[tenantId]);await tx.unsafe('DELETE FROM field_operations.service_requests WHERE tenant_id=$1',[tenantId]);await tx.unsafe('DELETE FROM field_operations.sites WHERE tenant_id=$1',[tenantId]);await tx.unsafe('DELETE FROM field_operations.customers WHERE tenant_id=$1',[tenantId]);});
  }

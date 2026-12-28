@@ -51,6 +51,19 @@ export class PostgresWorkOrderAssignmentRepository implements WorkOrderAssignmen
     const scope = requireTenantScope(assignment.tenantId, assignment.tenantId);
     await this.sql.begin(async (tx) => {
       await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [scope]);
+      // Acquire a transaction-scoped technician lock as a separate statement so
+      // the following overlap query receives a fresh READ COMMITTED snapshot.
+      await tx.unsafe(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1 || ':' || $2, 0))",
+        [scope, assignment.technicianId],
+      );
+      const overlaps = await tx.unsafe<{ id: string }[]>(
+        "SELECT id::text AS id FROM field_operations.work_order_assignments WHERE tenant_id = $1 AND technician_id = $2::uuid AND status = 'active' AND scheduled_start_at < $4 AND scheduled_end_at > $3 LIMIT 1",
+        [scope, assignment.technicianId, assignment.scheduledStartAt, assignment.scheduledEndAt],
+      );
+      if (overlaps.length > 0) {
+        throw new Error('technician assignment overlaps an existing active assignment');
+      }
       await tx.unsafe(
         'INSERT INTO field_operations.work_order_assignments (id, tenant_id, work_order_id, technician_id, scheduled_start_at, scheduled_end_at, status, version, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
         [assignment.id, scope, assignment.workOrderId, assignment.technicianId, assignment.scheduledStartAt, assignment.scheduledEndAt, assignment.status, assignment.version, assignment.createdAt],
