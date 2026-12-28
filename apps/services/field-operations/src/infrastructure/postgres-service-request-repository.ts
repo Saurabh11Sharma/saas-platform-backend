@@ -45,6 +45,9 @@ function mapServiceRequest(row: ServiceRequestRow): ServiceRequest {
   });
 }
 
+const serviceRequestColumns =
+  'id::text AS id, tenant_id, customer_id::text AS customer_id, site_id::text AS site_id, asset_id::text AS asset_id, title, description, status, priority, triage_note, cancellation_reason, created_at';
+
 /** PostgreSQL adapter; every operation establishes transaction-local tenant scope. */
 export class PostgresServiceRequestRepository implements ServiceRequestRepository {
   constructor(private readonly sql: postgres.Sql) {}
@@ -78,10 +81,25 @@ export class PostgresServiceRequestRepository implements ServiceRequestRepositor
     return this.sql.begin(async (tx) => {
       await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [scope]);
       const rows = await tx.unsafe<ServiceRequestRow[]>(
-        'SELECT id::text AS id, tenant_id, customer_id::text AS customer_id, site_id::text AS site_id, asset_id::text AS asset_id, title, description, status, priority, triage_note, cancellation_reason, created_at FROM field_operations.service_requests WHERE tenant_id = $1 AND id = $2::uuid',
+        `SELECT ${serviceRequestColumns} FROM field_operations.service_requests WHERE tenant_id = $1 AND id = $2::uuid`,
         [scope, requestId],
       );
       return rows[0] ? mapServiceRequest(rows[0]) : null;
+    });
+  }
+
+  async list(tenantId: string, limit = 50): Promise<ServiceRequest[]> {
+    const scope = requireTenantScope(tenantId);
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+      throw new RangeError('Service request list limit must be between 1 and 100');
+    }
+    return this.sql.begin(async (tx) => {
+      await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [scope]);
+      const rows = await tx.unsafe<ServiceRequestRow[]>(
+        `SELECT ${serviceRequestColumns} FROM field_operations.service_requests WHERE tenant_id = $1 ORDER BY created_at DESC, id DESC LIMIT $2`,
+        [scope, limit],
+      );
+      return rows.map(mapServiceRequest);
     });
   }
 

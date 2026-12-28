@@ -68,6 +68,8 @@ it('persists service requests with tenant isolation, same-site asset references 
     assert.equal(found.assetId, assetId);
     assert.equal(found.status, 'submitted');
     assert.equal(await requests.findById(tenantB, requestId), null);
+    assert.equal((await requests.list(tenantA)).length, 1);
+    assert.equal((await requests.list(tenantB)).length, 0);
 
     const competingCopy = await requests.findById(tenantA, requestId);
     assert.ok(competingCopy);

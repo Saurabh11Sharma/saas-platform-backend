@@ -6,6 +6,7 @@ import { RegistryRepository } from './ports/registry-repository';
 export interface ServiceRequestRepository {
   create(request: ServiceRequest): Promise<void>;
   findById(tenantId: string, requestId: string): Promise<ServiceRequest | null>;
+  list(tenantId: string, limit?: number): Promise<ServiceRequest[]>;
   transition(request: ServiceRequest, expectedStatus: ServiceRequestStatus): Promise<boolean>;
 }
 
@@ -63,6 +64,13 @@ export class ServiceRequestUseCases {
     const request = await this.requests.findById(tenantId, requestId);
     if (request === null) throw new ServiceRequestNotFoundError();
     return request;
+  }
+
+  async list(tenantId: string, limit = 50): Promise<ServiceRequest[]> {
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+      throw new RangeError('Service request list limit must be between 1 and 100');
+    }
+    return this.requests.list(tenantId, limit);
   }
 
   async triage(
