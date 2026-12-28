@@ -113,7 +113,7 @@ export class PostgresWorkOrderAssignmentRepository implements WorkOrderAssignmen
       await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [scope]);
       const rows = await tx.unsafe<{ id: string }[]>(
         "UPDATE field_operations.work_order_assignments SET status = 'released', released_at = $1, release_reason = $2, version = version + 1, updated_at = transaction_timestamp() WHERE tenant_id = $3 AND id = $4::uuid AND status = 'active' AND version = $5 RETURNING id::text AS id",
-        [assignment.releasedAt, assignment.releaseReason, scope, assignment.id, expectedVersion],
+        [assignment.releasedAt ?? null, assignment.releaseReason ?? null, scope, assignment.id, expectedVersion],
       );
       return rows.length === 1;
     });
