@@ -62,6 +62,7 @@ For full Compose testing:
     docker compose up --detach --build --wait --wait-timeout 240
     bash scripts/ci/smoke-postgres-identity-isolation.sh
     bash scripts/ci/smoke-postgres-identity-repository.sh
+    bash scripts/ci/smoke-postgres-field-operations.sh
     npm run smoke:compose
     docker compose down
 

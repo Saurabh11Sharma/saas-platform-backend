@@ -34,6 +34,23 @@ See [ADR-0007: Tenant context and service-level authorization](../architecture/d
 - Apply least privilege to service identities and database roles.
 - Use explicit service-to-service authentication and trust boundaries.
 
+## Field Operations tenant boundary
+
+Field Operations repository operations use tenant predicates, transaction-local tenant context,
+forced RLS and composite tenant-aware foreign keys. Integration tests exercise cross-tenant
+visibility, mismatched parent references, stale version rejection, assignment eligibility, concurrent
+overlap prevention, adjacent schedule windows, and retained release history. These controls protect
+the persistence boundary against accidental scope mistakes; they do not authenticate the caller.
+
+The runtime database role can set the custom `app.tenant_id` setting itself. Consequently, RLS
+must never be treated as an independent authorization system. Before a route or message handler
+can expose Field Operations data, it must validate a cryptographically trusted principal,
+resolve current tenant membership, authorize the requested customer/site/asset/work order, and
+derive the tenant scope from that verified context. Client-supplied tenant, user, or role headers
+remain untrusted. Assignment eligibility and schedule collision checks run inside the Field Operations
+application/persistence boundary, but they do not replace caller authorization. No public Field
+Operations endpoint is implemented.
+
 ## Secrets and configuration
 
 - Never commit real secrets, private keys, tokens, production env files, or customer data.

@@ -21,6 +21,7 @@ export interface ServiceRequestProps {
   readonly priority?: ServiceRequestPriority;
   readonly triageNote?: string;
   readonly cancellationReason?: string;
+  readonly version?: number;
 }
 
 function requiredText(value: string, field: string, maxLength: number): string {
@@ -47,6 +48,7 @@ export class ServiceRequest {
   private currentPriority: ServiceRequestPriority;
   private currentTriageNote?: string;
   private currentCancellationReason?: string;
+  private currentVersion: number;
 
   private constructor(props: ServiceRequestProps) {
     this.id = requiredText(props.id, 'Service request id', 160);
@@ -65,11 +67,15 @@ export class ServiceRequest {
     this.currentPriority = props.priority ?? 'normal';
     this.currentTriageNote = props.triageNote;
     this.currentCancellationReason = props.cancellationReason;
+    this.currentVersion = props.version ?? 1;
     if (!['submitted', 'triaged', 'work_order_created', 'cancelled'].includes(this.currentStatus)) {
       throw new ServiceRequestValidationError('Service request status is invalid');
     }
     if (!['low', 'normal', 'high', 'urgent'].includes(this.currentPriority)) {
       throw new ServiceRequestValidationError('Service request priority is invalid');
+    }
+    if (!Number.isInteger(this.currentVersion) || this.currentVersion < 1) {
+      throw new ServiceRequestValidationError('Service request version is invalid');
     }
   }
 
@@ -91,6 +97,18 @@ export class ServiceRequest {
 
   get cancellationReason(): string | undefined {
     return this.currentCancellationReason;
+  }
+
+  get version(): number {
+    return this.currentVersion;
+  }
+
+  /** Called only after the repository confirms a version-checked write. */
+  advanceVersion(expectedVersion: number): void {
+    if (this.currentVersion !== expectedVersion) {
+      throw new ServiceRequestValidationError('Service request version changed unexpectedly');
+    }
+    this.currentVersion += 1;
   }
 
   triage(priority: ServiceRequestPriority, note: string): void {

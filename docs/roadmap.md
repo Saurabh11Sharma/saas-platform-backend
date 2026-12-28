@@ -9,7 +9,7 @@ This roadmap separates verified implementation from target architecture. A check
 - **Gateway health aggregation — implemented:** strict downstream readiness contract validation, bounded timeouts, failure reporting, and no exposure of internal service URLs.
 - **Identity domain/application — implemented foundation:** EmailAddress and Identity domain models, PasswordHash value object, RegisterIdentity use case, and application-owned repository/password-hashing ports. Unit tests cover validation, NFC normalization, Unicode-code-point policy, use-case orchestration, and redaction.
 - **Identity PostgreSQL persistence — implemented and CI verified:** service-owned database, versioned migration, DML-only runtime identity, parameterized repository adapter, database-enforced normalized-email uniqueness, and real PostgreSQL integration tests including concurrent duplicate handling.
-- **Field Operations Customer/Site/Asset registry — in progress in PR #42 (not yet merged to main):** framework-independent domain/application use cases, a dedicated `field_operations_db`, restricted owner/runtime roles, a versioned migration, tenant-scoped PostgreSQL repository, forced row-level security, tenant-aware foreign keys, and real PostgreSQL integration tests are present in the shared PR. The exact source head passed Node 22.12.0, Node 26, and Docker Compose CI. No running Field Operations process, authenticated inbound adapter, public API contract, membership authorization, or public tenant-data endpoint exists yet; the first product slice is not complete.
+- **Field Operations product foundation — implemented in the open shared PR #45, not merged:** persisted Customer/Site/Asset registry; Service Request intake, triage and cancellation; atomic Service Request-to-Work-Order handoff; priority-based SLA deadline snapshots; Work Order lifecycle; technician profiles, qualifications and declared availability; and conflict-safe technician assignments with retained release history. Work Orders persist required qualification codes. Assignment eligibility checks technician status, qualification matching and availability; PostgreSQL tenant-scoped transactions serialize technician schedule reservations and prevent overlapping active assignments, with forced RLS, tenant-aware composite foreign keys and optimistic concurrency. Exact-head CI passed on commit `b45bb42d4e744fd8ea22efea0674f9f67b4dcd65` in [run #52345828519](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52345828519): Node 22.12.0, Node 26 and Docker Compose all succeeded. There is still no running Field Operations process, authenticated inbound adapter, public API contract, membership authorization, or public tenant-data endpoint.
 - **Identity password hashing — implemented and merged in PR #25:** application-owned hash/verify port, Infrastructure Argon2id adapter, standard PHC output, strict bounded PHC validation, sanitized operational/capacity errors, two active native operations and eight queued operations per process, and real hashing/verification/overload tests. Exact-head PR CI and post-merge `main` CI passed on Node 22.12.0, Node 26, and Docker Compose, including native hashing and verification inside the Identity Bookworm runtime container. Production capacity benchmarking remains required before production use.
 - **Hexagonal Architecture — adopted:** application-owned ports, infrastructure-owned adapters, explicit composition roots, provider-specific integration tests, and no arbitrary runtime plugin loader. See [ADR-0004](architecture/decisions/0004-hexagonal-architecture-and-adapter-selection.md).
 - **HTTP API contract policy — adopted (documentation only):** OpenAPI 3.2.1 for service-owned HTTP contracts, RFC 9457 Problem Details for errors, and a major-version `/api/v1` route convention. No public Identity/business API or OpenAPI contract file exists yet. See [ADR-0005](architecture/decisions/0005-http-api-contracts-and-error-semantics.md) and the [HTTP API Contract Standards](api/http-api-contract-standards.md).
@@ -21,32 +21,30 @@ This roadmap separates verified implementation from target architecture. A check
 
 ## Current service status
 
-| Area             | Status               | Verified boundary                                                                                                                                                          |
-| ---------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| API Gateway      | Partial              | Readiness and aggregate health only; no public business routing/auth policy                                                                                                |
-| Identity         | Partial              | Domain/application registration slice, PostgreSQL persistence, and Argon2id hash/verify adapter; no public registration/authentication endpoint                            |
-| Field Operations | In progress (PR #42) | Customer/Site/Asset domain/application and PostgreSQL registry are in the unmerged shared PR; no running process, authenticated inbound adapter, or public tenant-data API |
-| Tenant           | Shell                | Health endpoint only; no memberships, authorization, or persistence                                                                                                        |
-| Project          | Shell                | Health endpoint only; no project/task workflows or persistence                                                                                                             |
-| Billing          | Shell                | Health endpoint only; no subscriptions or provider integration                                                                                                             |
-| Web              | Planned              | No runnable workspace                                                                                                                                                      |
-| Notification     | Planned              | No runnable workspace or delivery adapter                                                                                                                                  |
-| Audit            | Planned              | No runnable workspace or read model                                                                                                                                        |
-| Messaging        | Infrastructure only  | RabbitMQ container exists; no application publisher/consumer                                                                                                               |
-| Cache            | Infrastructure only  | Redis container exists; no application integration                                                                                                                         |
-| Document store   | Infrastructure only  | MongoDB container exists; no application integration                                                                                                                       |
-| Observability    | Planned              | No OpenTelemetry implementation or dashboards                                                                                                                              |
-| Deployment       | Planned              | No infrastructure-as-code, registry publishing, or production CD                                                                                                           |
+- **API Gateway — Partial:** Readiness and aggregate health only; no public business routing or authentication policy.
+- **Identity — Partial:** Domain/application registration, PostgreSQL persistence and Argon2id hash/verify adapter; no public registration or authentication endpoint.
+- **Field Operations — In progress (PR #45):** Persisted registry, service requests, SLA-backed work orders, technicians and conflict-safe assignments; no running process, authenticated inbound API or public tenant-data API.
+- **Tenant — Shell:** Health endpoint only; no memberships, authorization or persistence.
+- **Project — Shell:** Health endpoint only; no project/task workflows or persistence.
+- **Billing — Shell:** Health endpoint only; no subscriptions or provider integration.
+- **Web — Planned:** No runnable workspace.
+- **Notification — Planned:** No runnable workspace or delivery adapter.
+- **Audit — Planned:** No runnable workspace or read model.
+- **Messaging — Infrastructure only:** RabbitMQ container exists; no application publisher or consumer.
+- **Cache — Infrastructure only:** Redis container exists; no application integration.
+- **Document store — Infrastructure only:** MongoDB container exists; no application integration.
+- **Observability — Planned:** No OpenTelemetry implementation or dashboards.
+- **Deployment — Planned:** No infrastructure-as-code, registry publishing or production CD.
 
 ## Delivery priorities
 
 ### Active product delivery — Field Service & Asset Operations (Issue #43)
 
-The current product direction is a persisted field-service journey, not additional empty service shells. The shared PR #42 contains the first Customer, Site, and Asset Registry foundation in one Field Operations bounded context. It includes tenant-scoped application workflows and real PostgreSQL isolation tests, but remains unmerged and is not externally accessible.
+The current product direction is a persisted field-service journey, not additional empty service shells. The shared PR #45 now contains the persisted Registry, Service Request, Work Order/SLA, technician profile/qualification/availability and conflict-safe assignment foundations in one Field Operations bounded context. It includes tenant-scoped application workflows, real PostgreSQL isolation tests and concurrent schedule-reservation coverage, but remains unmerged and is not externally accessible. See the [Field Operations implementation guide](field-operations/README.md).
 
 To complete the first registry slice, resolve the coordinated principal/trust contract in [Issue #40](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/40) and [Issue #41](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/41), then implement the authenticated inbound boundary, request validation, API contract tests, and negative membership/resource-authorization tests. Do not accept tenant identity from request bodies or arbitrary headers, and do not expose registry data before those checks exist.
 
-The next business slice is service-request intake, triage, priority, SLA policy, and explicit work-order lifecycle. Technician qualifications/availability, assignment, parts reservation, field execution, completion evidence, and service history follow as separate tested increments.
+The next business slice is tenant-safe parts reservation against Work Orders and Assets, followed by field execution, completion evidence, verification and service history as separate tested increments.
 
 ### 1. Identity credential foundation
 

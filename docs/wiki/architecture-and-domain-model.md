@@ -74,6 +74,36 @@ Identity currently demonstrates:
 
 The hashing adapter does not add an authentication use case, sessions, or a public registration endpoint. The native package/container matrix and real workload capacity still require CI and deployment-environment verification.
 
+## Field Operations bounded context
+
+Field Operations owns the connected customer-service workflow rather than creating a service
+for every entity. The current persisted domain slices are:
+
+- **Registry:** Customer, Site and Asset with tenant-safe parent relationships.
+- **Service Requests:** intake, triage, priority and cancellation.
+- **Work Orders:** one-per-request handoff, priority-based SLA deadline snapshots and lifecycle.
+- **Technicians:** profile, normalized qualification codes and declared availability windows.
+- **Assignments:** qualification-checked Work Order assignment, availability validation, overlap prevention under concurrent requests, and retained release history.
+
+Domain and application code lives in `@saas/field-operations-domain`. PostgreSQL migrations,
+repository adapters and integration tests live under
+`apps/services/field-operations`. The service uses its own `field_operations_db`; no other
+service reads this schema. Composite foreign keys protect tenant/customer/site/asset relationships,
+while repository transactions set tenant context and forced RLS adds defense in depth.
+
+Optimistic version checks reject stale edits. Request-to-Work-Order handoff commits the source
+request transition and Work Order insert in one database transaction. Technician profile updates
+persist the profile, qualifications and availability atomically. Work Orders persist their required
+qualification codes. Assignment use cases verify active status, all required qualifications and
+availability coverage. The PostgreSQL adapter serializes reservations per tenant/technician, checks
+overlap in a fresh transaction snapshot, and retains release history. The database also enforces
+one active assignment per Work Order and uses tenant-scoped foreign keys/RLS.
+
+There is not yet a running Field Operations process, HTTP adapter, trusted principal boundary,
+membership/resource authorization, or public tenant-data API. Never expose these repositories
+through a route until the owning service validates a verified principal and authorizes the
+specific tenant resource.
+
 ## Boundaries to avoid
 
 Do not leak ORM entities or database row types into domain/application; import NestJS into domain/application; make a shared common package the owner of every domain type; use the gateway as the only authorization enforcement point; couple multiple services to one shared database schema; add a broker/plugin abstraction without a use case; or make use cases depend on environment variables/provider selection.
