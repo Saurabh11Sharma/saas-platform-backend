@@ -110,6 +110,9 @@ export class WorkOrder {
     if (this.currentStatus === 'cancelled' && this.currentCancellationReason === undefined) {
       throw new WorkOrderValidationError('Cancelled work orders require a cancellation reason');
     }
+    if (this.currentStatus !== 'cancelled' && this.currentCancellationReason !== undefined) {
+      throw new WorkOrderValidationError('Only cancelled work orders can have a cancellation reason');
+    }
   }
 
   static create(props: WorkOrderProps): WorkOrder {
@@ -146,6 +149,9 @@ export class WorkOrder {
       throw new WorkOrderValidationError('Only in-progress work orders can be completed');
     }
     this.currentCompletedAt = validDate(completedAt, 'Completed date');
+    if (this.currentCompletedAt.getTime() < this.createdAt.getTime()) {
+      throw new WorkOrderValidationError('Completed date cannot be before work order creation');
+    }
     this.currentStatus = 'completed';
   }
 

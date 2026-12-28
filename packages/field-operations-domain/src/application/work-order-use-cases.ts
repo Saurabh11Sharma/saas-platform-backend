@@ -1,5 +1,4 @@
-import { ServiceRequest } from '../domain/service-request';
-import { ServiceRequestPriority } from '../domain/service-request';
+import { ServiceRequest, ServiceRequestPriority } from '../domain/service-request';
 import { ServiceRequestRepository } from './service-request-use-cases';
 import { Clock } from './ports/clock';
 import { IdGenerator } from './ports/id-generator';
@@ -15,9 +14,17 @@ export interface SlaPolicy {
 }
 
 export class ConfiguredSlaPolicy implements SlaPolicy {
-  constructor(private readonly targets: Record<ServiceRequestPriority, SlaTargets>) {
+  private readonly targets: Record<ServiceRequestPriority, SlaTargets>;
+
+  constructor(targets: Record<ServiceRequestPriority, SlaTargets>) {
+    this.targets = {
+      low: { ...targets.low },
+      normal: { ...targets.normal },
+      high: { ...targets.high },
+      urgent: { ...targets.urgent },
+    };
     for (const priority of ['low', 'normal', 'high', 'urgent'] as const) {
-      const target = targets[priority];
+      const target = this.targets[priority];
       if (
         !Number.isInteger(target.responseMinutes) ||
         !Number.isInteger(target.resolutionMinutes) ||
