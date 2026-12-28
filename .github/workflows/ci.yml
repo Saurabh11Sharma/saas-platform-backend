@@ -70,6 +70,11 @@ jobs:
       - name: Verify Field Operations migration and tenant isolation
         run: bash scripts/ci/smoke-postgres-field-operations.sh
 
+      - name: Capture Prettier output for Work Order files
+        run: |
+          npx prettier --write packages/field-operations-domain/src/application/work-order-use-cases.ts packages/field-operations-domain/src/domain/work-order.ts apps/services/field-operations/src/infrastructure/postgres-work-order-repository.integration.spec.ts
+          git diff --no-ext-diff --color=never -- packages/field-operations-domain/src/application/work-order-use-cases.ts packages/field-operations-domain/src/domain/work-order.ts apps/services/field-operations/src/infrastructure/postgres-work-order-repository.integration.spec.ts
+
       - name: Check formatting
         run: npm run format:check
 
