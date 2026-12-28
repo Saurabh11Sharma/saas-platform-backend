@@ -12,7 +12,9 @@ export interface StockMovementFilter {
   readonly locationId?: string;
 }
 
-/** Tenant-scoped port; implementations must make every balance and reservation mutation atomic. */
+/**
+ * Tenant-scoped port; implementations must make every balance and reservation mutation atomic.
+ */
 export interface PartsInventoryRepository {
   createPart(part: PartCatalogItem): Promise<void>;
   findPartById(tenantId: string, partId: string): Promise<PartCatalogItem | null>;
@@ -37,7 +39,10 @@ export interface PartsInventoryRepository {
 
   receiveStock(movement: StockMovement): Promise<InventoryBalance>;
   adjustStock(movement: StockMovement): Promise<InventoryBalance>;
-  reserveStock(reservation: PartsReservation, movement: StockMovement): Promise<InventoryBalance>;
+  reserveStock(
+    reservation: PartsReservation,
+    movement: StockMovement,
+  ): Promise<InventoryBalance>;
   releaseStock(
     reservation: PartsReservation,
     movement: StockMovement,
@@ -49,7 +54,10 @@ export interface PartsInventoryRepository {
     expectedVersion: number,
   ): Promise<boolean>;
 
-  findReservation(tenantId: string, reservationId: string): Promise<PartsReservation | null>;
+  findReservation(
+    tenantId: string,
+    reservationId: string,
+  ): Promise<PartsReservation | null>;
   listReservationsForWorkOrder(
     tenantId: string,
     workOrderId: string,
