@@ -38,8 +38,9 @@ The current GitHub Actions workflow uses Node 22.12.0 and Node 26. It pins npm 1
 5. High-severity npm audit.
 6. PostgreSQL role-isolation smoke.
 7. Identity migration and real repository integration test.
-8. Standalone process readiness and Gateway aggregate smoke.
-9. Docker Compose configuration, build/start, PostgreSQL checks, readiness/aggregate smoke and cleanup.
+8. Field Operations migrations and real repository integration for Registry, Service Requests, Work Orders, technicians, assignments and parts inventory.
+9. Standalone process readiness and Gateway aggregate smoke.
+10. Docker Compose configuration, build/start, PostgreSQL checks, readiness/aggregate smoke and cleanup.
 
 The configured baseline suite historically contained 24 Identity and 4 Gateway unit tests. Verify live counts from the exact run rather than copying a historical number into reports. Lint, broad API/event contract suites, browser E2E, load tests, and full security scanning are not yet CI gates.
 
@@ -70,6 +71,8 @@ For full Compose testing:
 
 - Test success, expected rejection, invalid shape, boundary values, and failure propagation.
 - Test concurrency when an invariant depends on database uniqueness or idempotency.
+- Test inventory reservation races against real PostgreSQL row locks and verify the stock balance cannot be oversold.
+- Test that every inventory balance change and its movement record commit or roll back together; verify append-only movement history and Work Order close guards.
 - Avoid sleep-based timing tests when deterministic synchronization is possible.
 - Use isolated data and cleanup; never run destructive tests against shared/staging/production systems.
 - Do not mock the provider behavior the integration test is intended to verify.
