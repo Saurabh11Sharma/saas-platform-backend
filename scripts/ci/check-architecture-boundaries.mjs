@@ -17,7 +17,8 @@ const forbiddenExact = new Set([
   'mongoose',
 ]);
 const forbiddenPrefixes = ['@nestjs/', '@prisma/', '@aws-sdk/'];
-const forbiddenLayerPath = /(?:^|\/)(?:infrastructure|interfaces?|presentation|transport)(?:\/|$)/;
+const forbiddenLayerPath =
+  /(?:^|\/)(?:infrastructure|interfaces?|presentation|transport)(?:\/|$)/;
 const importPattern = /\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)['"]([^'"]+)['"]/g;
 
 function isForbiddenModule(specifier) {

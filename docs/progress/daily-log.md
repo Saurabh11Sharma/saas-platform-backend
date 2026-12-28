@@ -2247,7 +2247,8 @@ the password-hashing and HTTP abuse-control requirements are also verified.
   why PostgreSQL-specific SQL belongs in Infrastructure. Updated contributor standards, testing
   guidance, README, roadmap and this log.
 - **Changed paths:** scripts/ci/check-architecture-boundaries.mjs; package.json;
-  .github/workflows/ci.yml; apps/services/field-operations/migrations/006_create_parts_inventory.sql;
+  .github/workflows/ci.yml;
+  apps/services/field-operations/migrations/006_create_parts_inventory.sql;
   apps/services/field-operations/src/infrastructure/postgres-parts-inventory-repository.integration.spec.ts;
   README.md; docs/development-standards.md; docs/wiki/testing-and-quality.md;
   docs/wiki/architecture-and-domain-model.md; docs/roadmap.md; and docs/progress/daily-log.md.
@@ -2257,14 +2258,16 @@ the password-hashing and HTTP abuse-control requirements are also verified.
   [#52356461438](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52356461438)
   on 86bec30e6c2eea24cb390913a10961789ab2c7b7 passed the architecture-boundary step on both Node
   versions and the Field Operations integration tests, but both Node jobs failed the formatting
-  step for the new script and this log. Docker Compose build/runtime passed. This follow-up corrects
+  step for the new script and this log. Docker Compose build/runtime passed. This follow-up
+  corrects
   those formatting issues.
 - **Follow-up validation:** Exact-head workflow
   [#52356844162](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52356844162)
   on d418aedee9c4b0c70b936479d815290954e58d3b still failed formatting in the same two files.
   This commit applies a second formatting correction; a new exact-head run must pass before merge.
 - **Daily slot evidence:** Earlier 28 December entries document the morning and midday implementation
-  handoffs and PRs #45/#46. This review does not reassign commits beyond the recorded evidence.
+  handoffs and PRs #45/#46. This review does not reassign commits beyond the recorded
+  evidence.
   Evening completed the architecture/correctness review and opened PR #48; no merge was performed.
 - **Security status:** No public Field Operations API or authenticated inbound adapter exists.
   Tenant IDs remain trusted-context inputs to internal use cases; forced RLS and the custom tenant
@@ -2275,4 +2278,3 @@ the password-hashing and HTTP abuse-control requirements are also verified.
   for the next eligible morning review. The next product increment is field execution (parts
   used/returned, labour, checklists and completion evidence) within the same Field Operations
   bounded context, while preserving the no-public-tenant-data gate.
-
