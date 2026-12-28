@@ -55,6 +55,8 @@ docker compose exec -T postgres sh -eu -c '
     --set=ON_ERROR_STOP=1 --file /migrations/field-operations/001_create_registry.sql
   psql --no-psqlrc --username "$POSTGRES_USER" --dbname field_operations_db \
     --set=ON_ERROR_STOP=1 --file /migrations/field-operations/002_create_service_requests.sql
+  psql --no-psqlrc --username "$POSTGRES_USER" --dbname field_operations_db \
+    --set=ON_ERROR_STOP=1 --file /migrations/field-operations/003_create_work_orders.sql
 '
 
 FIELD_OPERATIONS_DB_HOST=127.0.0.1 \
@@ -65,4 +67,5 @@ FIELD_OPERATIONS_DB_PASSWORD=change_me_for_local_development \
 FIELD_OPERATIONS_DB_SSL=false \
   node --test \
     apps/services/field-operations/dist/infrastructure/postgres-registry-repository.integration.spec.js \
-    apps/services/field-operations/dist/infrastructure/postgres-service-request-repository.integration.spec.js
+    apps/services/field-operations/dist/infrastructure/postgres-service-request-repository.integration.spec.js \
+    apps/services/field-operations/dist/infrastructure/postgres-work-order-repository.integration.spec.js

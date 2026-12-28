@@ -95,15 +95,6 @@ export class ServiceRequestUseCases {
     return request;
   }
 
-  async markWorkOrderCreated(tenantId: string, requestId: string): Promise<ServiceRequest> {
-    const request = await this.find(tenantId, requestId);
-    const previousStatus = request.status;
-    const previousVersion = request.version;
-    request.markWorkOrderCreated();
-    await this.persistTransition(request, previousStatus, previousVersion);
-    return request;
-  }
-
   async cancel(tenantId: string, requestId: string, reason: string): Promise<ServiceRequest> {
     const request = await this.find(tenantId, requestId);
     const previousStatus = request.status;
