@@ -31,16 +31,17 @@ Tests provide evidence for behavior at the layer where it exists. A passing unit
 
 The current GitHub Actions workflow uses Node 22.12.0 and Node 26. It pins npm 11.6.2, installs via the lockfile, and runs:
 
-1. Workspace TypeScript typecheck.
-2. Workspace build.
-3. Configured unit tests.
-4. Prettier formatting check.
-5. High-severity npm audit.
-6. PostgreSQL role-isolation smoke.
-7. Identity migration and real repository integration test.
-8. Field Operations migrations and real repository integration for Registry, Service Requests, Work Orders, technicians, assignments and parts inventory.
-9. Standalone process readiness and Gateway aggregate smoke.
-10. Docker Compose configuration, build/start, PostgreSQL checks, readiness/aggregate smoke and cleanup.
+1. Domain/Application dependency-boundary check (rejects framework, database, broker, cloud and Infrastructure imports).
+2. Workspace TypeScript typecheck.
+3. Workspace build.
+4. Configured unit tests.
+5. Prettier formatting check.
+6. High-severity npm audit.
+7. PostgreSQL role-isolation smoke.
+8. Identity migration and real repository integration test.
+9. Field Operations migrations and real repository integration for Registry, Service Requests, Work Orders, technicians, assignments and parts inventory.
+10. Standalone process readiness and Gateway aggregate smoke.
+11. Docker Compose configuration, build/start, PostgreSQL checks, readiness/aggregate smoke and cleanup.
 
 The configured baseline suite historically contained 24 Identity and 4 Gateway unit tests. Verify live counts from the exact run rather than copying a historical number into reports. Lint, broad API/event contract suites, browser E2E, load tests, and full security scanning are not yet CI gates.
 

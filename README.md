@@ -30,7 +30,7 @@ The [Field Operations implementation guide](docs/field-operations/README.md) doc
 
 There is **no platform-wide mandatory vendor stack** for future services. Choose an implementation for each capability based on its requirements, then isolate provider-specific code behind explicit boundaries.
 
-- Domain and Application own business rules and capability-oriented ports.
+- Domain and Application own business rules and capability-oriented ports; CI checks that they do not import provider/framework code.
 - Infrastructure contains database, broker, cloud, framework, and vendor adapters.
 - Inbound adapters translate HTTP, messaging, jobs, or CLI input into application calls.
 - Each service composition root validates configuration and wires its supported implementations.
@@ -78,6 +78,7 @@ For exact status and next milestones, see the [delivery roadmap](docs/roadmap.md
 ```bash
 npm ci --no-audit --no-fund
 npm run format:check
+npm run check:architecture
 npm run typecheck
 npm run build
 npm test

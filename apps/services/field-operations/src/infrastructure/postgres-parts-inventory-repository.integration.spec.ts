@@ -118,6 +118,17 @@ it('prevents overselling and atomically reserves, releases and consumes parts wi
     assert.equal(received.onHand, 10);
     assert.equal(received.reserved, 0);
 
+    await assert.rejects(
+      sql.begin(async (tx) => {
+        await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [tenantId]);
+        await tx.unsafe(
+          'UPDATE field_operations.inventory_balances SET on_hand_quantity = $1 WHERE tenant_id = $2 AND location_id = $3::uuid AND part_id = $4::uuid',
+          ['1000000000.000', tenantId, location.id, part.id],
+        );
+      }),
+      /inventory_balances_quantity_check/,
+    );
+
     const race = await Promise.allSettled([
       useCases.reserve({
         tenantId,
