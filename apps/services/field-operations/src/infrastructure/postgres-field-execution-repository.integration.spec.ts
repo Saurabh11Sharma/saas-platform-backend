@@ -193,10 +193,32 @@ it('records checklist, labour and evidence, handles rework, verifies completion 
     workOrderId: workOrder.id,
     technicianId,
     startedAt: new Date('2026-12-28T09:00:00Z'),
-    endedAt: new Date('2026-12-28T11:30:00Z'),
-    breakMinutes: 15,
-    notes: 'Replaced the fan assembly',
+    endedAt: new Date('2026-12-28T10:00:00Z'),
+    breakMinutes: 0,
+    notes: 'Initial equipment inspection',
   });
+
+  const labourRace = await Promise.allSettled([
+    execution.addLabour({
+      tenantId,
+      workOrderId: workOrder.id,
+      technicianId,
+      startedAt: new Date('2026-12-28T10:00:00Z'),
+      endedAt: new Date('2026-12-28T11:00:00Z'),
+      notes: 'Fan replacement',
+    }),
+    execution.addLabour({
+      tenantId,
+      workOrderId: workOrder.id,
+      technicianId,
+      startedAt: new Date('2026-12-28T10:30:00Z'),
+      endedAt: new Date('2026-12-28T11:30:00Z'),
+      notes: 'Overlapping diagnostic task',
+    }),
+  ]);
+  assert.equal(labourRace.filter((result) => result.status === 'fulfilled').length, 1);
+  assert.equal(labourRace.filter((result) => result.status === 'rejected').length, 1);
+
   await execution.addEvidence({
     tenantId,
     workOrderId: workOrder.id,
