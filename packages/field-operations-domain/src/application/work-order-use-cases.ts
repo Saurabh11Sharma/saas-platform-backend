@@ -104,11 +104,7 @@ export class WorkOrderUseCases {
       resolutionDueAt: new Date(createdAt.getTime() + targets.resolutionMinutes * 60_000),
     });
     if (
-      !(await this.workOrders.createFromServiceRequest(
-        request,
-        workOrder,
-        expectedRequestVersion,
-      ))
+      !(await this.workOrders.createFromServiceRequest(request, workOrder, expectedRequestVersion))
     ) {
       throw new WorkOrderConflictError();
     }

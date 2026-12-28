@@ -111,7 +111,9 @@ export class WorkOrder {
       throw new WorkOrderValidationError('Cancelled work orders require a cancellation reason');
     }
     if (this.currentStatus !== 'cancelled' && this.currentCancellationReason !== undefined) {
-      throw new WorkOrderValidationError('Only cancelled work orders can have a cancellation reason');
+      throw new WorkOrderValidationError(
+        'Only cancelled work orders can have a cancellation reason',
+      );
     }
   }
 
@@ -124,9 +126,7 @@ export class WorkOrder {
   }
 
   get completedAt(): Date | undefined {
-    return this.currentCompletedAt === undefined
-      ? undefined
-      : new Date(this.currentCompletedAt);
+    return this.currentCompletedAt === undefined ? undefined : new Date(this.currentCompletedAt);
   }
 
   get cancellationReason(): string | undefined {
