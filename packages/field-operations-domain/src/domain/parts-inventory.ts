@@ -73,7 +73,10 @@ export class PartCatalogItem {
     this.tenantId = requiredText(props.tenantId, 'Tenant id', 160);
     this.sku = code(props.sku, 'Part SKU', 80);
     this.name = requiredText(props.name, 'Part name', 160);
-    this.unit = code(props.unit, 'Inventory unit', 16);
+    this.unit = requiredText(props.unit, 'Inventory unit', 16).toUpperCase();
+    if (!/^[A-Z][A-Z0-9._/-]*$/.test(this.unit)) {
+      throw new PartsInventoryValidationError('Inventory unit contains unsupported characters');
+    }
     this.createdAt = validDate(props.createdAt, 'Part creation date');
     this.currentActive = props.active ?? true;
   }
