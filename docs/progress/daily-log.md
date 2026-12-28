@@ -2176,8 +2176,11 @@ the password-hashing and HTTP abuse-control requirements are also verified.
   [#52317118607](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52317118607)
   passed Node 22.12.0, Node 26 and Docker Compose jobs on commit
   `5af30e3b6f40f59db453b3251224e85f021d2a41`. However, the formatter-write step ran before
-  `format:check`, so this is not final exact-head formatting evidence. No local shell, formatter,
-  build, test, database or container commands were executed in this session.
+  `format:check`, so this is not final exact-head formatting evidence. The subsequent clean run
+  [#52319644619](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52319644619)
+  passed all three required jobs on `f8cf38511673e9a72ee371057c0f025fe09af59f`: Node 22.12.0,
+  Node 26 and Docker Compose. No local shell, formatter, build, test, database or container
+  commands were executed in this session.
 - **Handoff:** Keep PR #45 open and unmerged until a clean exact-head run passes all required
   checks without mutating the checkout. Next implement conflict-safe technician assignment,
   then parts reservation and field execution. Do not expose tenant data before trusted identity,
