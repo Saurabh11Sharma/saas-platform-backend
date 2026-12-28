@@ -1,6 +1,11 @@
 export type InventoryUnit = string;
 export type InventoryReservationStatus = 'reserved' | 'released' | 'consumed';
-export type StockMovementType = 'receipt' | 'adjustment' | 'reservation' | 'release' | 'consumption';
+export type StockMovementType =
+  | 'receipt'
+  | 'adjustment'
+  | 'reservation'
+  | 'release'
+  | 'consumption';
 
 export class PartsInventoryValidationError extends Error {
   constructor(message: string) {
@@ -397,7 +402,9 @@ export class StockMovement {
         : requiredText(props.reference, 'Movement reference', 160);
     this.createdAt = validDate(props.createdAt, 'Movement creation date');
 
-    if (!['receipt', 'adjustment', 'reservation', 'release', 'consumption'].includes(this.type)) {
+    if (
+      !['receipt', 'adjustment', 'reservation', 'release', 'consumption'].includes(this.type)
+    ) {
       throw new PartsInventoryValidationError('Stock movement type is invalid');
     }
     if (
@@ -429,7 +436,9 @@ export class StockMovement {
           this.workOrderId !== undefined ||
           this.reason === undefined
         ) {
-          throw new PartsInventoryValidationError('Adjustment movement requires a reason and valid delta');
+          throw new PartsInventoryValidationError(
+        'Adjustment movement requires a reason and valid delta',
+      );
         }
         break;
       case 'reservation':
@@ -450,7 +459,9 @@ export class StockMovement {
           this.workOrderId === undefined ||
           this.reason === undefined
         ) {
-          throw new PartsInventoryValidationError('Release movement requires a reason and valid deltas');
+          throw new PartsInventoryValidationError(
+            'Release movement requires a reason and valid deltas',
+          );
         }
         break;
       case 'consumption':
@@ -472,7 +483,9 @@ export class StockMovement {
 }
 
 export class PartsInventoryNotFoundError extends Error {
-  constructor(resource: 'Part' | 'Stock location' | 'Reservation' | 'Inventory balance' | 'Work Order') {
+  constructor(
+    resource: 'Part' | 'Stock location' | 'Reservation' | 'Inventory balance' | 'Work Order',
+  ) {
     super(`${resource} was not found`);
     this.name = 'PartsInventoryNotFoundError';
   }
