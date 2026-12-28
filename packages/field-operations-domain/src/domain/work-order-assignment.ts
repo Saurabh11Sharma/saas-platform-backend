@@ -72,12 +72,22 @@ export class WorkOrderAssignment {
       props.releaseReason === undefined
         ? undefined
         : requiredText(props.releaseReason, 'Release reason', 2000);
+    const hasReleasedAt = this.currentReleasedAt !== undefined;
+    const hasReleaseReason = this.currentReleaseReason !== undefined;
     if (
-      (this.currentStatus === 'released') !==
-      (this.currentReleasedAt !== undefined && this.currentReleaseReason !== undefined)
+      (this.currentStatus === 'released' && (!hasReleasedAt || !hasReleaseReason)) ||
+      (this.currentStatus !== 'released' && (hasReleasedAt || hasReleaseReason))
     ) {
       throw new WorkOrderAssignmentValidationError(
-        'Released assignments require a date and reason',
+        'Release metadata must exist only for released assignments and include both date and reason',
+      );
+    }
+    if (
+      this.currentReleasedAt !== undefined &&
+      this.currentReleasedAt.getTime() < this.createdAt.getTime()
+    ) {
+      throw new WorkOrderAssignmentValidationError(
+        'Release date cannot be before assignment creation',
       );
     }
     this.currentVersion = props.version ?? 1;
