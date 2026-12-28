@@ -6,8 +6,9 @@ Field Operations is one bounded context for field-service work:
 
 `Customer → Site → Asset → Service Request → Work Order/SLA → Technician assignment → Parts → Field execution → Verification → Service history`
 
-The first persisted foundations are in the shared, unmerged PR #45. This guide describes what
-exists in that branch; it does not claim the PR is merged or publicly usable.
+The Registry, Service Request, Work Order/SLA, technician and assignment foundation was merged
+in PR #45. Draft PR #46 adds parts inventory and Work Order reservations. Field Operations is still
+not a running service process and has no authenticated inbound adapter or public tenant-data API.
 
 ## Implemented in the current PR
 
@@ -23,6 +24,10 @@ Domain and application code is framework-independent in `packages/field-operatio
 The PostgreSQL adapter, migrations and integration tests live in
 `apps/services/field-operations`.
 
+## Parts inventory in PR #46
+
+The inventory increment adds tenant-scoped part and stock-location catalogs, on-hand/reserved/available balances with three-decimal precision, stock receipts and audited adjustments, Work Order reservations, release and consumption, and append-only stock movement history. Every balance mutation and its movement record share one PostgreSQL transaction. Reservations lock the Work Order and balance rows so concurrent requests cannot oversell; the database also prevents completion/cancellation while reservations remain outstanding. PR #46 is not merged yet.
+
 ## Persistence and isolation
 
 The service owns `field_operations_db` and the `field_operations` schema. The current migration
@@ -33,6 +38,7 @@ sequence is:
 - `003_create_work_orders`
 - `004_create_technicians`
 - `005_create_work_order_assignments`
+- `006_create_parts_inventory`
 
 Tenant-owned records use tenant-aware composite foreign keys, forced row-level security, explicit
 tenant predicates, and transaction-local `app.tenant_id`. Work Order creation updates the source
@@ -44,6 +50,13 @@ trigger locks the referenced Work Order and Technician rows and rechecks Work Or
 technician activity, qualification coverage and full-window availability. The trigger also rejects
 overlapping technician windows; a partial unique index prevents multiple active assignments for
 one Work Order.
+
+Inventory balances, reservations and stock movements are tenant-scoped with forced RLS and
+composite tenant foreign keys. Reservation transactions lock the Work Order and inventory balance,
+validate available stock, then update the balance, insert the reservation and append its movement
+atomically. Release and consumption use version-checked reservation updates and adjust both
+reserved and on-hand quantities in the same transaction. Stock movements reject UPDATE/DELETE;
+a Work Order cannot complete or cancel while reserved parts remain outstanding.
 
 The custom tenant setting can be set by the database runtime role itself. RLS is therefore only
 defense in depth. It does not authenticate a request or authorize a user. The tenant value must
@@ -73,22 +86,31 @@ inbound adapter can call these use cases. There is no public Field Operations AP
   before insert; a database trigger provides a second enforcement boundary.
 - Assignment history is retained. Releasing an assignment records its timestamp and reason rather
   than deleting the record. Adjacent half-open schedule windows are allowed.
+- Part SKUs, stock-location codes and inventory units are normalized; stock quantities use at most
+  three decimal places and reserved stock can never exceed on-hand stock.
+- Reservations are allowed only for open or in-progress Work Orders and only when available stock
+  covers the requested quantity. Concurrent reservations serialize on the inventory-balance row.
+- Receipt, adjustment, reservation, release and consumption changes append an immutable movement
+  record with signed on-hand/reserved deltas. Work Orders cannot close while a reservation remains
+  active.
 
 ## Validation
 
-The Field Operations PostgreSQL smoke script applies all five migrations and runs real repository
-integration tests for Registry, Service Requests, Work Orders, Technicians and assignments. The
-assignment integration test races overlapping reservations and verifies only one succeeds. It also
-checks adjacent windows, tenant isolation, release history, and database-side rejection of inactive
-technicians, missing qualifications, unavailable schedule windows and non-open Work Orders. The Node CI matrix
+The Field Operations PostgreSQL smoke script applies all six migrations and runs real repository
+integration tests for Registry, Service Requests, Work Orders, Technicians, assignments and parts
+inventory. Inventory integration coverage races concurrent stock reservations, proves no oversell,
+checks release and consumption balances, rejects stock reductions below reserved quantities,
+prevents Work Order closure while parts remain reserved, and verifies movement history is append-only.
+Assignment coverage checks concurrent overlap, adjacent windows, tenant isolation, release history,
+and database-side rejection of inactive technicians, missing qualifications, unavailable windows
+and non-open Work Orders. The Node CI matrix
 also type-checks, builds and runs the configured workspace unit tests. See the
 [Testing and Quality strategy](../wiki/testing-and-quality.md) and [delivery roadmap](../roadmap.md)
 for current exact-head evidence.
 
 ## Next implementation slice
 
-Implement tenant-safe parts reservation against Work Orders and Assets, including stock ownership,
-reservation/release lifecycle, conflict handling, and transactional inventory invariants. Follow
-with field execution, completion evidence, verification, and service history. Authentication,
+Next implement field execution: parts-used/returned records, labour entries, checklists, completion
+evidence, verification and asset service history. Authentication,
 membership/resource authorization, an inbound API and a real web workflow remain separate
 release gates before any tenant data is exposed publicly.
