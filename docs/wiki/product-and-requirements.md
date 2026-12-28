@@ -18,17 +18,15 @@ The project is also an engineering reference. It must explain why choices were m
 
 ## Intended capability areas
 
-| Area             | Intended outcome                                                                   | Current state                                                                                                                           |
-| ---------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Identity         | Account identity, credentials, authentication, sessions                            | Domain/application registration foundation, PostgreSQL persistence, and Argon2id hash/verify adapter; no public lifecycle endpoints     |
-| Tenant           | Organizations, memberships, invitations, roles and permissions                     | Service shell only                                                                                                                      |
-| Project          | Tenant-owned projects, tasks, assignments and collaboration                        | Service shell only                                                                                                                      |
-| Billing          | Plans, subscriptions, entitlements, invoices and payment integration               | Service shell only                                                                                                                      |
-| Web              | User-facing tenant-aware SaaS experience                                           | Planned                                                                                                                                 |
-| Notification     | User preferences, templates, delivery and retries                                  | Planned                                                                                                                                 |
-| Audit            | Security/business activity history and query model                                 | Planned                                                                                                                                 |
-| Field Operations | Customer sites/assets, service requests, work orders, technicians, field execution | Persisted Registry, Service Requests, Work Orders/SLA, technician profiles and conflict-safe assignments; no public API                 |
-| Gateway          | Public API boundary, routing, request policy and response composition              | Health and downstream aggregation only                                                                                                  |
+- **Identity:** Account identity, credentials, authentication and sessions. Current state: domain/application registration foundation, PostgreSQL persistence and Argon2id hash/verify adapter; no public lifecycle endpoints.
+- **Tenant:** Organizations, memberships, invitations, roles and permissions. Current state: service shell only.
+- **Project:** Tenant-owned projects, tasks, assignments and collaboration. Current state: service shell only.
+- **Billing:** Plans, subscriptions, entitlements, invoices and payment integration. Current state: service shell only.
+- **Web:** User-facing tenant-aware SaaS experience. Current state: planned.
+- **Notification:** User preferences, templates, delivery and retries. Current state: planned.
+- **Audit:** Security/business activity history and query model. Current state: planned.
+- **Field Operations:** Customer sites/assets, service requests, work orders, technicians and field execution. Current state: persisted Registry, Service Requests, Work Orders/SLA, technician profiles and conflict-safe assignments; no public API.
+- **Gateway:** Public API boundary, routing, request policy and response composition. Current state: health and downstream aggregation only.
 
 These are intended bounded contexts, not a commitment to implement all capabilities in one release.
 
