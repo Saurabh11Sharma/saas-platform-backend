@@ -222,10 +222,7 @@ it('persists qualification-aware assignments, prevents schedule overlap and reta
     const currentTechnician = await technicians.findById(tenantId, technicianId);
     assert.ok(currentTechnician);
     currentTechnician.deactivate();
-    assert.equal(
-      await technicians.save(currentTechnician, currentTechnician.version),
-      true,
-    );
+    assert.equal(await technicians.save(currentTechnician, currentTechnician.version), true);
     const inactiveTechnician = WorkOrderAssignment.create({
       id: randomUUID(),
       tenantId,
