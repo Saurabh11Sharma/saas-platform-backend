@@ -91,6 +91,7 @@ LANGUAGE plpgsql
 AS $function$
 DECLARE
   v_work_order_status text;
+  v_technician_status text;
 BEGIN
   SELECT status INTO v_work_order_status
   FROM field_operations.work_orders
@@ -100,6 +101,17 @@ BEGIN
 
   IF NOT FOUND OR v_work_order_status <> 'in_progress' THEN
     RAISE EXCEPTION 'Field execution entries require an in-progress Work Order'
+      USING ERRCODE = '23514';
+  END IF;
+
+  SELECT status INTO v_technician_status
+  FROM field_operations.technicians
+  WHERE tenant_id = NEW.tenant_id
+    AND id = NEW.technician_id
+  FOR UPDATE;
+
+  IF NOT FOUND OR v_technician_status <> 'active' THEN
+    RAISE EXCEPTION 'Field execution entries require an active technician'
       USING ERRCODE = '23514';
   END IF;
 
@@ -113,6 +125,19 @@ BEGIN
     RAISE EXCEPTION 'Field execution entries require an active technician assignment'
       USING ERRCODE = '23514';
   END IF;
+
+  IF TG_TABLE_NAME = 'work_order_labour_entries' AND EXISTS (
+    SELECT 1
+    FROM field_operations.work_order_labour_entries AS existing
+    WHERE existing.tenant_id = NEW.tenant_id
+      AND existing.technician_id = NEW.technician_id
+      AND existing.started_at < NEW.ended_at
+      AND existing.ended_at > NEW.started_at
+  ) THEN
+    RAISE EXCEPTION 'Technician labour entries cannot overlap'
+      USING ERRCODE = '23P01';
+  END IF;
+
   RETURN NEW;
 END
 $function$;
@@ -151,7 +176,7 @@ BEGIN
     FROM field_operations.work_order_verifications AS verification
     WHERE verification.tenant_id = NEW.tenant_id
       AND verification.work_order_id = NEW.id
-    ORDER BY verification.verified_at DESC, verification.id DESC
+    ORDER BY verification.verified_at DESC, verification.created_at DESC, verification.id DESC
     LIMIT 1;
 
     IF v_verification_id IS NULL OR v_verification_decision <> 'approved' THEN
@@ -405,6 +430,7 @@ BEGIN
       verified_by varchar(160) NOT NULL,
       notes varchar(5000) NOT NULL,
       verified_at timestamptz NOT NULL,
+      created_at timestamptz NOT NULL DEFAULT transaction_timestamp(),
       CONSTRAINT work_order_verifications_pk PRIMARY KEY (id),
       CONSTRAINT work_order_verifications_tenant_id_id_unique UNIQUE (tenant_id, id),
       CONSTRAINT work_order_verifications_work_order_fk
@@ -449,7 +475,7 @@ BEGIN
     CREATE INDEX work_order_evidence_work_order_idx
       ON field_operations.work_order_evidence (tenant_id, work_order_id, uploaded_at);
     CREATE INDEX work_order_verifications_work_order_idx
-      ON field_operations.work_order_verifications (tenant_id, work_order_id, verified_at DESC, id DESC);
+      ON field_operations.work_order_verifications (tenant_id, work_order_id, verified_at DESC, created_at DESC, id DESC);
     CREATE INDEX asset_service_history_asset_idx
       ON field_operations.asset_service_history (tenant_id, asset_id, completed_at DESC, id DESC);
 
