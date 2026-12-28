@@ -51,6 +51,8 @@ jobs:
 
       - name: Format parts inventory sources for diagnostics (temporary)
         run: |
+          git fetch origin "$GITHUB_HEAD_REF"
+          git checkout -B "$GITHUB_HEAD_REF" "origin/$GITHUB_HEAD_REF"
           npm exec -- prettier --write \
             apps/services/field-operations/src/infrastructure/postgres-parts-inventory-repository.integration.spec.ts \
             apps/services/field-operations/src/infrastructure/postgres-parts-inventory-repository.ts \
