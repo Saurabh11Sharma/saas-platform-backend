@@ -26,10 +26,7 @@ const order = WorkOrder.create({
   resolutionDueAt: at('2026-12-29T09:00:00Z'),
 });
 
-const technician = (
-  qualifications: string[],
-  status: 'active' | 'inactive' = 'active',
-) =>
+const technician = (qualifications: string[], status: 'active' | 'inactive' = 'active') =>
   Technician.register({
     id: 'tech',
     tenantId: 'tenant',
