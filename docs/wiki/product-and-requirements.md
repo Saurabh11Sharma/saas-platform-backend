@@ -27,7 +27,7 @@ The project is also an engineering reference. It must explain why choices were m
 | Web              | User-facing tenant-aware SaaS experience                                           | Planned                                                                                                                                 |
 | Notification     | User preferences, templates, delivery and retries                                  | Planned                                                                                                                                 |
 | Audit            | Security/business activity history and query model                                 | Planned                                                                                                                                 |
-| Field Operations | Customer sites/assets, service requests, work orders, technicians, field execution | Persisted Registry, Service Requests, Work Orders/SLA, technician profiles/qualifications/availability; no public API or assignment yet |
+| Field Operations | Customer sites/assets, service requests, work orders, technicians, field execution | Persisted Registry, Service Requests, Work Orders/SLA, technician profiles and conflict-safe assignments; no public API |
 | Gateway          | Public API boundary, routing, request policy and response composition              | Health and downstream aggregation only                                                                                                  |
 
 These are intended bounded contexts, not a commitment to implement all capabilities in one release.

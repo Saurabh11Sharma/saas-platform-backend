@@ -35,7 +35,8 @@ It is the **single navigation point** for product and engineering knowledge. Foc
 | Identity-owned PostgreSQL persistence                       | Implemented and real-database integration-tested              |
 | Identity Argon2id password hashing and verification         | Implemented in Infrastructure; PR and main CI passed          |
 | Field Operations Registry, Service Requests and Work Orders | Persisted in open PR #45; exact-head CI passed                |
-| Field Operations technician profiles and availability       | Persisted in open PR #45; exact-head CI passed; no assignment |
+| Field Operations technician profiles and availability       | Persisted in open PR #45; exact-head CI passed                |
+| Field Operations technician assignments                      | Persisted in open PR #45; qualification/schedule checks and concurrent overlap test pass |
 | Public registration/authentication/session APIs             | Not implemented                                               |
 | Tenant membership and authorization                         | Planned                                                       |
 | Project and Billing business workflows                      | Planned                                                       |

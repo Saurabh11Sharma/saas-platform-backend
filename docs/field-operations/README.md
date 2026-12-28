@@ -17,6 +17,7 @@ exists in that branch; it does not claim the PR is merged or publicly usable.
 | Service Requests             | Submission, triage, priority, cancellation and tenant-scoped listing                    |
 | Work Orders                  | One-per-request atomic handoff, SLA deadline snapshots, start/complete/cancel lifecycle |
 | Technicians                  | Profile, normalized email, qualification codes, declared availability and deactivation  |
+| Technician assignments       | Qualified Work Order assignment, schedule validation, conflict prevention and release history |
 
 Domain and application code is framework-independent in `packages/field-operations-domain`.
 The PostgreSQL adapter, migrations and integration tests live in
@@ -31,11 +32,14 @@ sequence is:
 - `002_create_service_requests`
 - `003_create_work_orders`
 - `004_create_technicians`
+- `005_create_work_order_assignments`
 
 Tenant-owned records use tenant-aware composite foreign keys, forced row-level security, explicit
 tenant predicates, and transaction-local `app.tenant_id`. Work Order creation updates the source
-request and inserts the Work Order in one transaction. Technician updates write the profile,
-qualifications and availability atomically with optimistic version checking.
+request and inserts the Work Order in one transaction. Work Orders persist normalized required
+qualification codes. Technician updates write the profile, qualifications and availability
+atomically with optimistic version checking. Assignment creation and release use tenant-scoped
+transactions and version checks.
 
 The custom tenant setting can be set by the database runtime role itself. RLS is therefore only
 defense in depth. It does not authenticate a request or authorize a user. The tenant value must
@@ -54,31 +58,31 @@ inbound adapter can call these use cases. There is no public Field Operations AP
 - Work Order and Service Request transitions reject invalid states and stale versions.
 - Technician qualification codes are normalized and unique.
 - Declared availability windows must be valid, ordered and non-overlapping.
-- A technician must be active and hold every required qualification to be considered capable.
-- Declared availability is not a reservation. It does not prevent two Work Orders being assigned
-  to the same technician at overlapping times.
+- A technician must be active, hold every required qualification, and have declared availability
+  covering the requested assignment window.
+- Only one active assignment can exist per Work Order.
+- A technician cannot have overlapping active assignments. The PostgreSQL adapter serializes
+  schedule reservations with a tenant/technician advisory transaction lock and checks overlap
+  before insert; a database trigger provides a second enforcement boundary.
+- Assignment history is retained. Releasing an assignment records its timestamp and reason rather
+  than deleting the record. Adjacent half-open schedule windows are allowed.
 
 ## Validation
 
-The Field Operations PostgreSQL smoke script applies all four migrations and runs real repository
-integration tests for Registry, Service Requests, Work Orders and Technicians. The Node CI matrix
+The Field Operations PostgreSQL smoke script applies all five migrations and runs real repository
+integration tests for Registry, Service Requests, Work Orders, Technicians and assignments. The
+assignment integration test races overlapping reservations, verifies only one succeeds, checks
+adjacent windows, tenant isolation and release history. The Node CI matrix
 also type-checks, builds and runs the configured workspace unit tests. See the
 [Testing and Quality strategy](../wiki/testing-and-quality.md) and [delivery roadmap](../roadmap.md)
 for current exact-head evidence.
 
 ## Next implementation slice
 
-Implement conflict-safe technician assignment to Work Orders:
-
-1. Model assignment and its lifecycle/history without leaking persistence concerns into the domain.
-2. Require active technician status and qualification compatibility.
-3. Validate the requested schedule against declared availability.
-4. Prevent overlapping active assignments under concurrent requests using database-enforced
-   constraints or transactional locking—not only a read-before-write check.
-5. Make assignment, reassignment and unassignment versioned and auditable.
-6. Add tenant-isolation, qualification, inactive-technician, overlap and concurrency integration
-   tests before exposing any API.
-
-Parts reservation and field execution follow after assignment is reliable. Authentication,
+Implement tenant-safe parts reservation against Work Orders and Assets, including stock ownership,
+reservation/release lifecycle, conflict handling, and transactional inventory invariants. Follow
+with field execution, completion evidence, verification, and service history. Authentication,
+membership/resource authorization, an inbound API and a real web workflow remain separate
+release gates before any tenant data is exposed publicly. Authentication,
 membership/resource authorization, an inbound API and a real web workflow remain separate
 release gates before any tenant data is exposed publicly.
