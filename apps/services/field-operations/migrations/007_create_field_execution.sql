@@ -462,7 +462,7 @@ BEGIN
     CREATE TRIGGER asset_service_history_immutable
       BEFORE UPDATE OR DELETE ON field_operations.asset_service_history
       FOR EACH ROW EXECUTE FUNCTION field_operations.prevent_field_execution_mutation();
-    CREATE TRIGGER work_order_completion_validate
+    CREATE TRIGGER work_orders_z_completion_validate
       BEFORE UPDATE OF status ON field_operations.work_orders
       FOR EACH ROW EXECUTE FUNCTION field_operations.validate_work_order_completion();
     CREATE TRIGGER work_order_asset_service_history
