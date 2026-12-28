@@ -2217,18 +2217,57 @@ the password-hashing and HTTP abuse-control requirements are also verified.
 - **Security boundary:** All inventory tables remain tenant-scoped and no public Field Operations API or authenticated inbound adapter is added. The database tenant setting/RLS remains defense in depth; do not expose tenant data until verified principal propagation, membership and resource-owner authorization are implemented and negatively tested.
 - **Post-merge CI:** Main push run [#52355380494](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52355380494) validates the merge on `main`.
 - **Handoff:** After parts inventory, implement field execution: parts-used/returned records, labour entries, checklists, completion evidence, verification and asset service history. Keep the work in the Field Operations bounded context.
-
-
 ## 2026-12-28 — Architecture conformance and inventory invariant review
 
-- **Shared PR and validation baseline:** PR #47 is the sole open shared PR, on docs/field-operations-inventory-status. Before this review update, exact-head workflow #52355727711 passed all three required jobs on 10e4fa0d90ed75761151d5711cc1d25f9b34846d: Build, test and smoke (Node 22.12.0), Build, test and smoke (Node 26), and Docker Compose build and runtime. This evidence does not validate the review changes below; the new head requires a fresh run.
-- **Architecture audit:** Reviewed ADR-0004, development standards, README, roadmap, Field Operations guide, domain/application models and ports, PostgreSQL adapters, migration 006, integration tests, and current PR diff. In the inspected Identity and Field Operations examples, domain/application code does not import PostgreSQL drivers, SQL types, NestJS or provider SDKs. SQL and PostgreSQL transaction/locking details are confined to service-owned infrastructure adapters and migrations. This is consistent with the project's Hexagonal Architecture; removing SQL from the adapter would weaken rather than improve the boundary. The repository uses PostgreSQL today, but does not claim a second database adapter is supported.
-- **Correctness finding and fix:** The inventory domain rejects balances above 999999999.999, but migration 006's database check previously enforced only non-negative quantities and reserved <= on_hand. PostgreSQL's numeric(14,3) can store values above the domain's limit. Added the matching upper bound to the database constraint and a real PostgreSQL regression assertion that an over-limit balance update is rejected.
-- **Architecture guard:** Added scripts/ci/check-architecture-boundaries.mjs and npm run check:architecture. The Node CI matrix now checks Domain/Application source for imports from framework, database, broker, cloud and Infrastructure layers. Updated contributor standards and the local quick-start command.
-- **Documentation alignment:** Updated the architecture/domain model to include parts inventory and explicitly explain why PostgreSQL-specific SQL belongs in Infrastructure. Updated the roadmap to record the new dependency-boundary gate.
-- **Changed paths:** scripts/ci/check-architecture-boundaries.mjs; package.json; .github/workflows/ci.yml; apps/services/field-operations/migrations/006_create_parts_inventory.sql; apps/services/field-operations/src/infrastructure/postgres-parts-inventory-repository.integration.spec.ts; README.md; docs/development-standards.md; docs/wiki/testing-and-quality.md; docs/wiki/architecture-and-domain-model.md; docs/roadmap.md; and this log.
-- **Tests authored vs executed:** Added a real PostgreSQL regression check for the domain/database quantity ceiling and a CI architecture-boundary check. No local command, formatter, build, unit test, database test or container command was executed in this session; edits were made through the GitHub integration. The preceding workflow #52355727711 ran all existing configured checks successfully on the prior head only. The new exact-head run must validate the new migration assertion, script, and workflow step.
-- **Daily slot evidence:** Morning and midday implementation is documented in the earlier 28 December entries and commits. This review does not reassign individual commits to slots beyond the recorded evidence. Evening made the architecture/correctness review and changes recorded here; no PR merge was performed.
-- **Security and architecture status:** No public Field Operations API or authenticated inbound adapter exists. Tenant IDs remain trusted-context inputs to internal use cases; forced RLS and the custom tenant setting remain defense in depth, not caller authentication. Membership and resource-owner authorization are still release gates. No second database provider, alternate adapter, public login/session, or production deployment is claimed.
-- **Handoff:** After the new exact-head CI settles, review any failures and keep PR #47 unmerged until the shared review and merge rules are satisfied. The next product increment is field execution (parts used/returned, labour, checklists and completion evidence) within the same Field Operations bounded context, while preserving the no-public-tenant-data gate.
+- **Shared PR:** PR [#47](https://github.com/Saurabh11Sharma/saas-platform-backend/pull/47)
+  was merged as 530c64f27b7c976eb0348bc59e1eaa43b0b5a3bc. This review is tracked in the
+  sole open PR [#48](https://github.com/Saurabh11Sharma/saas-platform-backend/pull/48),
+  branch saurabh/saas-platform-2026-12-28-review.
+- **Main validation:** Post-merge workflow
+  [#52356125099](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52356125099)
+  passed all three required jobs on main commit 530c64f27b7c976eb0348bc59e1eaa43b0b5a3bc:
+  Node 22.12.0, Node 26 and Docker Compose build/runtime.
+- **Architecture audit:** Reviewed ADR-0004, development standards, README, roadmap, Field
+  Operations guide, domain/application models and ports, PostgreSQL adapters, migration 006,
+  integration tests and current PR diff. In the inspected Identity and Field Operations examples,
+  domain/application code does not import PostgreSQL drivers, SQL types, NestJS or provider SDKs.
+  SQL and PostgreSQL transaction/locking details are confined to service-owned infrastructure
+  adapters and migrations. This is consistent with Hexagonal Architecture; removing SQL from the
+  adapter would weaken rather than improve the boundary. PostgreSQL is the current implementation;
+  a second database adapter is not claimed to exist.
+- **Correctness finding:** The inventory domain rejects balances above 999999999.999, but migration
+  006 previously enforced only non-negative quantities and reserved <= on_hand. PostgreSQL
+  numeric(14,3) can store values above the domain limit. PR #48 adds the matching database upper
+  bound and a real PostgreSQL regression assertion for an over-limit balance update.
+- **Architecture guard:** PR #48 adds scripts/ci/check-architecture-boundaries.mjs and
+  npm run check:architecture. The Node CI matrix now checks Domain/Application source for imports
+  from framework, database, broker, cloud and Infrastructure layers.
+- **Documentation:** Updated the architecture/domain model to include parts inventory and explain
+  why PostgreSQL-specific SQL belongs in Infrastructure. Updated contributor standards, testing
+  guidance, README, roadmap and this log.
+- **Changed paths:** scripts/ci/check-architecture-boundaries.mjs; package.json;
+  .github/workflows/ci.yml; apps/services/field-operations/migrations/006_create_parts_inventory.sql;
+  apps/services/field-operations/src/infrastructure/postgres-parts-inventory-repository.integration.spec.ts;
+  README.md; docs/development-standards.md; docs/wiki/testing-and-quality.md;
+  docs/wiki/architecture-and-domain-model.md; docs/roadmap.md; and docs/progress/daily-log.md.
+- **Tests authored vs executed:** Added a real PostgreSQL regression check for the domain/database
+  quantity ceiling and a CI architecture-boundary check. No local command, formatter, build, unit
+  test, database test or container command was executed in this session. Exact-head workflow
+  [#52356461438](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52356461438)
+  on 86bec30e6c2eea24cb390913a10961789ab2c7b7 passed the architecture-boundary step on both Node
+  versions and the Field Operations integration tests, but both Node jobs failed the formatting
+  step for the new script and this log. Docker Compose build/runtime passed. This follow-up corrects
+  those formatting issues; a fresh exact-head run is required.
+- **Daily slot evidence:** Earlier 28 December entries document the morning and midday implementation
+  handoffs and PRs #45/#46. This review does not reassign commits beyond the recorded evidence.
+  Evening completed the architecture/correctness review and opened PR #48; no merge was performed.
+- **Security status:** No public Field Operations API or authenticated inbound adapter exists.
+  Tenant IDs remain trusted-context inputs to internal use cases; forced RLS and the custom tenant
+  setting are defense in depth, not caller authentication. Membership and resource-owner
+  authorization remain release gates. No second database provider, public login/session or
+  production deployment is claimed.
+- **Handoff:** Finish exact-head CI for PR #48, fix any remaining root causes, and leave it open
+  for the next eligible morning review. The next product increment is field execution (parts
+  used/returned, labour, checklists and completion evidence) within the same Field Operations
+  bounded context, while preserving the no-public-tenant-data gate.
 

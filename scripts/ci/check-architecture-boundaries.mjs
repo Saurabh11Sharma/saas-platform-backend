@@ -2,13 +2,31 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const roots = ['packages', 'apps/services'];
-const forbiddenExact = new Set(['postgres', 'pg', 'typeorm', 'prisma', 'drizzle-orm', 'sequelize', 'amqplib', 'aws-sdk', 'ioredis', 'redis', 'mongodb', 'mongoose']);
+const forbiddenExact = new Set([
+  'postgres',
+  'pg',
+  'typeorm',
+  'prisma',
+  'drizzle-orm',
+  'sequelize',
+  'amqplib',
+  'aws-sdk',
+  'ioredis',
+  'redis',
+  'mongodb',
+  'mongoose',
+]);
 const forbiddenPrefixes = ['@nestjs/', '@prisma/', '@aws-sdk/'];
-const forbiddenLayerPath = /(?:^|\/)(?:infrastructure|interfaces?|presentation|transport)(?:\/|$)/;
-const importPattern = /\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)['"]([^'"]+)['"]/g;
+const forbiddenLayerPath =
+  /(?:^|\/)(?:infrastructure|interfaces?|presentation|transport)(?:\/|$)/;
+const importPattern =
+  /\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)['"]([^'"]+)['"]/g;
 
 function isForbiddenModule(specifier) {
-  return forbiddenExact.has(specifier) || forbiddenPrefixes.some((prefix) => specifier.startsWith(prefix));
+  return (
+    forbiddenExact.has(specifier) ||
+    forbiddenPrefixes.some((prefix) => specifier.startsWith(prefix))
+  );
 }
 
 async function visit(directory, files = []) {
@@ -16,14 +34,25 @@ async function visit(directory, files = []) {
   try {
     entries = await readdir(directory, { withFileTypes: true });
   } catch (error) {
-    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') return files;
+    if (
+      error &&
+      typeof error === 'object' &&
+      'code' in error &&
+      error.code === 'ENOENT'
+    ) {
+      return files;
+    }
     throw error;
   }
+
   for (const entry of entries) {
     if (entry.name === 'node_modules' || entry.name === 'dist') continue;
     const absolute = path.join(directory, entry.name);
-    if (entry.isDirectory()) await visit(absolute, files);
-    else if (/\.(?:[cm]?tsx?|jsx?)$/.test(entry.name)) files.push(absolute);
+    if (entry.isDirectory()) {
+      await visit(absolute, files);
+    } else if (/\.(?:[cm]?tsx?|jsx?)$/.test(entry.name)) {
+      files.push(absolute);
+    }
   }
   return files;
 }
@@ -36,15 +65,23 @@ for (const root of roots) {
     const source = await readFile(file, 'utf8');
     for (const match of source.matchAll(importPattern)) {
       const specifier = match[1];
-      if (isForbiddenModule(specifier) || (specifier.startsWith('.') && forbiddenLayerPath.test(specifier))) {
-        violations.push(normalized + ': forbidden dependency "' + specifier + '"');
+      if (
+        isForbiddenModule(specifier) ||
+        (specifier.startsWith('.') && forbiddenLayerPath.test(specifier))
+      ) {
+        violations.push(
+          normalized + ': forbidden dependency "' + specifier + '"',
+        );
       }
     }
   }
 }
-if (violations.length) {
+
+if (violations.length > 0) {
   console.error('Domain/Application dependency boundary violations:');
-  for (const violation of violations) console.error('- ' + violation);
+  for (const violation of violations) {
+    console.error('- ' + violation);
+  }
   process.exitCode = 1;
 } else {
   console.log('Domain/Application dependency boundaries are clear.');
