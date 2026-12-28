@@ -6,6 +6,7 @@ import {
   ConfiguredSlaPolicy,
   ServiceRequest,
   TechnicianUseCases,
+  WorkOrderAssignment,
   WorkOrderAssignmentUseCases,
   WorkOrderUseCases,
 } from '@saas/field-operations-domain';
@@ -32,8 +33,8 @@ it('persists qualification-aware assignments, prevents schedule overlap and reta
   const customerId = randomUUID();
   const siteId = randomUUID();
   const technicianId = randomUUID();
-  const requestIds = [randomUUID(), randomUUID()];
-  const workOrderIds = [randomUUID(), randomUUID()];
+  const requestIds = [randomUUID(), randomUUID(), randomUUID()];
+  const workOrderIds = [randomUUID(), randomUUID(), randomUUID()];
   const assignmentIds = [randomUUID(), randomUUID(), randomUUID()];
   const now = new Date('2026-12-28T08:00:00Z');
   const orderIds = [...workOrderIds];
@@ -93,6 +94,11 @@ it('persists qualification-aware assignments, prevents schedule overlap and reta
     const secondOrder = await workOrderCases.createFromServiceRequest(tenantId, requestIds[1], [
       'HVAC-L2',
     ]);
+    const qualificationOrder = await workOrderCases.createFromServiceRequest(
+      tenantId,
+      requestIds[2],
+      ['ELECTRICAL-L1'],
+    );
     assert.deepEqual(firstOrder.requiredQualifications, ['HVAC-L2']);
 
     await new TechnicianUseCases(
@@ -163,6 +169,67 @@ it('persists qualification-aware assignments, prevents schedule overlap and reta
     assert.equal(adjacent.status, 'active');
     assert.equal(await assignments.findById(randomUUID(), winner.id), null);
     assert.equal((await assignmentCases.history(tenantId, winnerOrder.id)).length, 1);
+
+    const outsideAvailability = WorkOrderAssignment.create({
+      id: randomUUID(),
+      tenantId,
+      workOrderId: firstOrder.id,
+      technicianId,
+      scheduledStartAt: new Date('2026-12-29T07:00:00Z'),
+      scheduledEndAt: new Date('2026-12-29T08:00:00Z'),
+      createdAt: now,
+    });
+    await assert.rejects(
+      assignments.create(outsideAvailability),
+      /scheduled window is outside technician availability/,
+    );
+
+    const missingQualification = WorkOrderAssignment.create({
+      id: randomUUID(),
+      tenantId,
+      workOrderId: qualificationOrder.id,
+      technicianId,
+      scheduledStartAt: new Date('2026-12-29T09:00:00Z'),
+      scheduledEndAt: new Date('2026-12-29T10:00:00Z'),
+      createdAt: now,
+    });
+    await assert.rejects(
+      assignments.create(missingQualification),
+      /technician does not hold all required qualifications/,
+    );
+
+    const currentSecondOrder = await orders.findById(tenantId, secondOrder.id);
+    assert.ok(currentSecondOrder);
+    currentSecondOrder.start();
+    assert.equal(await orders.transition(currentSecondOrder, 'open', currentSecondOrder.version), true);
+    const closedWorkOrder = WorkOrderAssignment.create({
+      id: randomUUID(),
+      tenantId,
+      workOrderId: secondOrder.id,
+      technicianId,
+      scheduledStartAt: new Date('2026-12-29T11:00:00Z'),
+      scheduledEndAt: new Date('2026-12-29T12:00:00Z'),
+      createdAt: now,
+    });
+    await assert.rejects(assignments.create(closedWorkOrder), /only open work orders can be assigned/);
+
+    const currentTechnician = await technicians.findById(tenantId, technicianId);
+    assert.ok(currentTechnician);
+    currentTechnician.deactivate();
+    assert.equal(
+      await technicians.save(currentTechnician, currentTechnician.version),
+      true,
+    );
+    const inactiveTechnician = WorkOrderAssignment.create({
+      id: randomUUID(),
+      tenantId,
+      workOrderId: qualificationOrder.id,
+      technicianId,
+      scheduledStartAt: new Date('2026-12-29T11:00:00Z'),
+      scheduledEndAt: new Date('2026-12-29T12:00:00Z'),
+      createdAt: now,
+    });
+    await assert.rejects(assignments.create(inactiveTechnician), /technician is not active/);
   } finally {
     await sql.begin(async (tx) => {
       await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [tenantId]);
