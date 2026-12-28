@@ -201,7 +201,10 @@ it('persists qualification-aware assignments, prevents schedule overlap and reta
     const currentSecondOrder = await orders.findById(tenantId, secondOrder.id);
     assert.ok(currentSecondOrder);
     currentSecondOrder.start();
-    assert.equal(await orders.transition(currentSecondOrder, 'open', currentSecondOrder.version), true);
+    assert.equal(
+      await orders.transition(currentSecondOrder, 'open', currentSecondOrder.version),
+      true,
+    );
     const closedWorkOrder = WorkOrderAssignment.create({
       id: randomUUID(),
       tenantId,
@@ -211,7 +214,10 @@ it('persists qualification-aware assignments, prevents schedule overlap and reta
       scheduledEndAt: new Date('2026-12-29T12:00:00Z'),
       createdAt: now,
     });
-    await assert.rejects(assignments.create(closedWorkOrder), /only open work orders can be assigned/);
+    await assert.rejects(
+      assignments.create(closedWorkOrder),
+      /only open work orders can be assigned/,
+    );
 
     const currentTechnician = await technicians.findById(tenantId, technicianId);
     assert.ok(currentTechnician);
