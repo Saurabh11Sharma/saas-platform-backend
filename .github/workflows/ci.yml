@@ -70,11 +70,6 @@ jobs:
       - name: Verify Field Operations migration and tenant isolation
         run: bash scripts/ci/smoke-postgres-field-operations.sh
 
-      - name: Capture formatting differences for Field Operations documentation
-        run: |
-          npx prettier --write docs/field-operations/README.md docs/progress/daily-log.md docs/roadmap.md docs/wiki/product-and-requirements.md docs/wiki/README.md packages/field-operations-domain/src/domain/technician.ts
-          git diff --no-ext-diff --color=never -- docs/field-operations/README.md docs/progress/daily-log.md docs/roadmap.md docs/wiki/product-and-requirements.md docs/wiki/README.md packages/field-operations-domain/src/domain/technician.ts
-
       - name: Check formatting
         run: npm run format:check
 

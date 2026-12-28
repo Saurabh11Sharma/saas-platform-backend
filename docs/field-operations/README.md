@@ -11,12 +11,12 @@ exists in that branch; it does not claim the PR is merged or publicly usable.
 
 ## Implemented in the current PR
 
-| Capability | Persisted behaviour |
-| --- | --- |
-| Customer/Site/Asset Registry | Tenant-scoped create/find/list workflows and same-tenant parent constraints |
-| Service Requests | Submission, triage, priority, cancellation and tenant-scoped listing |
-| Work Orders | One-per-request atomic handoff, SLA deadline snapshots, start/complete/cancel lifecycle |
-| Technicians | Profile, normalized email, qualification codes, declared availability and deactivation |
+| Capability                   | Persisted behaviour                                                                     |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| Customer/Site/Asset Registry | Tenant-scoped create/find/list workflows and same-tenant parent constraints             |
+| Service Requests             | Submission, triage, priority, cancellation and tenant-scoped listing                    |
+| Work Orders                  | One-per-request atomic handoff, SLA deadline snapshots, start/complete/cancel lifecycle |
+| Technicians                  | Profile, normalized email, qualification codes, declared availability and deactivation  |
 
 Domain and application code is framework-independent in `packages/field-operations-domain`.
 The PostgreSQL adapter, migrations and integration tests live in

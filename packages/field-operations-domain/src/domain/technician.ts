@@ -55,9 +55,7 @@ function validateWindows(windows: AvailabilityWindow[]): AvailabilityWindow[] {
       'A technician cannot have more than 500 availability windows',
     );
   }
-  const sorted = windows
-    .map(copyWindow)
-    .sort((a, b) => a.startAt.getTime() - b.startAt.getTime());
+  const sorted = windows.map(copyWindow).sort((a, b) => a.startAt.getTime() - b.startAt.getTime());
   for (let index = 0; index < sorted.length; index += 1) {
     const current = sorted[index];
     if (
