@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { after, it } from 'node:test';
+import postgres = require('postgres');
+import { ConfiguredSlaPolicy, ServiceRequest, TechnicianUseCases, WorkOrderAssignmentUseCases, WorkOrderUseCases } from '@saas/field-operations-domain';
+import { createFieldOperationsPostgresClient } from './postgres-client';
+import { PostgresRegistryRepository } from './postgres-registry-repository';
+import { PostgresServiceRequestRepository } from './postgres-service-request-repository';
+import { PostgresWorkOrderRepository } from './postgres-work-order-repository';
+import { PostgresTechnicianRepository } from './postgres-technician-repository';
+import { PostgresWorkOrderAssignmentRepository } from './postgres-work-order-assignment-repository';
+const sql:postgres.Sql=createFieldOperationsPostgresClient();
+const registry=new PostgresRegistryRepository(sql), requests=new PostgresServiceRequestRepository(sql), orders=new PostgresWorkOrderRepository(sql), technicians=new PostgresTechnicianRepository(sql), assignments=new PostgresWorkOrderAssignmentRepository(sql);
+after(async()=>{await sql.end({timeout:5});});
+it('persists qualification-aware assignments, prevents schedule overlap and retains release history',async()=>{
+ const tenantId=randomUUID(),customerId=randomUUID(),siteId=randomUUID(),technicianId=randomUUID();
+ const requestIds=[randomUUID(),randomUUID()],workOrderIds=[randomUUID(),randomUUID()],assignmentIds=[randomUUID(),randomUUID()];
+ const now=new Date('2026-12-28T08:00:00Z'),orderIds=[...workOrderIds],assignmentIdQueue=[...assignmentIds];
+ const sla=new ConfiguredSlaPolicy({low:{responseMinutes:60,resolutionMinutes:480},normal:{responseMinutes:60,resolutionMinutes:480},high:{responseMinutes:60,resolutionMinutes:480},urgent:{responseMinutes:30,resolutionMinutes:240}});
+ try{
+  await registry.createCustomer(tenantId,{id:customerId,tenantId,name:'Assignment customer',createdAt:now});
+  await registry.createSite(tenantId,{id:siteId,tenantId,customerId,name:'Plant',addressLine1:'1 Industrial Way',city:'Pune',postalCode:'411001',createdAt:now});
+  for(const id of requestIds){const req=ServiceRequest.submit({id,tenantId,customerId,siteId,title:'Cooling repair',description:'Repair the cooling system',createdAt:now});await requests.create(req);const current=await requests.findById(tenantId,id);assert.ok(current);current.triage('high','Production impact confirmed');assert.equal(await requests.transition(current,'submitted',current.version),true);}
+  const workOrderCases=new WorkOrderUseCases(requests,orders,{generate:()=>orderIds.shift()!},{now:()=>new Date('2026-12-28T09:00:00Z')},sla);
+  const firstOrder=await workOrderCases.createFromServiceRequest(tenantId,requestIds[0],['HVAC-L2']),secondOrder=await workOrderCases.createFromServiceRequest(tenantId,requestIds[1],['HVAC-L2']);
+  assert.deepEqual(firstOrder.requiredQualifications,['HVAC-L2']);
+  await new TechnicianUseCases(technicians,{generate:()=>technicianId},{now:()=>now}).register({tenantId,name:'Alex Technician',email:'alex-assignment@example.com',qualifications:['HVAC-L2'],availability:[{startAt:new Date('2026-12-29T08:00:00Z'),endAt:new Date('2026-12-29T12:00:00Z')}]});
+  const assignmentCases=new WorkOrderAssignmentUseCases(orders,technicians,assignments,{generate:()=>assignmentIdQueue.shift()!},{now:()=>new Date('2026-12-28T10:00:00Z')});
+  const first=await assignmentCases.assign({tenantId,workOrderId:firstOrder.id,technicianId,scheduledStartAt:new Date('2026-12-29T09:00:00Z'),scheduledEndAt:new Date('2026-12-29T10:00:00Z')});
+  await assert.rejects(assignmentCases.assign({tenantId,workOrderId:secondOrder.id,technicianId,scheduledStartAt:new Date('2026-12-29T09:30:00Z'),scheduledEndAt:new Date('2026-12-29T10:30:00Z')}),/overlap|conflict/i);
+  const second=await assignmentCases.assign({tenantId,workOrderId:secondOrder.id,technicianId,scheduledStartAt:new Date('2026-12-29T10:00:00Z'),scheduledEndAt:new Date('2026-12-29T11:00:00Z')});
+  assert.equal(second.status,'active');assert.equal(await assignments.findById(randomUUID(),first.id),null);
+  const released=await assignmentCases.release(tenantId,first.id,'Customer requested a new time');assert.equal(released.status,'released');assert.equal((await assignmentCases.history(tenantId,firstOrder.id)).length,1);
+ }finally{
+  await sql.begin(async tx=>{await tx.unsafe("SELECT set_config('app.tenant_id',$1,true)",[tenantId]);await tx.unsafe('DELETE FROM field_operations.work_order_assignments WHERE tenant_id=$1',[tenantId]);await tx.unsafe('DELETE FROM field_operations.work_orders WHERE tenant_id=$1',[tenantId]);await tx.unsafe('DELETE FROM field_operations.technicians WHERE tenant_id=$1',[tenantId]);await tx.unsafe('DELETE FROM field_operations.service_requests WHERE tenant_id=$1',[tenantId]);await tx.unsafe('DELETE FROM field_operations.sites WHERE tenant_id=$1',[tenantId]);await tx.unsafe('DELETE FROM field_operations.customers WHERE tenant_id=$1',[tenantId]);});
+ }
+});
