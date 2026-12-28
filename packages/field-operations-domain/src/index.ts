@@ -17,3 +17,6 @@ export * from './application/parts-inventory-use-cases';
 export * from './domain/field-execution';
 export * from './application/ports/field-execution-repository';
 export * from './application/field-execution-use-cases';
+export * from './domain/field-execution';
+export * from './application/ports/field-execution-repository';
+export * from './application/field-execution-use-cases';
