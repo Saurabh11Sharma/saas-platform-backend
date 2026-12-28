@@ -76,5 +76,5 @@ FIELD_OPERATIONS_DB_SSL=false \
     apps/services/field-operations/dist/infrastructure/postgres-service-request-repository.integration.spec.js \
     apps/services/field-operations/dist/infrastructure/postgres-work-order-repository.integration.spec.js \
     apps/services/field-operations/dist/infrastructure/postgres-technician-repository.integration.spec.js \
-    apps/services/field-operations/dist/infrastructure/postgres-work-order-assignment-repository.integration.spec.js
+    apps/services/field-operations/dist/infrastructure/postgres-work-order-assignment-repository.integration.spec.js \
     apps/services/field-operations/dist/infrastructure/postgres-parts-inventory-repository.integration.spec.js
