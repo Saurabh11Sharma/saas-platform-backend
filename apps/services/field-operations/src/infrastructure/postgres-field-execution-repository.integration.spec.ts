@@ -239,6 +239,13 @@ it('records checklist, labour and evidence, handles rework, verifies completion 
     'Repeat pressure test and record the final reading',
   );
   assert.equal(rework.decision, 'rework');
+  const directCompletion = await orders.findById(tenantId, workOrder.id);
+  assert.ok(directCompletion);
+  directCompletion.complete(new Date('2026-12-28T12:05:00Z'));
+  await assert.rejects(
+    orders.transition(directCompletion, 'in_progress', directCompletion.version),
+    /latest verification to be approved/,
+  );
   const reopened = await execution.checklist(tenantId, workOrder.id, 'SAFETY-01');
   assert.equal(reopened.status, 'open');
   assert.equal(reopened.items[0].result, 'pass');
