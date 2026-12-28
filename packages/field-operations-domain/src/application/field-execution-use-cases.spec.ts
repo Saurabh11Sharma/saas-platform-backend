@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import {
   AssetServiceHistoryEntry,
-  FieldExecutionConflictError,
+  FieldExecutionValidationError,
   FieldExecutionNotFoundError,
   FieldExecutionReadinessError,
   FieldExecutionRepository,
@@ -66,7 +66,11 @@ function fixture() {
     recordRework: async (verification) => {
       verifications.push(verification);
       for (const checklist of checklists.values()) {
-        if (checklist.status === 'submitted') checklist.reopenForRework();
+        if (checklist.status === 'submitted') {
+          const expectedVersion = checklist.version;
+          checklist.reopenForRework();
+          checklist.advanceVersion(expectedVersion);
+        }
       }
       return true;
     },
@@ -164,11 +168,8 @@ it('runs versioned checklists, records rework and completes only after a final a
   await test.useCases.answerChecklistItem(tenantId, workOrderId, 'SAFETY-01', 'POWER', 'pass');
   await assert.rejects(
     test.useCases.submitChecklist(tenantId, workOrderId, 'SAFETY-01'),
-    FieldExecutionReadinessError,
-  ).catch((error) => {
-    if (error instanceof FieldExecutionReadinessError) return;
-    assert.ok(error);
-  });
+    FieldExecutionValidationError,
+  );
   await test.useCases.answerChecklistItem(
     tenantId,
     workOrderId,
