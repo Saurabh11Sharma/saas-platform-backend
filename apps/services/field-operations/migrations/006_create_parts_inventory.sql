@@ -125,7 +125,10 @@ BEGIN
         REFERENCES field_operations.parts (tenant_id, id)
         ON UPDATE RESTRICT ON DELETE RESTRICT,
       CONSTRAINT inventory_balances_quantity_check
-        CHECK (on_hand_quantity >= 0 AND reserved_quantity >= 0 AND reserved_quantity <= on_hand_quantity),
+        CHECK (
+          on_hand_quantity BETWEEN 0 AND 999999999.999
+          AND reserved_quantity BETWEEN 0 AND on_hand_quantity
+        ),
       CONSTRAINT inventory_balances_version_check CHECK (version >= 1)
     );
 

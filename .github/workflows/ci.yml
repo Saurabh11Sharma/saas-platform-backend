@@ -49,6 +49,9 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Verify domain and application dependency boundaries
+        run: npm run check:architecture
+
       - name: Type-check all configured workspaces
         run: npm run typecheck
 
