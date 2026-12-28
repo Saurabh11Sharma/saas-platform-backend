@@ -1,8 +1,4 @@
-import {
-  AvailabilityWindow,
-  Technician,
-  TechnicianRepository,
-} from '../domain/technician';
+import { AvailabilityWindow, Technician } from '../domain/technician';
 import { Clock } from './ports/clock';
 import { IdGenerator } from './ports/id-generator';
 
