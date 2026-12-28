@@ -198,7 +198,9 @@ function fixture(status: 'open' | 'in_progress' | 'completed' | 'cancelled' = 'o
   };
 }
 
-it('receives, reserves, releases and consumes stock with a movement for every balance change', async () => {
+it(
+  'receives, reserves, releases and consumes stock with a movement for every balance change',
+  async () => {
   const test = fixture();
   const received = await test.useCases.receiveStock({
     tenantId,
@@ -241,7 +243,8 @@ it('receives, reserves, releases and consumes stock with a movement for every ba
     test.movements().map((movement) => movement.type),
     ['receipt', 'reservation', 'release', 'reservation', 'consumption'],
   );
-});
+  },
+);
 
 it('rejects insufficient stock before recording a reservation', async () => {
   const test = fixture();
@@ -278,7 +281,9 @@ it('does not allow parts to be reserved for completed or cancelled Work Orders',
   }
 });
 
-it('supports audited positive and negative stock adjustments without consuming reserved stock', async () => {
+it(
+  'supports audited positive and negative stock adjustments without consuming reserved stock',
+  async () => {
   const test = fixture();
   await test.useCases.receiveStock({ tenantId, partId, locationId, quantity: 10 });
   const adjusted = await test.useCases.adjustStock({
@@ -308,4 +313,5 @@ it('supports audited positive and negative stock adjustments without consuming r
   );
   assert.equal(test.balance().onHand, 8);
   assert.equal(test.balance().reserved, 6);
-});
+  },
+);
