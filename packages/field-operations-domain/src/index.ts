@@ -11,3 +11,6 @@ export * from './application/ports/id-generator';
 export * from './application/ports/registry-repository';
 export * from './domain/work-order-assignment';
 export * from './application/work-order-assignment-use-cases';
+export * from './domain/parts-inventory';
+export * from './application/ports/parts-inventory-repository';
+export * from './application/parts-inventory-use-cases';

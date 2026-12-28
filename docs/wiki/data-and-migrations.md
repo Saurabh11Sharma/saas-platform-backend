@@ -51,6 +51,7 @@ Migrations are applied in order:
 3. `003_create_work_orders` — SLA snapshots, lifecycle state and unique request handoff.
 4. `004_create_technicians` — technician profiles, qualifications and declared availability.
 5. `005_create_work_order_assignments` — required Work Order qualifications and tenant-scoped assignment history.
+6. `006_create_parts_inventory` — tenant-scoped parts, stock locations, inventory balances, Work Order reservations and append-only stock movement ledger.
 
 All tenant-owned tables use forced row-level security and tenant-aware keys. Runtime repository
 operations use a transaction-local `app.tenant_id` setting, parameterized SQL, explicit tenant
@@ -60,6 +61,18 @@ transaction-scoped advisory lock per tenant/technician, followed by a separate o
 insert; this makes concurrent reservations serialize under READ COMMITTED. A database trigger
 provides an additional overlap check, and a partial unique index allows only one active assignment
 per Work Order. Release changes status and records reason/time; history is retained.
+
+Migration 006 adds fixed-precision (three decimal place) inventory balances with the invariant
+`0 <= reserved_quantity <= on_hand_quantity`. Receipts and positive/negative adjustments update
+the balance and append a stock movement in one transaction; negative adjustments cannot reduce
+on-hand stock below reserved stock. Reservation transactions lock the Work Order and balance rows,
+validate available stock, then update the balance, insert the reservation and append the movement
+atomically. This serializes concurrent reservations for the same part/location so stock cannot be
+oversold. Release and consumption use optimistic reservation versions and atomically update the
+reservation, balance and movement ledger. A database trigger rejects updates/deletes to movement
+history and prevents a Work Order from completing or cancelling while any reservation remains
+active. Real PostgreSQL integration coverage races reservations, verifies release/consume balances,
+checks the Work Order close guard and proves the movement ledger is append-only.
 
 The runtime role can set its own PostgreSQL custom tenant setting. Therefore, this RLS policy is
 defense in depth, not proof of caller identity or authorization. A future inbound adapter must
