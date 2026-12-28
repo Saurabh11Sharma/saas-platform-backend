@@ -104,10 +104,13 @@ it('creates work orders atomically from triaged requests and applies SLA targets
     const started = await useCases.start(tenantId, workOrderId);
     assert.equal(started.status, 'in_progress');
     assert.equal(started.version, 2);
-    const completed = await useCases.complete(tenantId, workOrderId);
-    assert.equal(completed.status, 'completed');
-    assert.equal(completed.version, 3);
-    assert.equal(completed.completedAt?.toISOString(), '2026-12-28T11:00:00.000Z');
+    await assert.rejects(
+      useCases.complete(tenantId, workOrderId),
+      /Work Order completion requires an approved verification/,
+    );
+    const remainsInProgress = await useCases.find(tenantId, workOrderId);
+    assert.equal(remainsInProgress.status, 'in_progress');
+    assert.equal(remainsInProgress.version, 2);
 
     await assert.rejects(useCases.createFromServiceRequest(tenantId, requestId));
     assert.equal((await useCases.list(tenantId)).length, 1);
