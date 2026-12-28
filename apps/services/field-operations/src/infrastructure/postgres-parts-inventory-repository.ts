@@ -489,7 +489,11 @@ export class PostgresPartsInventoryRepository implements PartsInventoryRepositor
          WHERE tenant_id = $1 AND id = $2::uuid FOR UPDATE`,
         [scope, reservation.id],
       );
-      if (!current[0] || current[0].status !== 'reserved' || current[0].version !== expectedVersion) {
+      if (
+        !current[0] ||
+        current[0].status !== 'reserved' ||
+        current[0].version !== expectedVersion
+      ) {
         return false;
       }
       const updated = await tx.unsafe<{ id: string }[]>(
@@ -498,7 +502,13 @@ export class PostgresPartsInventoryRepository implements PartsInventoryRepositor
              version = version + 1, updated_at = transaction_timestamp()
          WHERE tenant_id = $3 AND id = $4::uuid AND status = 'reserved' AND version = $5
          RETURNING id::text AS id`,
-        [reservation.releasedAt ?? null, reservation.releaseReason ?? null, scope, reservation.id, expectedVersion],
+        [
+          reservation.releasedAt ?? null,
+          reservation.releaseReason ?? null,
+          scope,
+          reservation.id,
+          expectedVersion,
+        ],
       );
       if (updated.length !== 1) {
         return false;
