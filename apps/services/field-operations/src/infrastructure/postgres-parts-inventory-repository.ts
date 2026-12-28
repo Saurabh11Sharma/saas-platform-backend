@@ -545,7 +545,11 @@ export class PostgresPartsInventoryRepository implements PartsInventoryRepositor
          WHERE tenant_id = $1 AND id = $2::uuid FOR UPDATE`,
         [scope, reservation.id],
       );
-      if (!current[0] || current[0].status !== 'reserved' || current[0].version !== expectedVersion) {
+      if (
+        !current[0] ||
+        current[0].status !== 'reserved' ||
+        current[0].version !== expectedVersion
+      ) {
         return false;
       }
       const updated = await tx.unsafe<{ id: string }[]>(
