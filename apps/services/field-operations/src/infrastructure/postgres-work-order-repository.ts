@@ -71,7 +71,11 @@ export class PostgresWorkOrderRepository implements WorkOrderRepository {
       request.id !== workOrder.serviceRequestId ||
       request.customerId !== workOrder.customerId ||
       request.siteId !== workOrder.siteId ||
-      request.assetId !== workOrder.assetId
+      request.assetId !== workOrder.assetId ||
+      request.title !== workOrder.title ||
+      request.description !== workOrder.description ||
+      request.priority !== workOrder.priority ||
+      workOrder.createdAt.getTime() < request.createdAt.getTime()
     ) {
       throw new Error('Work order must preserve its source service request relationships');
     }

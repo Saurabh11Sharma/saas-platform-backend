@@ -104,6 +104,12 @@ export class WorkOrder {
     if (this.currentStatus === 'completed' && this.currentCompletedAt === undefined) {
       throw new WorkOrderValidationError('Completed work orders require a completion date');
     }
+    if (
+      this.currentCompletedAt !== undefined &&
+      this.currentCompletedAt.getTime() < this.createdAt.getTime()
+    ) {
+      throw new WorkOrderValidationError('Completed date cannot be before work order creation');
+    }
     if (this.currentStatus !== 'completed' && this.currentCompletedAt !== undefined) {
       throw new WorkOrderValidationError('Only completed work orders can have a completion date');
     }
@@ -148,10 +154,11 @@ export class WorkOrder {
     if (this.currentStatus !== 'in_progress') {
       throw new WorkOrderValidationError('Only in-progress work orders can be completed');
     }
-    this.currentCompletedAt = validDate(completedAt, 'Completed date');
-    if (this.currentCompletedAt.getTime() < this.createdAt.getTime()) {
+    const normalizedCompletedAt = validDate(completedAt, 'Completed date');
+    if (normalizedCompletedAt.getTime() < this.createdAt.getTime()) {
       throw new WorkOrderValidationError('Completed date cannot be before work order creation');
     }
+    this.currentCompletedAt = normalizedCompletedAt;
     this.currentStatus = 'completed';
   }
 

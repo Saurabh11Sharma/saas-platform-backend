@@ -48,6 +48,17 @@ describe('WorkOrder aggregate', () => {
     assert.throws(() => workOrder.cancel('Not needed'), WorkOrderValidationError);
   });
 
+  it('keeps the aggregate unchanged when an invalid completion date is supplied', () => {
+    const workOrder = WorkOrder.create(base);
+    workOrder.start();
+    assert.throws(
+      () => workOrder.complete(new Date('2026-12-28T09:00:00.000Z')),
+      WorkOrderValidationError,
+    );
+    assert.equal(workOrder.status, 'in_progress');
+    assert.equal(workOrder.completedAt, undefined);
+  });
+
   it('supports cancellation before completion and rejects repeated cancellation', () => {
     const workOrder = WorkOrder.create(base);
     workOrder.cancel('Customer withdrew request');

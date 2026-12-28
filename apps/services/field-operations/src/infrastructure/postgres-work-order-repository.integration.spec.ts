@@ -110,6 +110,7 @@ it('creates work orders atomically from triaged requests and applies SLA targets
     assert.equal(completed.completedAt?.toISOString(), '2026-12-28T11:00:00.000Z');
 
     await assert.rejects(useCases.createFromServiceRequest(tenantId, requestId));
+    assert.equal((await useCases.list(tenantId)).length, 1);
   } finally {
     await sql.begin(async (tx) => {
       await tx.unsafe("SELECT set_config('app.tenant_id', $1, true)", [tenantId]);
