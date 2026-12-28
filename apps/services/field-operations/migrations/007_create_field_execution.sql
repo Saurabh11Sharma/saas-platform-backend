@@ -40,6 +40,25 @@ BEGIN
 END
 $function$;
 
+CREATE OR REPLACE FUNCTION field_operations.prevent_work_order_checklist_definition_change()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+  IF NEW.id IS DISTINCT FROM OLD.id
+     OR NEW.tenant_id IS DISTINCT FROM OLD.tenant_id
+     OR NEW.work_order_id IS DISTINCT FROM OLD.work_order_id
+     OR NEW.checklist_code IS DISTINCT FROM OLD.checklist_code
+     OR NEW.template_version IS DISTINCT FROM OLD.template_version
+     OR NEW.title IS DISTINCT FROM OLD.title
+     OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN
+    RAISE EXCEPTION 'Checklist template snapshot is immutable'
+      USING ERRCODE = '55000';
+  END IF;
+  RETURN NEW;
+END
+$function$;
+
 CREATE OR REPLACE FUNCTION field_operations.validate_work_order_checklist_submission()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -272,7 +291,7 @@ BEGIN
     WHERE verification.tenant_id = NEW.tenant_id
       AND verification.work_order_id = NEW.id
       AND verification.decision = 'approved'
-    ORDER BY verification.verified_at DESC, verification.id DESC
+    ORDER BY verification.verified_at DESC, verification.created_at DESC, verification.id DESC
     LIMIT 1;
 
     IF v_verification_id IS NULL THEN
@@ -520,6 +539,9 @@ BEGIN
     CREATE TRIGGER work_order_checklists_no_delete
       BEFORE DELETE ON field_operations.work_order_checklists
       FOR EACH ROW EXECUTE FUNCTION field_operations.prevent_checklist_definition_deletion();
+    CREATE TRIGGER work_order_checklist_definition_immutable
+      BEFORE UPDATE ON field_operations.work_order_checklists
+      FOR EACH ROW EXECUTE FUNCTION field_operations.prevent_work_order_checklist_definition_change();
     CREATE TRIGGER work_order_checklist_submission_validate
       BEFORE UPDATE OF status ON field_operations.work_order_checklists
       FOR EACH ROW EXECUTE FUNCTION field_operations.validate_work_order_checklist_submission();
