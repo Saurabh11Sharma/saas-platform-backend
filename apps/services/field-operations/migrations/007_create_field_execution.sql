@@ -275,7 +275,7 @@ BEGIN
         OR (result IN ('pass', 'fail', 'not_applicable') AND answered_at IS NOT NULL)
       ),
       CONSTRAINT work_order_checklist_items_explanation_check CHECK (
-        result NOT IN ('fail', 'not_applicable') OR length(btrim(notes)) BETWEEN 1 AND 2000
+        result NOT IN ('fail', 'not_applicable') OR (notes IS NOT NULL AND length(btrim(notes)) BETWEEN 1 AND 2000)
       )
     );
 
