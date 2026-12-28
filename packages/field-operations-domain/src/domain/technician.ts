@@ -51,9 +51,13 @@ function copyWindow(window: AvailabilityWindow): AvailabilityWindow {
 
 function validateWindows(windows: AvailabilityWindow[]): AvailabilityWindow[] {
   if (windows.length > 500) {
-    throw new TechnicianValidationError('A technician cannot have more than 500 availability windows');
+    throw new TechnicianValidationError(
+      'A technician cannot have more than 500 availability windows',
+    );
   }
-  const sorted = windows.map(copyWindow).sort((a, b) => a.startAt.getTime() - b.startAt.getTime());
+  const sorted = windows
+    .map(copyWindow)
+    .sort((a, b) => a.startAt.getTime() - b.startAt.getTime());
   for (let index = 0; index < sorted.length; index += 1) {
     const current = sorted[index];
     if (
@@ -99,7 +103,9 @@ export class Technician {
     if (!['active', 'inactive'].includes(this.currentStatus)) {
       throw new TechnicianValidationError('Technician status is invalid');
     }
-    this.currentQualifications = [...new Set((props.qualifications ?? []).map(qualificationCode))].sort();
+    this.currentQualifications = [
+      ...new Set((props.qualifications ?? []).map(qualificationCode)),
+    ].sort();
     this.currentAvailability = validateWindows(props.availability ?? []);
     this.currentVersion = props.version ?? 1;
     if (!Number.isInteger(this.currentVersion) || this.currentVersion < 1) {
@@ -163,8 +169,7 @@ export class Technician {
     }
     return this.currentAvailability.some(
       (window) =>
-        window.startAt.getTime() <= startAt.getTime() &&
-        window.endAt.getTime() >= endAt.getTime(),
+        window.startAt.getTime() <= startAt.getTime() && window.endAt.getTime() >= endAt.getTime(),
     );
   }
 

@@ -70,11 +70,6 @@ jobs:
       - name: Verify Field Operations migration and tenant isolation
         run: bash scripts/ci/smoke-postgres-field-operations.sh
 
-      - name: Capture Prettier output for Technician files
-        run: |
-          npx prettier --write packages/field-operations-domain/src/domain/technician.ts packages/field-operations-domain/src/domain/technician.spec.ts apps/services/field-operations/src/infrastructure/postgres-technician-repository.ts
-          git diff --no-ext-diff --color=never -- packages/field-operations-domain/src/domain/technician.ts packages/field-operations-domain/src/domain/technician.spec.ts apps/services/field-operations/src/infrastructure/postgres-technician-repository.ts
-
       - name: Check formatting
         run: npm run format:check
 

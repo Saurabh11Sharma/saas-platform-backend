@@ -24,7 +24,7 @@ New to the repository? Follow this sequence:
 6. **Verify changes:** [Testing and quality strategy](docs/wiki/testing-and-quality.md).
 7. **Find the next work:** [Delivery roadmap](docs/roadmap.md).
 
-The [Project Engineering Wiki](docs/wiki/README.md) is the handbook index. It links product management, architecture, coding, testing, security, data, APIs/events, operations, runbooks, environments, and delivery templates.
+The [Field Operations implementation guide](docs/field-operations/README.md) documents the current product slice, persistence model, boundaries, and next work. The [Project Engineering Wiki](docs/wiki/README.md) is the handbook index. It links product management, architecture, coding, testing, security, data, APIs/events, operations, runbooks, environments, and delivery templates.
 
 ## Technology independence
 
@@ -65,7 +65,7 @@ Dependencies point inward. Business rules do not import framework decorators, tr
 
 ## Current implementation
 
-The runnable baseline includes the API Gateway and Identity, Tenant, Project, and Billing service processes. Identity has a tested domain/application registration foundation, service-owned PostgreSQL persistence, and a concrete Argon2id password-hashing and verification adapter behind the application-owned `PasswordHasher` port. The adapter passed the Node 22.12.0 and Node 26 CI matrix and a real native hash/verify smoke test inside the Identity Bookworm runtime container. The active Field Operations increment adds framework-independent Customer, Site, and Asset domain/application workflows plus a dedicated PostgreSQL schema and repository integration tests. It is not yet a running service process and has no authenticated inbound adapter or public tenant-data API. Tenant, Project, and Billing remain health-only shells.
+The runnable baseline includes the API Gateway and Identity, Tenant, Project, and Billing service processes. Identity has a tested domain/application registration foundation, service-owned PostgreSQL persistence, and a concrete Argon2id password-hashing and verification adapter behind the application-owned `PasswordHasher` port. The adapter passed the Node 22.12.0 and Node 26 CI matrix and a real native hash/verify smoke test inside the Identity Bookworm runtime container. The active Field Operations increment now includes persisted Customer/Site/Asset registry, Service Requests, SLA-backed Work Orders, and technician profiles with qualifications and declared availability. The domain/application layer remains framework-independent; PostgreSQL adapters use a dedicated service-owned database, tenant-scoped transactions, forced RLS, tenant-aware constraints, and optimistic concurrency. It is still not a running service process and has no authenticated inbound adapter or public tenant-data API. Tenant, Project, and Billing remain health-only shells.
 
 Public registration and authentication flows, sessions/tokens, password recovery, compromised-password screening, rate limiting and abuse controls, most business workflows, application-level messaging, Web, Audit, Notification, full observability, infrastructure-as-code, and production deployment are not yet implemented. Do not infer feature completeness from a container, package, port, or design document.
 

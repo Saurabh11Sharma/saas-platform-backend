@@ -73,7 +73,10 @@ describe('Technician aggregate', () => {
     windows[0].startAt.setUTCFullYear(2030);
     const qualifications = technician.qualifications;
     qualifications.push('UNSAFE');
-    assert.equal(technician.availability[0].startAt.toISOString(), base.availability[0].startAt.toISOString());
+    assert.equal(
+      technician.availability[0].startAt.toISOString(),
+      base.availability[0].startAt.toISOString(),
+    );
     assert.deepEqual(technician.qualifications, ['HVAC-L2']);
   });
 

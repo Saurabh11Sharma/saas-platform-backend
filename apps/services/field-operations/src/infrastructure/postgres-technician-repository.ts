@@ -53,8 +53,7 @@ function mapTechnician(
   });
 }
 
-const technicianColumns =
-  'id::text AS id, tenant_id, name, email, status, version, created_at';
+const technicianColumns = 'id::text AS id, tenant_id, name, email, status, version, created_at';
 
 async function loadTechnician(
   tx: postgres.TransactionSql,
