@@ -2217,6 +2217,7 @@ the password-hashing and HTTP abuse-control requirements are also verified.
 - **Security boundary:** All inventory tables remain tenant-scoped and no public Field Operations API or authenticated inbound adapter is added. The database tenant setting/RLS remains defense in depth; do not expose tenant data until verified principal propagation, membership and resource-owner authorization are implemented and negatively tested.
 - **Post-merge CI:** Main push run [#52355380494](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52355380494) validates the merge on `main`.
 - **Handoff:** After parts inventory, implement field execution: parts-used/returned records, labour entries, checklists, completion evidence, verification and asset service history. Keep the work in the Field Operations bounded context.
+
 ## 2026-12-28 — Architecture conformance and inventory invariant review
 
 - **Shared PR:** PR [#47](https://github.com/Saurabh11Sharma/saas-platform-backend/pull/47)
@@ -2257,7 +2258,11 @@ the password-hashing and HTTP abuse-control requirements are also verified.
   on 86bec30e6c2eea24cb390913a10961789ab2c7b7 passed the architecture-boundary step on both Node
   versions and the Field Operations integration tests, but both Node jobs failed the formatting
   step for the new script and this log. Docker Compose build/runtime passed. This follow-up corrects
-  those formatting issues; a fresh exact-head run is required.
+  those formatting issues.
+- **Follow-up validation:** Exact-head workflow
+  [#52356844162](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52356844162)
+  on d418aedee9c4b0c70b936479d815290954e58d3b still failed formatting in the same two files.
+  This commit applies a second formatting correction; a new exact-head run must pass before merge.
 - **Daily slot evidence:** Earlier 28 December entries document the morning and midday implementation
   handoffs and PRs #45/#46. This review does not reassign commits beyond the recorded evidence.
   Evening completed the architecture/correctness review and opened PR #48; no merge was performed.

@@ -17,10 +17,8 @@ const forbiddenExact = new Set([
   'mongoose',
 ]);
 const forbiddenPrefixes = ['@nestjs/', '@prisma/', '@aws-sdk/'];
-const forbiddenLayerPath =
-  /(?:^|\/)(?:infrastructure|interfaces?|presentation|transport)(?:\/|$)/;
-const importPattern =
-  /\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)['"]([^'"]+)['"]/g;
+const forbiddenLayerPath = /(?:^|\/)(?:infrastructure|interfaces?|presentation|transport)(?:\/|$)/;
+const importPattern = /\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)['"]([^'"]+)['"]/g;
 
 function isForbiddenModule(specifier) {
   return (
@@ -34,14 +32,12 @@ async function visit(directory, files = []) {
   try {
     entries = await readdir(directory, { withFileTypes: true });
   } catch (error) {
-    if (
+    const isMissingDirectory =
       error &&
       typeof error === 'object' &&
       'code' in error &&
-      error.code === 'ENOENT'
-    ) {
-      return files;
-    }
+      error.code === 'ENOENT';
+    if (isMissingDirectory) return files;
     throw error;
   }
 
@@ -69,9 +65,8 @@ for (const root of roots) {
         isForbiddenModule(specifier) ||
         (specifier.startsWith('.') && forbiddenLayerPath.test(specifier))
       ) {
-        violations.push(
-          normalized + ': forbidden dependency "' + specifier + '"',
-        );
+        const message = normalized + ': forbidden dependency "' + specifier + '"';
+        violations.push(message);
       }
     }
   }
