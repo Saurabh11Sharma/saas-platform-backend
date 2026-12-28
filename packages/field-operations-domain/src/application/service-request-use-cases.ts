@@ -7,7 +7,11 @@ export interface ServiceRequestRepository {
   create(request: ServiceRequest): Promise<void>;
   findById(tenantId: string, requestId: string): Promise<ServiceRequest | null>;
   list(tenantId: string, limit?: number): Promise<ServiceRequest[]>;
-  transition(request: ServiceRequest, expectedStatus: ServiceRequestStatus): Promise<boolean>;
+  transition(
+    request: ServiceRequest,
+    expectedStatus: ServiceRequestStatus,
+    expectedVersion: number,
+  ): Promise<boolean>;
 }
 
 export class ServiceRequestNotFoundError extends Error {
@@ -81,33 +85,38 @@ export class ServiceRequestUseCases {
   ): Promise<ServiceRequest> {
     const request = await this.find(tenantId, requestId);
     const previousStatus = request.status;
+    const previousVersion = request.version;
     request.triage(priority, note);
-    await this.persistTransition(request, previousStatus);
+    await this.persistTransition(request, previousStatus, previousVersion);
     return request;
   }
 
   async markWorkOrderCreated(tenantId: string, requestId: string): Promise<ServiceRequest> {
     const request = await this.find(tenantId, requestId);
     const previousStatus = request.status;
+    const previousVersion = request.version;
     request.markWorkOrderCreated();
-    await this.persistTransition(request, previousStatus);
+    await this.persistTransition(request, previousStatus, previousVersion);
     return request;
   }
 
   async cancel(tenantId: string, requestId: string, reason: string): Promise<ServiceRequest> {
     const request = await this.find(tenantId, requestId);
     const previousStatus = request.status;
+    const previousVersion = request.version;
     request.cancel(reason);
-    await this.persistTransition(request, previousStatus);
+    await this.persistTransition(request, previousStatus, previousVersion);
     return request;
   }
 
   private async persistTransition(
     request: ServiceRequest,
     expectedStatus: ServiceRequestStatus,
+    expectedVersion: number,
   ): Promise<void> {
-    if (!(await this.requests.transition(request, expectedStatus))) {
+    if (!(await this.requests.transition(request, expectedStatus, expectedVersion))) {
       throw new ServiceRequestConflictError();
     }
+    request.advanceVersion(expectedVersion);
   }
 }

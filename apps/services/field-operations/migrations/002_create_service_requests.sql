@@ -32,6 +32,7 @@ BEGIN
       priority varchar(16) NOT NULL DEFAULT 'normal',
       triage_note varchar(2000),
       cancellation_reason varchar(2000),
+      version integer NOT NULL DEFAULT 1,
       created_at timestamptz NOT NULL DEFAULT transaction_timestamp(),
       updated_at timestamptz NOT NULL DEFAULT transaction_timestamp(),
       CONSTRAINT service_requests_pk PRIMARY KEY (id),
@@ -57,7 +58,8 @@ BEGIN
       CONSTRAINT service_requests_triage_note_check
         CHECK (triage_note IS NULL OR length(btrim(triage_note)) BETWEEN 1 AND 2000),
       CONSTRAINT service_requests_cancellation_reason_check
-        CHECK (cancellation_reason IS NULL OR length(btrim(cancellation_reason)) BETWEEN 1 AND 2000)
+        CHECK (cancellation_reason IS NULL OR length(btrim(cancellation_reason)) BETWEEN 1 AND 2000),
+      CONSTRAINT service_requests_version_check CHECK (version >= 1)
     );
 
     CREATE INDEX service_requests_tenant_status_created_idx

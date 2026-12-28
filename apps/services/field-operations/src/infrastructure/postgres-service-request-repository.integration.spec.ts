@@ -15,7 +15,7 @@ after(async () => {
   await sql.end({ timeout: 5 });
 });
 
-it('persists service requests with tenant isolation, same-site asset references and conditional transitions', async () => {
+it('persists service requests with tenant isolation, same-site asset references and versioned transitions', async () => {
   const tenantA = randomUUID();
   const tenantB = randomUUID();
   const customerId = randomUUID();
@@ -67,16 +67,25 @@ it('persists service requests with tenant isolation, same-site asset references 
     assert.ok(found);
     assert.equal(found.assetId, assetId);
     assert.equal(found.status, 'submitted');
+    assert.equal(found.version, 1);
     assert.equal(await requests.findById(tenantB, requestId), null);
     assert.equal((await requests.list(tenantA)).length, 1);
     assert.equal((await requests.list(tenantB)).length, 0);
 
-    const competingCopy = await requests.findById(tenantA, requestId);
-    assert.ok(competingCopy);
-    found.triage('high', 'Production impact confirmed');
-    assert.equal(await requests.transition(found, 'submitted'), true);
-    competingCopy.cancel('Duplicate request');
-    assert.equal(await requests.transition(competingCopy, 'submitted'), false);
+    found.triage('normal', 'Initial assessment complete');
+    assert.equal(await requests.transition(found, 'submitted', found.version), true);
+
+    const competingCopyA = await requests.findById(tenantA, requestId);
+    const competingCopyB = await requests.findById(tenantA, requestId);
+    assert.ok(competingCopyA);
+    assert.ok(competingCopyB);
+    assert.equal(competingCopyA.status, 'triaged');
+    assert.equal(competingCopyA.version, 2);
+
+    competingCopyA.triage('high', 'Production impact confirmed');
+    assert.equal(await requests.transition(competingCopyA, 'triaged', competingCopyA.version), true);
+    competingCopyB.triage('urgent', 'Safety risk identified');
+    assert.equal(await requests.transition(competingCopyB, 'triaged', competingCopyB.version), false);
 
     const persisted = await requests.findById(tenantA, requestId);
     assert.ok(persisted);
@@ -84,6 +93,7 @@ it('persists service requests with tenant isolation, same-site asset references 
     assert.equal(persisted.priority, 'high');
     assert.equal(persisted.triageNote, 'Production impact confirmed');
     assert.equal(persisted.cancellationReason, undefined);
+    assert.equal(persisted.version, 3);
 
     await assert.rejects(
       requests.create(
