@@ -39,7 +39,11 @@ tenant predicates, and transaction-local `app.tenant_id`. Work Order creation up
 request and inserts the Work Order in one transaction. Work Orders persist normalized required
 qualification codes. Technician updates write the profile, qualifications and availability
 atomically with optimistic version checking. Assignment creation and release use tenant-scoped
-transactions and version checks.
+transactions and version checks. Before an active assignment is inserted or reactivated, a database
+trigger locks the referenced Work Order and Technician rows and rechecks Work Order state,
+technician activity, qualification coverage and full-window availability. The trigger also rejects
+overlapping technician windows; a partial unique index prevents multiple active assignments for
+one Work Order.
 
 The custom tenant setting can be set by the database runtime role itself. RLS is therefore only
 defense in depth. It does not authenticate a request or authorize a user. The tenant value must
@@ -60,6 +64,9 @@ inbound adapter can call these use cases. There is no public Field Operations AP
 - Declared availability windows must be valid, ordered and non-overlapping.
 - A technician must be active, hold every required qualification, and have declared availability
   covering the requested assignment window.
+- The PostgreSQL assignment trigger independently rechecks Work Order state, technician activity,
+  qualifications and availability while holding row locks. This prevents concurrent Work Order or
+  technician-profile changes from invalidating the application pre-checks.
 - Only one active assignment can exist per Work Order.
 - A technician cannot have overlapping active assignments. The PostgreSQL adapter serializes
   schedule reservations with a tenant/technician advisory transaction lock and checks overlap
@@ -71,8 +78,9 @@ inbound adapter can call these use cases. There is no public Field Operations AP
 
 The Field Operations PostgreSQL smoke script applies all five migrations and runs real repository
 integration tests for Registry, Service Requests, Work Orders, Technicians and assignments. The
-assignment integration test races overlapping reservations, verifies only one succeeds, checks
-adjacent windows, tenant isolation and release history. The Node CI matrix
+assignment integration test races overlapping reservations and verifies only one succeeds. It also
+checks adjacent windows, tenant isolation, release history, and database-side rejection of inactive
+technicians, missing qualifications, unavailable schedule windows and non-open Work Orders. The Node CI matrix
 also type-checks, builds and runs the configured workspace unit tests. See the
 [Testing and Quality strategy](../wiki/testing-and-quality.md) and [delivery roadmap](../roadmap.md)
 for current exact-head evidence.
@@ -82,7 +90,5 @@ for current exact-head evidence.
 Implement tenant-safe parts reservation against Work Orders and Assets, including stock ownership,
 reservation/release lifecycle, conflict handling, and transactional inventory invariants. Follow
 with field execution, completion evidence, verification, and service history. Authentication,
-membership/resource authorization, an inbound API and a real web workflow remain separate
-release gates before any tenant data is exposed publicly. Authentication,
 membership/resource authorization, an inbound API and a real web workflow remain separate
 release gates before any tenant data is exposed publicly.
