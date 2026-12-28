@@ -34,6 +34,51 @@ describe('WorkOrderAssignment aggregate', () => {
     );
   });
 
+  it('requires complete release metadata only for released assignments', () => {
+    const releasedAt = new Date('2026-12-28T11:00:00Z');
+    assert.throws(
+      () => WorkOrderAssignment.create({ ...base, releasedAt }),
+      WorkOrderAssignmentValidationError,
+    );
+    assert.throws(
+      () =>
+        WorkOrderAssignment.create({
+          ...base,
+          status: 'released',
+          releasedAt,
+        }),
+      WorkOrderAssignmentValidationError,
+    );
+    assert.throws(
+      () =>
+        WorkOrderAssignment.create({
+          ...base,
+          status: 'active',
+          releaseReason: 'Customer rescheduled',
+        }),
+      WorkOrderAssignmentValidationError,
+    );
+    assert.throws(
+      () =>
+        WorkOrderAssignment.create({
+          ...base,
+          status: 'released',
+          releaseReason: 'Customer rescheduled',
+        }),
+      WorkOrderAssignmentValidationError,
+    );
+    assert.throws(
+      () =>
+        WorkOrderAssignment.create({
+          ...base,
+          status: 'released',
+          releasedAt: new Date('2026-12-28T09:00:00Z'),
+          releaseReason: 'Customer rescheduled',
+        }),
+      WorkOrderAssignmentValidationError,
+    );
+  });
+
   it('retains release history and rejects repeated release', () => {
     const item = WorkOrderAssignment.create(base);
     item.release('Customer rescheduled', new Date('2026-12-28T11:00:00Z'));
