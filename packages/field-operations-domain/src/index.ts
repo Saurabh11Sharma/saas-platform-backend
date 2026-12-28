@@ -9,3 +9,5 @@ export * from './application/technician-use-cases';
 export * from './application/ports/clock';
 export * from './application/ports/id-generator';
 export * from './application/ports/registry-repository';
+export * from './domain/work-order-assignment';
+export * from './application/work-order-assignment-use-cases';

@@ -80,7 +80,7 @@ export class WorkOrderUseCases {
     private readonly slaPolicy: SlaPolicy,
   ) {}
 
-  async createFromServiceRequest(tenantId: string, requestId: string): Promise<WorkOrder> {
+  async createFromServiceRequest(tenantId: string, requestId: string, requiredQualifications: string[] = []): Promise<WorkOrder> {
     const request = await this.requests.findById(tenantId, requestId);
     if (request === null) {
       throw new WorkOrderNotFoundError();
@@ -99,6 +99,7 @@ export class WorkOrderUseCases {
       title: request.title,
       description: request.description,
       priority: request.priority,
+      requiredQualifications,
       createdAt,
       responseDueAt: new Date(createdAt.getTime() + targets.responseMinutes * 60_000),
       resolutionDueAt: new Date(createdAt.getTime() + targets.resolutionMinutes * 60_000),
