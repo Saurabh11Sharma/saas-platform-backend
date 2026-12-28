@@ -106,19 +106,19 @@ LANGUAGE plpgsql
 AS $function$
 DECLARE
   v_verification_id uuid;
+  v_verification_decision text;
 BEGIN
   IF NEW.status = 'completed' AND OLD.status IS DISTINCT FROM NEW.status THEN
-    SELECT verification.id
-      INTO v_verification_id
+    SELECT verification.id, verification.decision
+      INTO v_verification_id, v_verification_decision
     FROM field_operations.work_order_verifications AS verification
     WHERE verification.tenant_id = NEW.tenant_id
       AND verification.work_order_id = NEW.id
-      AND verification.decision = 'approved'
     ORDER BY verification.verified_at DESC, verification.id DESC
     LIMIT 1;
 
-    IF v_verification_id IS NULL THEN
-      RAISE EXCEPTION 'Work Order completion requires an approved verification'
+    IF v_verification_id IS NULL OR v_verification_decision <> 'approved' THEN
+      RAISE EXCEPTION 'Work Order completion requires the latest verification to be approved'
         USING ERRCODE = '23514';
     END IF;
 
@@ -129,6 +129,16 @@ BEGIN
         AND checklist.status = 'submitted'
     ) THEN
       RAISE EXCEPTION 'Work Order completion requires a submitted checklist'
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF EXISTS (
+      SELECT 1 FROM field_operations.work_order_checklists AS checklist
+      WHERE checklist.tenant_id = NEW.tenant_id
+        AND checklist.work_order_id = NEW.id
+        AND checklist.status <> 'submitted'
+    ) THEN
+      RAISE EXCEPTION 'All Work Order checklists must be submitted before completion'
         USING ERRCODE = '23514';
     END IF;
 
