@@ -5,9 +5,66 @@ CREATE OR REPLACE FUNCTION field_operations.prevent_technician_assignment_overla
 RETURNS trigger
 LANGUAGE plpgsql
 AS $function$
+DECLARE
+  v_work_order_status text;
+  v_required_qualifications text[];
+  v_technician_status text;
 BEGIN
   IF NEW.status = 'active' THEN
     PERFORM pg_advisory_xact_lock(hashtextextended(NEW.tenant_id || ':' || NEW.technician_id::text, 0));
+
+    -- Serialize against Work Order transitions and technician profile updates.
+    SELECT work_orders.status, work_orders.required_qualifications
+      INTO v_work_order_status, v_required_qualifications
+    FROM field_operations.work_orders AS work_orders
+    WHERE work_orders.tenant_id = NEW.tenant_id
+      AND work_orders.id = NEW.work_order_id
+    FOR UPDATE;
+
+    IF NOT FOUND OR v_work_order_status <> 'open' THEN
+      RAISE EXCEPTION 'only open work orders can be assigned'
+        USING ERRCODE = '23514';
+    END IF;
+
+    SELECT technicians.status
+      INTO v_technician_status
+    FROM field_operations.technicians AS technicians
+    WHERE technicians.tenant_id = NEW.tenant_id
+      AND technicians.id = NEW.technician_id
+    FOR UPDATE;
+
+    IF NOT FOUND OR v_technician_status <> 'active' THEN
+      RAISE EXCEPTION 'technician is not active'
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF EXISTS (
+      SELECT 1
+      FROM unnest(v_required_qualifications) AS required(code)
+      WHERE NOT EXISTS (
+        SELECT 1
+        FROM field_operations.technician_qualifications AS qualification
+        WHERE qualification.tenant_id = NEW.tenant_id
+          AND qualification.technician_id = NEW.technician_id
+          AND qualification.code = required.code
+      )
+    ) THEN
+      RAISE EXCEPTION 'technician does not hold all required qualifications'
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF NOT EXISTS (
+      SELECT 1
+      FROM field_operations.technician_availability AS availability
+      WHERE availability.tenant_id = NEW.tenant_id
+        AND availability.technician_id = NEW.technician_id
+        AND availability.start_at <= NEW.scheduled_start_at
+        AND availability.end_at >= NEW.scheduled_end_at
+    ) THEN
+      RAISE EXCEPTION 'scheduled window is outside technician availability'
+        USING ERRCODE = '23514';
+    END IF;
+
     IF EXISTS (
       SELECT 1
       FROM field_operations.work_order_assignments AS existing
