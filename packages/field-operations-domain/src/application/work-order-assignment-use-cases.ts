@@ -12,6 +12,7 @@ export interface AssignmentTechnicianReader {
 }
 export interface WorkOrderAssignmentRepository {
   create(assignment: WorkOrderAssignment): Promise<void>;
+  findById(tenantId: string, assignmentId: string): Promise<WorkOrderAssignment | null>;
   findActiveByWorkOrder(tenantId: string, workOrderId: string): Promise<WorkOrderAssignment | null>;
   listByWorkOrder(tenantId: string, workOrderId: string): Promise<WorkOrderAssignment[]>;
   release(assignment: WorkOrderAssignment, expectedVersion: number): Promise<boolean>;
@@ -75,8 +76,7 @@ export class WorkOrderAssignmentUseCases {
   }
 
   async release(tenantId: string, assignmentId: string, reason: string): Promise<WorkOrderAssignment> {
-    const history = await this.assignments.listByWorkOrder(tenantId, '');
-    const assignment = history.find((item) => item.id === assignmentId);
+    const assignment = await this.assignments.findById(tenantId, assignmentId);
     if (!assignment) throw new AssignmentNotFoundError();
     const expectedVersion = assignment.version;
     assignment.release(reason, this.clock.now());

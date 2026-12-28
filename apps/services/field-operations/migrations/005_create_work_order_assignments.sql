@@ -10,7 +10,9 @@ BEGIN
       ADD COLUMN required_qualifications text[] NOT NULL DEFAULT '{}';
     ALTER TABLE field_operations.work_orders
       ADD CONSTRAINT work_orders_required_qualifications_check
-      CHECK (cardinality(required_qualifications) <= 100);
+      CHECK (cardinality(required_qualifications) <= 100 AND
+        array_position(required_qualifications, NULL) IS NULL AND
+        required_qualifications <@ ARRAY(SELECT upper(code) FROM unnest(required_qualifications) AS code));
 
     CREATE TABLE field_operations.work_order_assignments (
       id uuid NOT NULL DEFAULT gen_random_uuid(),

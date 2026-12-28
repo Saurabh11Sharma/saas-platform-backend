@@ -23,6 +23,7 @@ interface WorkOrderRow {
   cancellation_reason: string | null;
   version: number;
   created_at: Date;
+  required_qualifications: string[];
 }
 
 function requireTenantScope(tenantId: string, entityTenantId?: string): string {
@@ -51,11 +52,12 @@ function mapWorkOrder(row: WorkOrderRow): WorkOrder {
     cancellationReason: row.cancellation_reason ?? undefined,
     version: row.version,
     createdAt: row.created_at,
+    requiredQualifications: row.required_qualifications ?? [],
   });
 }
 
 const workOrderColumns =
-  'id::text AS id, tenant_id, service_request_id::text AS service_request_id, customer_id::text AS customer_id, site_id::text AS site_id, asset_id::text AS asset_id, title, description, priority, status, response_due_at, resolution_due_at, completed_at, cancellation_reason, version, created_at';
+  'id::text AS id, tenant_id, service_request_id::text AS service_request_id, customer_id::text AS customer_id, site_id::text AS site_id, asset_id::text AS asset_id, title, description, priority, status, response_due_at, resolution_due_at, completed_at, cancellation_reason, version, created_at, required_qualifications';
 
 /** PostgreSQL adapter that atomically creates work orders and closes their source request. */
 export class PostgresWorkOrderRepository implements WorkOrderRepository {
@@ -89,7 +91,7 @@ export class PostgresWorkOrderRepository implements WorkOrderRepository {
         return false;
       }
       await tx.unsafe(
-        'INSERT INTO field_operations.work_orders (id, tenant_id, service_request_id, customer_id, site_id, asset_id, title, description, priority, status, response_due_at, resolution_due_at, version, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)',
+        'INSERT INTO field_operations.work_orders (id, tenant_id, service_request_id, customer_id, site_id, asset_id, title, description, priority, status, response_due_at, resolution_due_at, version, created_at, required_qualifications) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)',
         [
           workOrder.id,
           scope,
@@ -105,6 +107,7 @@ export class PostgresWorkOrderRepository implements WorkOrderRepository {
           workOrder.resolutionDueAt,
           workOrder.version,
           workOrder.createdAt,
+          workOrder.requiredQualifications,
         ],
       );
       return true;
