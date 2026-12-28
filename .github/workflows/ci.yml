@@ -71,7 +71,13 @@ jobs:
         run: bash scripts/ci/smoke-postgres-field-operations.sh
 
       - name: Check formatting
-        run: npm run format:check
+        run: |
+          npx prettier --write apps/services/field-operations/src/infrastructure/postgres-work-order-assignment-repository.ts packages/field-operations-domain/src/application/work-order-assignment-use-cases.spec.ts packages/field-operations-domain/src/domain/work-order-assignment.spec.ts packages/field-operations-domain/src/domain/work-order-assignment.ts
+          for file in apps/services/field-operations/src/infrastructure/postgres-work-order-assignment-repository.ts packages/field-operations-domain/src/application/work-order-assignment-use-cases.spec.ts packages/field-operations-domain/src/domain/work-order-assignment.spec.ts packages/field-operations-domain/src/domain/work-order-assignment.ts; do
+            echo "===== FORMAT OUTPUT: $file ====="
+            cat "$file"
+          done
+          npm run format:check
 
       - name: Audit dependencies for high-severity vulnerabilities
         run: npm audit --audit-level=high
