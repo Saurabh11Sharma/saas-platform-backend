@@ -519,7 +519,7 @@ export class PostgresFieldExecutionRepository implements FieldExecutionRepositor
       const rows = await tx.unsafe<VerificationRow[]>(
         `SELECT ${verificationColumns} FROM field_operations.work_order_verifications
          WHERE tenant_id = $1 AND work_order_id = $2::uuid
-         ORDER BY verified_at, id`,
+         ORDER BY verified_at, created_at, id`,
         [scope, workOrderId],
       );
       return rows.map(mapVerification);
