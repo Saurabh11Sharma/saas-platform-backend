@@ -28,24 +28,22 @@ It is the **single navigation point** for product and engineering knowledge. Foc
 
 ## Current implementation snapshot
 
-| Capability                                                  | Status                                                                                   |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| API Gateway, Identity, Tenant, Project, Billing processes   | Runnable processes; business capability completeness varies                              |
-| Identity domain/application registration foundation         | Implemented and unit-tested                                                              |
-| Identity-owned PostgreSQL persistence                       | Implemented and real-database integration-tested                                         |
-| Identity Argon2id password hashing and verification         | Implemented in Infrastructure; PR and main CI passed                                     |
-| Field Operations Registry, Service Requests and Work Orders | Persisted in merged PR #45; exact-head CI passed                                          |
-| Field Operations technician profiles and availability       | Persisted in merged PR #45; exact-head CI passed                                          |
-| Field Operations technician assignments                     | Persisted in merged PR #45; qualification/schedule checks and concurrent overlap test pass |
-| Field Operations parts inventory and reservations            | Persisted in draft PR #46; transactional stock ledger and oversell test pass               |
-| Public registration/authentication/session APIs             | Not implemented                                                                          |
-| Tenant membership and authorization                         | Planned                                                                                  |
-| Project and Billing business workflows                      | Planned                                                                                  |
-| RabbitMQ application integration                            | Not implemented; local broker container exists                                           |
-| MongoDB/Redis application integration                       | Not implemented; local containers exist                                                  |
-| Web, Notification, Audit applications                       | Planned                                                                                  |
-| OpenTelemetry, dashboards, alerting                         | Planned                                                                                  |
-| Infrastructure-as-code and production deployment            | Not configured                                                                           |
+- **API Gateway, Identity, Tenant, Project and Billing processes:** Runnable processes; business capability completeness varies.
+- **Identity domain/application registration:** Implemented and unit-tested.
+- **Identity PostgreSQL persistence:** Implemented and real-database integration-tested.
+- **Identity Argon2id password hashing and verification:** Implemented in Infrastructure; PR and main CI passed.
+- **Field Operations Registry, Service Requests and Work Orders:** Persisted in merged PR #45; exact-head CI passed.
+- **Field Operations technician profiles and availability:** Persisted in merged PR #45; exact-head CI passed.
+- **Field Operations technician assignments:** Persisted in merged PR #45; qualification/schedule checks and concurrent overlap test pass.
+- **Field Operations parts inventory and reservations:** Persisted in draft PR #46; transactional stock ledger and oversell test pass.
+- **Public registration/authentication/session APIs:** Not implemented.
+- **Tenant membership and authorization:** Planned.
+- **Project and Billing business workflows:** Planned.
+- **RabbitMQ application integration:** Not implemented; local broker container exists.
+- **MongoDB/Redis application integration:** Not implemented; local containers exist.
+- **Web, Notification and Audit applications:** Planned.
+- **OpenTelemetry, dashboards and alerting:** Planned.
+- **Infrastructure-as-code and production deployment:** Not configured.
 
 The source of truth for current status is [Delivery Roadmap](../roadmap.md). Update this table when implementation evidence changes.
 
