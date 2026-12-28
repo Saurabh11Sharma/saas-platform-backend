@@ -208,7 +208,7 @@ BEGIN
         (movement_type = 'receipt' AND delta_on_hand = quantity AND delta_reserved = 0 AND work_order_id IS NULL AND reservation_id IS NULL)
         OR (movement_type = 'adjustment' AND delta_on_hand <> 0 AND abs(delta_on_hand) = quantity AND delta_reserved = 0 AND work_order_id IS NULL AND reservation_id IS NULL AND reason IS NOT NULL AND length(btrim(reason)) BETWEEN 1 AND 2000)
         OR (movement_type = 'reservation' AND delta_on_hand = 0 AND delta_reserved = quantity AND work_order_id IS NOT NULL AND reservation_id IS NOT NULL)
-        OR (movement_type = 'release' AND delta_on_hand = 0 AND delta_reserved = -quantity AND work_order_id IS NOT NULL AND reservation_id IS NOT NULL AND length(btrim(reason)) BETWEEN 1 AND 2000)
+        OR (movement_type = 'release' AND delta_on_hand = 0 AND delta_reserved = -quantity AND work_order_id IS NOT NULL AND reservation_id IS NOT NULL AND reason IS NOT NULL AND length(btrim(reason)) BETWEEN 1 AND 2000)
         OR (movement_type = 'consumption' AND delta_on_hand = -quantity AND delta_reserved = -quantity AND work_order_id IS NOT NULL AND reservation_id IS NOT NULL)
       )
     );
