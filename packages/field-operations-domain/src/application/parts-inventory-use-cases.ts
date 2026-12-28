@@ -119,7 +119,9 @@ export class PartsInventoryUseCases {
     if (!location.active) {
       throw new PartsInventoryValidationError('Stock location is already inactive');
     }
-    if (!(await this.dependencies.repository.deactivateLocation(tenantId, locationId))) {
+    if (
+      !(await this.dependencies.repository.deactivateLocation(tenantId, locationId))
+    ) {
       throw new PartsReservationConflictError();
     }
     location.deactivate();
@@ -225,7 +227,11 @@ export class PartsInventoryUseCases {
     return reservation;
   }
 
-  async release(tenantId: string, reservationId: string, reason: string): Promise<PartsReservation> {
+  async release(
+    tenantId: string,
+    reservationId: string,
+    reason: string,
+  ): Promise<PartsReservation> {
     const reservation = await this.requireReservation(tenantId, reservationId);
     await this.requireReservableWorkOrder(tenantId, reservation.workOrderId);
     const expectedVersion = reservation.version;
@@ -245,7 +251,9 @@ export class PartsInventoryUseCases {
       reason,
       createdAt: releasedAt,
     });
-    if (!(await this.dependencies.repository.releaseStock(reservation, movement, expectedVersion))) {
+    if (
+      !(await this.dependencies.repository.releaseStock(reservation, movement, expectedVersion))
+    ) {
       throw new PartsReservationConflictError();
     }
     reservation.advanceVersion(expectedVersion);
@@ -271,7 +279,9 @@ export class PartsInventoryUseCases {
       deltaReserved: -reservation.quantity,
       createdAt: consumedAt,
     });
-    if (!(await this.dependencies.repository.consumeStock(reservation, movement, expectedVersion))) {
+    if (
+      !(await this.dependencies.repository.consumeStock(reservation, movement, expectedVersion))
+    ) {
       throw new PartsReservationConflictError();
     }
     reservation.advanceVersion(expectedVersion);
@@ -347,7 +357,10 @@ export class PartsInventoryUseCases {
     }
   }
 
-  private async requireReservation(tenantId: string, reservationId: string): Promise<PartsReservation> {
+  private async requireReservation(
+    tenantId: string,
+    reservationId: string,
+  ): Promise<PartsReservation> {
     const reservation = await this.dependencies.repository.findReservation(tenantId, reservationId);
     if (reservation === null) {
       throw new PartsInventoryNotFoundError('Reservation');
