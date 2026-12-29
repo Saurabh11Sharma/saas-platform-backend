@@ -53,7 +53,7 @@ interface EvidenceRow {
   evidence_type: 'before_photo' | 'after_photo' | 'document' | 'checklist_photo' | 'customer_signature';
   storage_key: string;
   media_type: string;
-  byte_size: number;
+  byte_size: number | string;
   sha256: string;
   captured_at: Date;
   uploaded_at: Date;
@@ -138,6 +138,10 @@ function mapLabour(row: LabourRow): WorkOrderLabourEntry {
 }
 
 function mapEvidence(row: EvidenceRow): WorkOrderEvidence {
+  const byteSize = Number(row.byte_size);
+  if (!Number.isSafeInteger(byteSize)) {
+    throw new Error('Stored evidence byte size is not a safe integer');
+  }
   return WorkOrderEvidence.create({
     id: row.id,
     tenantId: row.tenant_id,
@@ -146,7 +150,7 @@ function mapEvidence(row: EvidenceRow): WorkOrderEvidence {
     evidenceType: row.evidence_type,
     storageKey: row.storage_key,
     mediaType: row.media_type,
-    byteSize: row.byte_size,
+    byteSize,
     sha256: row.sha256,
     capturedAt: row.captured_at,
     uploadedAt: row.uploaded_at,
