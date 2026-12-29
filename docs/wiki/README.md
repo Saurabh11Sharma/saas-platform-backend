@@ -12,6 +12,8 @@ The concise public-facing GitHub Wiki is published at
 [github.com/Saurabh11Sharma/saas-platform-backend/wiki](https://github.com/Saurabh11Sharma/saas-platform-backend/wiki).
 Its version-controlled source pack is maintained in [docs/github-wiki](../github-wiki/README.md).
 
+The public Wiki has two separate reader-facing editions: [English](https://github.com/Saurabh11Sharma/saas-platform-backend/wiki) and [सरल हिन्दी](https://github.com/Saurabh11Sharma/saas-platform-backend/wiki/Hindi-Home). The Hindi pages have their own landing page, page links and sidebar group; they are not mixed into the English articles.
+
 | Audience / task                                          | Guide                                                                                   |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | New contributor or project overview                      | [Product and requirements](product-and-requirements.md)                                 |
