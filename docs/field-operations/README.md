@@ -14,15 +14,15 @@ not a running service process and has no authenticated inbound adapter or public
 
 ## Implemented in the current PR
 
-| Capability                   | Persisted behaviour                                                                           |
-| ---------------------------- | --------------------------------------------------------------------------------------------- |
-| Customer/Site/Asset Registry | Tenant-scoped create/find/list workflows and same-tenant parent constraints                   |
-| Service Requests             | Submission, triage, priority, cancellation and tenant-scoped listing                          |
-| Work Orders                  | One-per-request atomic handoff, SLA deadline snapshots, start/complete/cancel lifecycle       |
-| Technicians                  | Profile, normalized email, qualification codes, declared availability and deactivation        |
-| Technician assignments       | Qualified Work Order assignment, schedule validation, conflict prevention and release history |
-| Field execution               | Versioned checklists, checklist answers/submission/rework, assigned-technician labour entries and evidence metadata |
-| Verification and history      | Immutable approval/rework decisions, database-gated completion and append-only Asset service history |
+| Capability                   | Persisted behaviour                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Customer/Site/Asset Registry | Tenant-scoped create/find/list workflows and same-tenant parent constraints                                         |
+| Service Requests             | Submission, triage, priority, cancellation and tenant-scoped listing                                                |
+| Work Orders                  | One-per-request atomic handoff, SLA deadline snapshots, start/complete/cancel lifecycle                             |
+| Technicians                  | Profile, normalized email, qualification codes, declared availability and deactivation                              |
+| Technician assignments       | Qualified Work Order assignment, schedule validation, conflict prevention and release history                       |
+| Field execution              | Versioned checklists, checklist answers/submission/rework, assigned-technician labour entries and evidence metadata |
+| Verification and history     | Immutable approval/rework decisions, database-gated completion and append-only Asset service history                |
 
 Domain and application code is framework-independent in `packages/field-operations-domain`.
 The PostgreSQL adapter, migrations and integration tests live in
