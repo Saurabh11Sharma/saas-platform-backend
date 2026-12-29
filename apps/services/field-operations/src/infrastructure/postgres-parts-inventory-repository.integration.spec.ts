@@ -201,11 +201,11 @@ it('prevents overselling and atomically reserves, releases and consumes parts wi
     );
 
     await useCases.release(tenantId, completionReservation.id, 'Unused after inspection');
-    const readyToComplete = await orders.findById(tenantId, winnerOrder.id);
-    assert.ok(readyToComplete);
-    readyToComplete.complete(new Date('2026-12-28T13:00:00Z'));
+    const readyToCancel = await orders.findById(tenantId, winnerOrder.id);
+    assert.ok(readyToCancel);
+    readyToCancel.cancel('Cancelled after all reserved parts were returned');
     assert.equal(
-      await orders.transition(readyToComplete, 'in_progress', readyToComplete.version),
+      await orders.transition(readyToCancel, 'in_progress', readyToCancel.version),
       true,
     );
     await assert.rejects(
