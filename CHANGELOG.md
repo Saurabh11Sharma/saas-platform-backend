@@ -13,8 +13,6 @@ All notable repository milestones are recorded here. This project has not publis
 - Separate English and simple-Hindi source packs for the repository GitHub Wiki, with independent home pages, navigation groups and matching reader guides.
 - A dedicated Wiki sidebar with separate English and सरल हिन्दी groups, plus a single language entry point from the English Home page.
 
-### Added
-
 - A separate **सरल हिन्दी** Wiki edition with its own Hindi home page, eight Hindi guides and a dedicated sidebar group; English articles remain English-only.
 - Automated publishing of both language editions from the same reviewed source tree.
 
