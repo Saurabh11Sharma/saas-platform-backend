@@ -7,9 +7,10 @@ Field Operations is one bounded context for field-service work:
 `Customer → Site → Asset → Service Request → Work Order/SLA → Technician assignment → Parts → Field execution → Verification → Service history`
 
 The Registry, Service Request, Work Order/SLA, technician and assignment foundation was merged
-in PR #45. Parts inventory and Work Order reservations were added and merged in PR #46.
-Field Operations is still not a running service process and has no authenticated inbound adapter or
-public tenant-data API.
+in PR #45. Parts inventory and Work Order reservations were added in PR #46. Field execution,
+checklists, labour, evidence metadata, verification and Asset service history were added in PR #49.
+The persisted workflow is covered by real PostgreSQL integration tests, but Field Operations is still
+not a running service process and has no authenticated inbound adapter or public tenant-data API.
 
 ## Implemented in the current PR
 
@@ -20,6 +21,8 @@ public tenant-data API.
 | Work Orders                  | One-per-request atomic handoff, SLA deadline snapshots, start/complete/cancel lifecycle       |
 | Technicians                  | Profile, normalized email, qualification codes, declared availability and deactivation        |
 | Technician assignments       | Qualified Work Order assignment, schedule validation, conflict prevention and release history |
+| Field execution               | Versioned checklists, checklist answers/submission/rework, assigned-technician labour entries and evidence metadata |
+| Verification and history      | Immutable approval/rework decisions, database-gated completion and append-only Asset service history |
 
 Domain and application code is framework-independent in `packages/field-operations-domain`.
 The PostgreSQL adapter, migrations and integration tests live in
@@ -28,6 +31,27 @@ The PostgreSQL adapter, migrations and integration tests live in
 ## Parts inventory in PR #46
 
 The inventory increment adds tenant-scoped part and stock-location catalogs, on-hand/reserved/available balances with three-decimal precision, stock receipts and audited adjustments, Work Order reservations, release and consumption, and append-only stock movement history. Every balance mutation and its movement record share one PostgreSQL transaction. Reservations lock the Work Order and balance rows so concurrent requests cannot oversell; the database also prevents completion/cancellation while reservations remain outstanding. This inventory increment was merged in PR #46.
+
+## Field execution and verification in PR #49
+
+Migration `007_create_field_execution` adds versioned Work Order checklists and items, technician
+labour entries, evidence metadata, immutable verification decisions and Asset service history.
+The domain/application layer requires every required checklist item to pass or be explicitly marked
+not applicable before submission. Failed and not-applicable answers require an explanation. A rework
+decision reopens submitted checklists while retaining their previous answers and advancing their
+version.
+
+Labour duration is derived from start/end time minus break minutes. PostgreSQL locks the Work Order
+and Technician when labour/evidence is inserted, requires an active Technician and active assignment,
+and rejects overlapping labour intervals for the same technician. Evidence is currently metadata
+only: the stored record includes a storage key, MIME type, byte size, SHA-256 and capture/upload
+metadata. Binary upload, object storage, malware scanning and evidence download are not implemented.
+
+Approval and Work Order completion occur in one transaction. The database requires all Work Order
+checklists to be submitted, labour and evidence to exist, the latest verification to be approved,
+parts reservations to be cleared, and the active assignment to be completed. Labour, evidence,
+verification and Asset service-history records are append-only. When an approved Work Order
+completes against an Asset, PostgreSQL appends the Asset service-history entry.
 
 ## Persistence and isolation
 
@@ -40,6 +64,7 @@ sequence is:
 - `004_create_technicians`
 - `005_create_work_order_assignments`
 - `006_create_parts_inventory`
+- `007_create_field_execution`
 
 Tenant-owned records use tenant-aware composite foreign keys, forced row-level security, explicit
 tenant predicates, and transaction-local `app.tenant_id`. Work Order creation updates the source
@@ -94,24 +119,38 @@ inbound adapter can call these use cases. There is no public Field Operations AP
 - Receipt, adjustment, reservation, release and consumption changes append an immutable movement
   record with signed on-hand/reserved deltas. Work Orders cannot close while a reservation remains
   active.
+- Every required checklist item must pass or be explicitly marked not applicable before submission;
+  failed/not-applicable answers require an explanation. Rework retains prior responses and reopens the
+  checklist with a new version.
+- Labour and evidence can be recorded only for an in-progress Work Order by an active assigned
+  technician. PostgreSQL prevents overlapping labour intervals for the same technician.
+- Work Order completion requires all checklists submitted, labour and evidence present, latest
+  verification approved, no active parts reservations, and completed technician assignment.
+- Completion approval, assignment completion and Work Order completion share one transaction;
+  approved completion appends immutable Asset service history.
 
 ## Validation
 
-The Field Operations PostgreSQL smoke script applies all six migrations and runs real repository
-integration tests for Registry, Service Requests, Work Orders, Technicians, assignments and parts
-inventory. Inventory integration coverage races concurrent stock reservations, proves no oversell,
-checks release and consumption balances, rejects stock reductions below reserved quantities,
-prevents Work Order closure while parts remain reserved, and verifies movement history is append-only.
-Assignment coverage checks concurrent overlap, adjacent windows, tenant isolation, release history,
-and database-side rejection of inactive technicians, missing qualifications, unavailable windows
-and non-open Work Orders. The Node CI matrix
-also type-checks, builds and runs the configured workspace unit tests. See the
+The Field Operations PostgreSQL smoke script applies all seven migrations and runs real repository
+integration tests for Registry, Service Requests, Work Orders, Technicians, assignments, parts
+inventory and field execution. Coverage includes concurrent stock-reservation and labour-overlap
+races, checklist failure/rework/resubmission, evidence metadata, verification history, approved
+completion, append-only records, Asset service history and tenant isolation. The Node CI matrix also
+type-checks, builds and runs the configured workspace unit tests. Exact-head PR #49 CI run
+[#392](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52496687286) and
+post-merge `main` CI run [#393](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52497132061)
+passed Node 22.12.0, Node 26 and Docker Compose. See the
 [Testing and Quality strategy](../wiki/testing-and-quality.md) and [delivery roadmap](../roadmap.md)
 for current exact-head evidence.
 
 ## Next implementation slice
 
-Next implement field execution: parts-used/returned records, labour entries, checklists, completion
-evidence, verification and asset service history. Authentication,
-membership/resource authorization, an inbound API and a real web workflow remain separate
-release gates before any tenant data is exposed publicly.
+Implement the trusted authentication and authorization boundary before creating public Field
+Operations routes. The server must derive the principal from a verified credential/session, derive
+tenant context from current authenticated membership, and enforce resource ownership at the
+Field Operations service boundary. Add negative cross-tenant and unauthorized-member tests plus
+API contract tests. Never treat a client-supplied tenant, user or role header as proof of identity.
+
+After those gates pass, add the authenticated Field Operations process/API and a real web workflow.
+Implement binary evidence upload/download through a service-owned object-storage adapter only with
+access control, content validation, malware scanning and lifecycle/retention rules.
