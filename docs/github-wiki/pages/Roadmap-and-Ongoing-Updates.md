@@ -5,6 +5,7 @@
 1. Resolve the shared principal/trust contract:
    - [Issue #40](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/40) owns Identity user authentication, sessions, assertion issuance and issuer-side key lifecycle.
    - [Issue #41](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/41) owns workload authentication, downstream assertion validation, tenant selection, membership freshness/revocation and fail-closed behavior.
+
 2. Implement Identity authentication and the selected session/assertion lifecycle.
 3. Implement Tenant membership and authorization based on the agreed trust contract.
 4. Add authenticated Field Operations inbound routes and enforce object/resource ownership inside the Field Operations boundary.
@@ -24,6 +25,7 @@
 Update the wiki and changelog when a meaningful milestone is merged—not on every individual commit or every CI retry.
 
 For each completed milestone:
+
 1. Record the date, PR number, merge commit and concise outcome.
 2. Link the exact-head CI run and post-merge verification.
 3. State what is implemented, what remains missing and any new security boundary.
