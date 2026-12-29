@@ -50,6 +50,7 @@ docs/
 अभी के Node.js applications में NestJS process और HTTP boundary पर इस्तेमाल हो रहा है। इसका मतलब यह नहीं कि हर future service में NestJS ही होना चाहिए।
 
 मुख्य नियम:
+
 - Domain/Application को framework से स्वतंत्र रखें।
 - Database और बाहरी provider का code Infrastructure में रखें।
 - हर service अपना data खुद manage करे।
