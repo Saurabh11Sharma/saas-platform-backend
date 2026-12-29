@@ -464,6 +464,10 @@ export class PostgresFieldExecutionRepository implements FieldExecutionRepositor
     verification: WorkOrderVerification,
   ): Promise<boolean> {
     const scope = requireTenantScope(workOrder.tenantId, verification.tenantId);
+    const completedAt = workOrder.completedAt;
+    if (workOrder.status !== 'completed' || completedAt === undefined) {
+      throw new Error('Completed Work Orders require a completion timestamp');
+    }
     return this.sql.begin(async (tx) => {
       await setTenant(tx, scope);
       const current = await tx.unsafe<{ id: string }[]>(
@@ -498,7 +502,7 @@ export class PostgresFieldExecutionRepository implements FieldExecutionRepositor
       const completed = await tx.unsafe<{ id: string }[]>(
         "UPDATE field_operations.work_orders SET status = 'completed', completed_at = $1, version = version + 1, updated_at = transaction_timestamp() WHERE tenant_id = $2 AND id = $3::uuid AND status = $4 AND version = $5 RETURNING id::text AS id",
         [
-          workOrder.completedAt,
+          completedAt,
           scope,
           workOrder.id,
           expectedWorkOrderStatus,
