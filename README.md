@@ -39,7 +39,7 @@ There is **no platform-wide mandatory vendor stack** for future services. Choose
 
 This is **not** a universal runtime plugin loader. Hexagonal Architecture does not make a TypeScript service runnable on another programming language by changing a setting. Replacing a language/runtime or a provider with different data or delivery semantics is a service migration. See [ADR-0004](docs/architecture/decisions/0004-hexagonal-architecture-and-adapter-selection.md).
 
-The repository currently contains TypeScript/Node.js and NestJS applications, with PostgreSQL persistence implemented for Identity and an in-progress Field Operations registry workspace. These are facts about the existing code, **not a requirement that every future service use the same technology**. Other infrastructure containers or target technologies are not considered application integrations until working adapters and tests exist. See the [current implementation status](docs/roadmap.md).
+The repository currently contains TypeScript/Node.js and NestJS applications, with PostgreSQL persistence implemented for Identity and a persisted Field Operations workflow covering registry, service requests, SLA-backed work orders, technician assignments, parts inventory, field execution, verification and Asset service history. These are facts about the existing code, **not a requirement that every future service use the same technology**. Other infrastructure containers or target technologies are not considered application integrations until working adapters and tests exist. See the [current implementation status](docs/roadmap.md).
 
 ## Architecture at a glance
 
@@ -126,7 +126,9 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a change. The [Project En
 
 ## Project governance
 
-- [GitHub Wiki](https://github.com/Saurabh11Sharma/saas-platform-backend/wiki) — reader-facing project overview, architecture, setup, release history and ongoing updates (publication source is maintained in `docs/github-wiki/`).
+- [GitHub Wiki — English](https://github.com/Saurabh11Sharma/saas-platform-backend/wiki) — reader-facing project overview, architecture, setup, release history and ongoing updates.
+- [GitHub Wiki — सरल हिन्दी](https://github.com/Saurabh11Sharma/saas-platform-backend/wiki/Hindi-Home) — a separate Hindi landing page and independent Hindi guides.
+- Both language editions are maintained in `docs/github-wiki/pages/` and published by `.github/workflows/publish-wiki.yml`.
 - [Changelog](CHANGELOG.md) — verified merged-PR delivery history; no formal version releases are published yet.
 - [Project Engineering Wiki](docs/wiki/README.md) — detailed source-controlled handbook and navigation.
 - [Delivery roadmap](docs/roadmap.md) — verified status, priorities, and acceptance criteria.
