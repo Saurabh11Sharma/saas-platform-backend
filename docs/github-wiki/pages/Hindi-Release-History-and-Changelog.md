@@ -3,11 +3,12 @@
 ## Version और release का मतलब
 
 29 दिसम्बर 2026 तक:
+
 - GitHub पर कोई formal Release प्रकाशित नहीं हुआ है।
 - कोई semantic version tag जैसे `v0.1.0` या `v1.0.0` नहीं है।
 - Project अभी pre-release development में है।
 - Repository 12 नवम्बर 2026 को शुरू हुई थी।
-- PR #52 merge होने के बाद verified history में 108 reachable commits और 45 merged pull requests हैं।
+- PR #53 merge होने के बाद verified history में 108 reachable commits और 45 merged pull requests हैं।
 
 इसलिए package के अंदर दिखने वाले version number को official product release न समझें। असली release तभी होगा जब reviewed release candidate, tests, security और deployment readiness पूरी हों और release tag बनाया जाए।
 
@@ -52,6 +53,7 @@
 ## आगे से इतिहास कैसे update होगा?
 
 हर महत्वपूर्ण काम merge होने पर:
+
 1. PR number, तारीख और result लिखें।
 2. Exact-head CI और main verification links जोड़ें।
 3. कौन सा feature बना और क्या बाकी है, साफ लिखें।
