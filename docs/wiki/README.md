@@ -8,6 +8,10 @@ It is the **single navigation point** for product and engineering knowledge. Foc
 
 ## Start here
 
+The concise public-facing GitHub Wiki is published at
+[github.com/Saurabh11Sharma/saas-platform-backend/wiki](https://github.com/Saurabh11Sharma/saas-platform-backend/wiki).
+Its version-controlled source pack is maintained in [docs/github-wiki](../github-wiki/README.md).
+
 | Audience / task                                          | Guide                                                                                   |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | New contributor or project overview                      | [Product and requirements](product-and-requirements.md)                                 |
