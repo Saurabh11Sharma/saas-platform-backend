@@ -126,7 +126,9 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a change. The [Project En
 
 ## Project governance
 
-- [Project Engineering Wiki](docs/wiki/README.md) — handbook and navigation.
+- [GitHub Wiki](https://github.com/Saurabh11Sharma/saas-platform-backend/wiki) — reader-facing project overview, architecture, setup, release history and ongoing updates (publication source is maintained in `docs/github-wiki/`).
+- [Changelog](CHANGELOG.md) — verified merged-PR delivery history; no formal version releases are published yet.
+- [Project Engineering Wiki](docs/wiki/README.md) — detailed source-controlled handbook and navigation.
 - [Delivery roadmap](docs/roadmap.md) — verified status, priorities, and acceptance criteria.
 - [Architecture Decision Records](docs/architecture/decisions/README.md) — decisions and trade-offs.
 - [CI/CD guide](docs/ci-cd.md) — implemented checks and delivery boundaries.
