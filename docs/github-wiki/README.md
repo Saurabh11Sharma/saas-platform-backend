@@ -1,32 +1,31 @@
 # GitHub Wiki source pack
 
-This folder contains the version-controlled Markdown source for the repository's GitHub Wiki pages. Keep it in the main repository so the page content has normal code review, history and backups.
+This folder contains the version-controlled Markdown source for the repository's reader-facing GitHub Wiki. Keeping the content in the main repository gives the pages normal code review, history, and backups.
 
-## Publication status
+## Publication
 
-Repository settings confirm that Wiki is enabled. However, GitHub has not initialized the separate `SaaS Platform Backend.wiki` git repository yet: its repository endpoint currently returns 404. GitHub's documented flow requires saving the first page through the repository's **Wiki → New Page → Save Page** UI before the wiki can be cloned.
+The GitHub Wiki was initialized by the repository owner on 29 December 2026. The source pages are under `pages/`.
 
-The connected GitHub integration can create ordinary repository files, branches, issues and PRs, but it does not expose Wiki page creation or a git push to the special `.wiki.git` remote. This source pack is ready; publishing it into the Wiki section requires the one-time first-page initialization and a git push.
+The workflow [publish-wiki.yml](../../.github/workflows/publish-wiki.yml) publishes them to the Wiki after changes to `docs/github-wiki/pages/**` reach `main`. It uses the repository-scoped `GITHUB_TOKEN` with `contents: write`; it does not require a personal access token or third-party action. The workflow copies the nine maintained pages and preserves any additional Wiki pages that are not part of this source pack.
 
-## One-time publish
+The initial Home page only needs to be created manually once in GitHub's Wiki UI. That bootstrap step has already been completed.
 
-1. Open [the repository Wiki](https://github.com/Saurabh11Sharma/saas-platform-backend/wiki).
-2. Select **Create the first page** or **New Page**.
-3. Save a simple page titled **Home**. The content can be replaced by `pages/Home.md`.
-4. In a Codespace or local clone of the main repository, run:
+## Manual publication fallback
+
+Use this only when the sync workflow is disabled or unavailable. Run from the main repository root:
 
 ```bash
 git clone https://github.com/Saurabh11Sharma/saas-platform-backend.wiki.git ../saas-platform-backend.wiki
 cp docs/github-wiki/pages/*.md ../saas-platform-backend.wiki/
 cd ../saas-platform-backend.wiki
-git add *.md
-git commit -m "docs(wiki): publish project handbook and history"
+git add Home.md Project-Overview.md Architecture-and-Project-Structure.md Development-Setup-and-Usage.md Field-Operations-Product-Guide.md Security-and-Tenant-Isolation.md Release-History-and-Changelog.md References-and-Architecture-Decisions.md Roadmap-and-Ongoing-Updates.md
+git diff --cached --quiet || git commit -m "docs(wiki): publish project handbook and history"
 git push origin HEAD
 ```
 
-The wiki's default branch is the live version. The first-page initialization must be completed before cloning, as described in [GitHub's Wiki documentation](https://docs.github.com/en/communities/documenting-your-project-with-wikis/adding-or-editing-wiki-pages).
+If the Wiki repository is already cloned, pull its latest default-branch changes before copying the source pages.
 
-## Pages
+## Maintained pages
 
 - `pages/Home.md`
 - `pages/Project-Overview.md`
@@ -38,6 +37,12 @@ The wiki's default branch is the live version. The first-page initialization mus
 - `pages/References-and-Architecture-Decisions.md`
 - `pages/Roadmap-and-Ongoing-Updates.md`
 
-## Maintenance rule
+## Maintenance rules
 
-Update these pages in the same PR as the corresponding roadmap/changelog/daily-log changes. The repository's `docs/wiki/` remains the engineering handbook; this pack is the concise reader-facing GitHub Wiki navigation layer.
+1. Update the relevant Wiki source page in the same pull request as its roadmap, implementation, or security documentation change.
+2. Record delivery milestones in the root `CHANGELOG.md`; do not invent release versions or tags.
+3. Keep the distinction between implemented, in-progress, planned, and blocked capabilities explicit.
+4. Preserve Wiki pages not maintained in this source pack; the sync workflow does not delete unrelated pages.
+5. Verify the live Home page and navigation after changes to the Wiki structure.
+
+The `docs/wiki/` directory remains the detailed, source-controlled Project Engineering Handbook. This Wiki pack is the shorter public-facing project guide.
