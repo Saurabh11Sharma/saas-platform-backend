@@ -29,4 +29,4 @@
 - Database की Row-Level Security अकेले user की पहचान या permission साबित नहीं करती।
 - अभी production deployment नहीं हुआ है।
 
-इस section के सभी pages हिन्दी में अलग रखे गए हैं। English pages की सामग्री यहाँ मिलाई नहीं गई है।
+इस हिस्से के सभी लेख आसान हिन्दी में अलग-अलग लिखे गए हैं।
