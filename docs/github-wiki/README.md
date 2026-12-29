@@ -10,6 +10,8 @@ The workflow [publish-wiki.yml](../../.github/workflows/publish-wiki.yml) publis
 
 The initial Home page only needs to be created manually once in GitHub's Wiki UI. That bootstrap step has already been completed.
 
+The source files are authoritative, but their presence in `main` does not by itself prove that the live Wiki is current. After each publishing change, verify that the `Publish GitHub Wiki` Actions run completed successfully and check the affected live page and sidebar before reporting the update as published.
+
 ## Manual publication fallback
 
 Use this only when the sync workflow is disabled or unavailable. Run from the main repository root:
