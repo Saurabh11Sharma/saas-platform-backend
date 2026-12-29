@@ -10,7 +10,12 @@ All notable repository milestones are recorded here. This project has not publis
 - Framework-independent Field Operations domain/application package with PostgreSQL adapters and migrations 001–007.
 - Identity registration foundation, dedicated PostgreSQL persistence and Argon2id password-hashing/verification adapter.
 - Project Engineering handbook, architecture decision records, security threat model, API contract standards, operational guidance and CI quality gates.
-- Source pack for the repository GitHub Wiki, covering overview, architecture, setup, product capabilities, security, release history, references and ongoing updates.
+- Separate English and simple-Hindi source packs for the repository GitHub Wiki, with independent home pages, navigation groups and matching reader guides.
+
+### Added
+
+- A separate **सरल हिन्दी** Wiki edition with its own Hindi home page, eight Hindi guides and a dedicated sidebar group; English articles remain English-only.
+- Automated publishing of both language editions from the same reviewed source tree.
 
 ### Changed
 
