@@ -132,7 +132,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a change. The [Project En
 - [Changelog](CHANGELOG.md) — verified merged-PR delivery history; no formal version releases are published yet.
 - [Project Engineering Wiki](docs/wiki/README.md) — detailed source-controlled handbook and navigation.
 - [Delivery roadmap](docs/roadmap.md) — verified status, priorities, and acceptance criteria.
-- [Architecture Decision Records](docs/architecture/decisions/README.md) — decisions and trade-offs.
+- [Architecture Decision Records](docs/architecture/decisions/README.md) — decisions and trade-offs, including [ADR-0009](docs/architecture/decisions/0009-browser-first-authentication-and-server-sessions.md) for the initial browser-first authentication/session direction.
+- Initial authentication is browser-first by design only; public login, sessions, BFF, and tenant authorization are not implemented.
 - [CI/CD guide](docs/ci-cd.md) — implemented checks and delivery boundaries.
 - [Development standards](docs/development-standards.md) — concise engineering rules.
 - [Engineering daily log](docs/progress/daily-log.md) — chronological implementation and validation record.
