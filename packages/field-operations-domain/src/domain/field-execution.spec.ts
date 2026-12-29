@@ -33,7 +33,12 @@ describe('Field execution domain', () => {
       () => checklist.submit(at('2026-12-28T09:01:00Z')),
       FieldExecutionValidationError,
     );
-    checklist.answerItem('GUARD', 'not_applicable', 'Guard is not fitted to this model', at('2026-12-28T09:02:00Z'));
+    checklist.answerItem(
+      'GUARD',
+      'not_applicable',
+      'Guard is not fitted to this model',
+      at('2026-12-28T09:02:00Z'),
+    );
     checklist.submit(at('2026-12-28T09:03:00Z'));
     assert.equal(checklist.status, 'submitted');
     assert.equal(checklist.items[1].result, 'not_applicable');

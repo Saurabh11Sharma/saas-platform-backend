@@ -50,7 +50,8 @@ interface EvidenceRow {
   tenant_id: string;
   work_order_id: string;
   technician_id: string;
-  evidence_type: 'before_photo' | 'after_photo' | 'document' | 'checklist_photo' | 'customer_signature';
+  evidence_type:
+    'before_photo' | 'after_photo' | 'document' | 'checklist_photo' | 'customer_signature';
   storage_key: string;
   media_type: string;
   byte_size: number | string;
@@ -219,15 +220,16 @@ export class PostgresFieldExecutionRepository implements FieldExecutionRepositor
     const scope = requireTenantScope(tenantId);
     return this.sql.begin(async (tx) => {
       await setTenant(tx, scope);
-      const rows = technicianId === undefined
-        ? await tx.unsafe<{ id: string }[]>(
-            "SELECT id::text AS id FROM field_operations.work_order_assignments WHERE tenant_id = $1 AND work_order_id = $2::uuid AND status = 'active' LIMIT 1",
-            [scope, workOrderId],
-          )
-        : await tx.unsafe<{ id: string }[]>(
-            "SELECT id::text AS id FROM field_operations.work_order_assignments WHERE tenant_id = $1 AND work_order_id = $2::uuid AND technician_id = $3::uuid AND status = 'active' LIMIT 1",
-            [scope, workOrderId, technicianId],
-          );
+      const rows =
+        technicianId === undefined
+          ? await tx.unsafe<{ id: string }[]>(
+              "SELECT id::text AS id FROM field_operations.work_order_assignments WHERE tenant_id = $1 AND work_order_id = $2::uuid AND status = 'active' LIMIT 1",
+              [scope, workOrderId],
+            )
+          : await tx.unsafe<{ id: string }[]>(
+              "SELECT id::text AS id FROM field_operations.work_order_assignments WHERE tenant_id = $1 AND work_order_id = $2::uuid AND technician_id = $3::uuid AND status = 'active' LIMIT 1",
+              [scope, workOrderId, technicianId],
+            );
       return rows.length === 1;
     });
   }
@@ -237,7 +239,7 @@ export class PostgresFieldExecutionRepository implements FieldExecutionRepositor
     await this.sql.begin(async (tx) => {
       await setTenant(tx, scope);
       const workOrders = await tx.unsafe<{ status: string }[]>(
-        "SELECT status FROM field_operations.work_orders WHERE tenant_id = $1 AND id = $2::uuid FOR UPDATE",
+        'SELECT status FROM field_operations.work_orders WHERE tenant_id = $1 AND id = $2::uuid FOR UPDATE',
         [scope, checklist.workOrderId],
       );
       if (!workOrders[0] || workOrders[0].status !== 'in_progress') {
@@ -505,22 +507,13 @@ export class PostgresFieldExecutionRepository implements FieldExecutionRepositor
 
       const completed = await tx.unsafe<{ id: string }[]>(
         "UPDATE field_operations.work_orders SET status = 'completed', completed_at = $1, version = version + 1, updated_at = transaction_timestamp() WHERE tenant_id = $2 AND id = $3::uuid AND status = $4 AND version = $5 RETURNING id::text AS id",
-        [
-          completedAt,
-          scope,
-          workOrder.id,
-          expectedWorkOrderStatus,
-          expectedWorkOrderVersion,
-        ],
+        [completedAt, scope, workOrder.id, expectedWorkOrderStatus, expectedWorkOrderVersion],
       );
       return completed.length === 1;
     });
   }
 
-  async listVerifications(
-    tenantId: string,
-    workOrderId: string,
-  ): Promise<WorkOrderVerification[]> {
+  async listVerifications(tenantId: string, workOrderId: string): Promise<WorkOrderVerification[]> {
     const scope = requireTenantScope(tenantId);
     return this.sql.begin(async (tx) => {
       await setTenant(tx, scope);

@@ -1,11 +1,7 @@
 export type ChecklistResult = 'pending' | 'pass' | 'fail' | 'not_applicable';
 export type ChecklistStatus = 'open' | 'submitted';
 export type EvidenceType =
-  | 'before_photo'
-  | 'after_photo'
-  | 'document'
-  | 'checklist_photo'
-  | 'customer_signature';
+  'before_photo' | 'after_photo' | 'document' | 'checklist_photo' | 'customer_signature';
 export type VerificationDecision = 'approved' | 'rework';
 
 export class FieldExecutionValidationError extends Error {
@@ -61,7 +57,9 @@ export class ChecklistItem {
   private constructor(props: ChecklistItemProps) {
     this.code = requiredText(props.code, 'Checklist item code', 80).toUpperCase();
     if (!/^[A-Z0-9][A-Z0-9._/-]*$/.test(this.code)) {
-      throw new FieldExecutionValidationError('Checklist item code contains unsupported characters');
+      throw new FieldExecutionValidationError(
+        'Checklist item code contains unsupported characters',
+      );
     }
     this.description = requiredText(props.description, 'Checklist item description', 500);
     this.required = props.required ?? true;
@@ -76,9 +74,13 @@ export class ChecklistItem {
     this.currentNotes =
       props.notes === undefined ? undefined : requiredText(props.notes, 'Checklist notes', 2000);
     this.currentAnsweredAt =
-      props.answeredAt === undefined ? undefined : validDate(props.answeredAt, 'Checklist answer date');
+      props.answeredAt === undefined
+        ? undefined
+        : validDate(props.answeredAt, 'Checklist answer date');
     if (this.currentResult === 'pending' && (this.currentNotes || this.currentAnsweredAt)) {
-      throw new FieldExecutionValidationError('Pending checklist items cannot contain answer metadata');
+      throw new FieldExecutionValidationError(
+        'Pending checklist items cannot contain answer metadata',
+      );
     }
     if (this.currentResult !== 'pending' && this.currentAnsweredAt === undefined) {
       throw new FieldExecutionValidationError('Answered checklist items require an answer date');
@@ -87,7 +89,9 @@ export class ChecklistItem {
       (this.currentResult === 'fail' || this.currentResult === 'not_applicable') &&
       this.currentNotes === undefined
     ) {
-      throw new FieldExecutionValidationError('Failed and not-applicable items require an explanation');
+      throw new FieldExecutionValidationError(
+        'Failed and not-applicable items require an explanation',
+      );
     }
   }
 
@@ -107,12 +111,18 @@ export class ChecklistItem {
     return this.currentAnsweredAt === undefined ? undefined : new Date(this.currentAnsweredAt);
   }
 
-  answer(result: Exclude<ChecklistResult, 'pending'>, notes: string | undefined, answeredAt: Date): void {
+  answer(
+    result: Exclude<ChecklistResult, 'pending'>,
+    notes: string | undefined,
+    answeredAt: Date,
+  ): void {
     const date = validDate(answeredAt, 'Checklist answer date');
     const normalizedNotes =
       notes === undefined ? undefined : requiredText(notes, 'Checklist notes', 2000);
     if ((result === 'fail' || result === 'not_applicable') && normalizedNotes === undefined) {
-      throw new FieldExecutionValidationError('Failed and not-applicable items require an explanation');
+      throw new FieldExecutionValidationError(
+        'Failed and not-applicable items require an explanation',
+      );
     }
     this.currentResult = result;
     this.currentNotes = normalizedNotes;
@@ -172,7 +182,9 @@ export class WorkOrderChecklist {
       throw new FieldExecutionValidationError('Checklist status is invalid');
     }
     this.currentSubmittedAt =
-      props.submittedAt === undefined ? undefined : validDate(props.submittedAt, 'Checklist submission date');
+      props.submittedAt === undefined
+        ? undefined
+        : validDate(props.submittedAt, 'Checklist submission date');
     this.currentVersion = validVersion(props.version ?? 1);
     if ((this.currentStatus === 'submitted') !== (this.currentSubmittedAt !== undefined)) {
       throw new FieldExecutionValidationError('Submitted checklists require a submission date');
@@ -228,7 +240,9 @@ export class WorkOrderChecklist {
   submit(submittedAt: Date): void {
     this.assertOpen();
     if (!this.isReadyForSubmission()) {
-      throw new FieldExecutionValidationError('All required checklist items must pass or be not applicable');
+      throw new FieldExecutionValidationError(
+        'All required checklist items must pass or be not applicable',
+      );
     }
     this.currentSubmittedAt = validDate(submittedAt, 'Checklist submission date');
     this.currentStatus = 'submitted';
@@ -251,14 +265,15 @@ export class WorkOrderChecklist {
 
   private assertOpen(): void {
     if (this.currentStatus !== 'open') {
-      throw new FieldExecutionValidationError('Submitted checklists must be reopened before editing');
+      throw new FieldExecutionValidationError(
+        'Submitted checklists must be reopened before editing',
+      );
     }
   }
 
   private isReadyForSubmission(): boolean {
     return this.currentItems.every(
-      (item) =>
-        !item.required || item.result === 'pass' || item.result === 'not_applicable',
+      (item) => !item.required || item.result === 'pass' || item.result === 'not_applicable',
     );
   }
 }
@@ -301,10 +316,13 @@ export class WorkOrderLabourEntry {
       throw new FieldExecutionValidationError('Labour time interval or break duration is invalid');
     }
     if (this.breakMinutes >= elapsedMinutes) {
-      throw new FieldExecutionValidationError('Break duration must be shorter than the labour interval');
+      throw new FieldExecutionValidationError(
+        'Break duration must be shorter than the labour interval',
+      );
     }
     this.durationMinutes = elapsedMinutes - this.breakMinutes;
-    this.notes = props.notes === undefined ? undefined : requiredText(props.notes, 'Labour notes', 2000);
+    this.notes =
+      props.notes === undefined ? undefined : requiredText(props.notes, 'Labour notes', 2000);
   }
 
   static create(props: LabourEntryProps): WorkOrderLabourEntry {
@@ -347,7 +365,15 @@ export class WorkOrderEvidence {
     this.workOrderId = requiredText(props.workOrderId, 'Work Order id', 160);
     this.technicianId = requiredText(props.technicianId, 'Technician id', 160);
     this.evidenceType = props.evidenceType;
-    if (!['before_photo', 'after_photo', 'document', 'checklist_photo', 'customer_signature'].includes(this.evidenceType)) {
+    if (
+      ![
+        'before_photo',
+        'after_photo',
+        'document',
+        'checklist_photo',
+        'customer_signature',
+      ].includes(this.evidenceType)
+    ) {
       throw new FieldExecutionValidationError('Evidence type is invalid');
     }
     this.storageKey = requiredText(props.storageKey, 'Evidence storage key', 512);
@@ -358,7 +384,11 @@ export class WorkOrderEvidence {
     if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(this.mediaType)) {
       throw new FieldExecutionValidationError('Evidence media type is not supported');
     }
-    if (!Number.isInteger(props.byteSize) || props.byteSize < 1 || props.byteSize > 25 * 1024 * 1024) {
+    if (
+      !Number.isInteger(props.byteSize) ||
+      props.byteSize < 1 ||
+      props.byteSize > 25 * 1024 * 1024
+    ) {
       throw new FieldExecutionValidationError('Evidence size must be between 1 byte and 25 MiB');
     }
     this.byteSize = props.byteSize;
@@ -372,7 +402,9 @@ export class WorkOrderEvidence {
       throw new FieldExecutionValidationError('Evidence upload date cannot be before capture date');
     }
     this.caption =
-      props.caption === undefined ? undefined : requiredText(props.caption, 'Evidence caption', 1000);
+      props.caption === undefined
+        ? undefined
+        : requiredText(props.caption, 'Evidence caption', 1000);
   }
 
   static create(props: WorkOrderEvidenceProps): WorkOrderEvidence {

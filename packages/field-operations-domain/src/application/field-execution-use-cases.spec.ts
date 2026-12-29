@@ -94,7 +94,9 @@ function fixture() {
   };
 
   const useCases = new FieldExecutionUseCases(
-    { findById: async (scope, id) => scope === tenantId && id === workOrderId ? workOrder : null },
+    {
+      findById: async (scope, id) => (scope === tenantId && id === workOrderId ? workOrder : null),
+    },
     repository,
     { generate: () => `generated-${++nextId}` },
     { now: () => at('2026-12-28T14:00:00Z') },

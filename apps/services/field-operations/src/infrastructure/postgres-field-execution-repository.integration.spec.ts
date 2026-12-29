@@ -98,7 +98,10 @@ it('records checklist, labour and evidence, handles rework, verifies completion 
   const currentRequest = await requests.findById(tenantId, requestId);
   assert.ok(currentRequest);
   currentRequest.triage('high', 'Production equipment requires service');
-  assert.equal(await requests.transition(currentRequest, 'submitted', currentRequest.version), true);
+  assert.equal(
+    await requests.transition(currentRequest, 'submitted', currentRequest.version),
+    true,
+  );
 
   const workOrderCases = new WorkOrderUseCases(
     requests,
@@ -164,13 +167,7 @@ it('records checklist, labour and evidence, handles rework, verifies completion 
     ],
   });
   assert.equal(checklist.status, 'open');
-  await execution.answerChecklistItem(
-    tenantId,
-    workOrder.id,
-    'SAFETY-01',
-    'POWER',
-    'pass',
-  );
+  await execution.answerChecklistItem(tenantId, workOrder.id, 'SAFETY-01', 'POWER', 'pass');
   await assert.rejects(
     execution.submitChecklist(tenantId, workOrder.id, 'SAFETY-01'),
     /All required checklist items must pass or be not applicable/,
@@ -283,7 +280,10 @@ it('records checklist, labour and evidence, handles rework, verifies completion 
   assert.equal((await orders.findById(tenantId, workOrder.id))?.status, 'completed');
 
   const verificationHistory = await execution.verificationHistory(tenantId, workOrder.id);
-  assert.deepEqual(verificationHistory.map((item) => item.decision), ['rework', 'approved']);
+  assert.deepEqual(
+    verificationHistory.map((item) => item.decision),
+    ['rework', 'approved'],
+  );
   const assignmentHistory = await assignmentCases.history(tenantId, workOrder.id);
   assert.equal(assignmentHistory.length, 1);
   assert.equal(assignmentHistory[0].status, 'completed');

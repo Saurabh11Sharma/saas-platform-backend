@@ -144,19 +144,25 @@ export class FieldExecutionUseCases {
 
   async addLabour(command: AddLabourCommand): Promise<WorkOrderLabourEntry> {
     const workOrder = await this.requireInProgressWorkOrder(command.tenantId, command.workOrderId);
-    if (!(await this.repository.hasActiveAssignment(
-      command.tenantId,
-      command.workOrderId,
-      command.technicianId,
-    ))) {
-      throw new FieldExecutionReadinessError('Only an actively assigned technician can record labour');
+    if (
+      !(await this.repository.hasActiveAssignment(
+        command.tenantId,
+        command.workOrderId,
+        command.technicianId,
+      ))
+    ) {
+      throw new FieldExecutionReadinessError(
+        'Only an actively assigned technician can record labour',
+      );
     }
     const now = this.clock.now();
     if (
       command.startedAt.getTime() < workOrder.createdAt.getTime() ||
       command.endedAt.getTime() > now.getTime()
     ) {
-      throw new FieldExecutionValidationError('Labour time must fall within the Work Order lifetime and not be in the future');
+      throw new FieldExecutionValidationError(
+        'Labour time must fall within the Work Order lifetime and not be in the future',
+      );
     }
     const entry = WorkOrderLabourEntry.create({
       id: this.ids.generate(),
@@ -180,19 +186,25 @@ export class FieldExecutionUseCases {
 
   async addEvidence(command: AddEvidenceCommand): Promise<WorkOrderEvidence> {
     const workOrder = await this.requireInProgressWorkOrder(command.tenantId, command.workOrderId);
-    if (!(await this.repository.hasActiveAssignment(
-      command.tenantId,
-      command.workOrderId,
-      command.technicianId,
-    ))) {
-      throw new FieldExecutionReadinessError('Only an actively assigned technician can attach evidence');
+    if (
+      !(await this.repository.hasActiveAssignment(
+        command.tenantId,
+        command.workOrderId,
+        command.technicianId,
+      ))
+    ) {
+      throw new FieldExecutionReadinessError(
+        'Only an actively assigned technician can attach evidence',
+      );
     }
     const now = this.clock.now();
     if (
       command.capturedAt.getTime() < workOrder.createdAt.getTime() ||
       command.uploadedAt.getTime() > now.getTime()
     ) {
-      throw new FieldExecutionValidationError('Evidence dates must fall within the Work Order lifetime');
+      throw new FieldExecutionValidationError(
+        'Evidence dates must fall within the Work Order lifetime',
+      );
     }
     const evidence = WorkOrderEvidence.create({
       id: this.ids.generate(),
@@ -242,13 +254,19 @@ export class FieldExecutionUseCases {
       this.repository.listEvidence(tenantId, workOrderId),
     ]);
     if (checklists.length === 0 || checklists.some((item) => item.status !== 'submitted')) {
-      throw new FieldExecutionReadinessError('Every required Work Order checklist must be submitted');
+      throw new FieldExecutionReadinessError(
+        'Every required Work Order checklist must be submitted',
+      );
     }
     if (labour.length === 0) {
-      throw new FieldExecutionReadinessError('At least one labour entry is required before approval');
+      throw new FieldExecutionReadinessError(
+        'At least one labour entry is required before approval',
+      );
     }
     if (evidence.length === 0) {
-      throw new FieldExecutionReadinessError('At least one completion evidence item is required before approval');
+      throw new FieldExecutionReadinessError(
+        'At least one completion evidence item is required before approval',
+      );
     }
     const expectedStatus: WorkOrderStatus = workOrder.status;
     const expectedVersion = workOrder.version;
