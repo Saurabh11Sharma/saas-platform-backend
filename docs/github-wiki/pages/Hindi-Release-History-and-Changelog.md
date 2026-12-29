@@ -7,7 +7,7 @@
 - कोई semantic version tag जैसे `v0.1.0` या `v1.0.0` नहीं है।
 - Project अभी pre-release development में है।
 - Repository 12 नवम्बर 2026 को शुरू हुई थी।
-- PR #52 merge होने के बाद verified history में 107 reachable commits और 44 merged pull requests हैं।
+- PR #52 merge होने के बाद verified history में 108 reachable commits और 45 merged pull requests हैं।
 
 इसलिए package के अंदर दिखने वाले version number को official product release न समझें। असली release तभी होगा जब reviewed release candidate, tests, security और deployment readiness पूरी हों और release tag बनाया जाए।
 
@@ -39,8 +39,11 @@
 ### 29 दिसम्बर: documentation और हिन्दी section
 - English GitHub Wiki के नौ pages प्रकाशित किए गए।
 - Wiki pages को repository से अपने आप sync करने वाला GitHub Actions workflow बनाया गया।
-- सरल हिन्दी के लिए अलग landing page और अलग हिन्दी guides जोड़ी गईं।
+- सरल हिन्दी के लिए अलग landing page, आठ हिन्दी guides और अलग sidebar section जोड़ा गया।
+- English और हिन्दी articles को अलग रखा गया; केवल language चुनने के लिए अलग entry point दिया गया।
 - Changelog और roadmap को repository की latest history से मिलाया गया।
+
+इस update का PR [#53](https://github.com/Saurabh11Sharma/saas-platform-backend/pull/53) है। इसके merge होने के बाद कुल history 108 commits और 45 merged PRs की होगी।
 
 ## सभी PR की पूरी सूची
 
