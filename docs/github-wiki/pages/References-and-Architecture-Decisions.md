@@ -15,16 +15,25 @@
 
 ## Architecture Decision Records
 
-| ADR | Subject | Status |
-| --- | --- | --- |
-| [ADR-0001](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0001-microservices.md) | Microservices | Accepted guidance; verify service-boundary constraints |
-| [ADR-0002](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0002-rabbitmq.md) | RabbitMQ | Target choice; application integration not implemented |
-| [ADR-0003](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0003-service-owned-persistence.md) | Service-owned persistence | Accepted |
-| [ADR-0004](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0004-hexagonal-architecture-and-adapter-selection.md) | Hexagonal Architecture and adapter selection | Accepted |
-| [ADR-0005](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0005-http-api-contracts-and-error-semantics.md) | HTTP API contracts and error semantics | Accepted standard; public routes not yet implemented |
-| [ADR-0006](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0006-reliable-event-delivery.md) | Reliable event delivery | Target design; outbox/inbox/publisher/consumer not implemented |
-| [ADR-0007](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0007-tenant-context-and-service-authorization.md) | Tenant context and service-level authorization | Accepted target model; not implemented |
-| [ADR-0008](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0008-opentelemetry-instrumentation.md) | OpenTelemetry instrumentation | Target standard; SDKs/exporters/dashboards not implemented |
+| ADR                                                                                                                                                             | Subject                                        | Status                                                         |
+
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------- |
+
+| [ADR-0001](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0001-microservices.md)                                | Microservices                                  | Accepted guidance; verify service-boundary constraints         |
+
+| [ADR-0002](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0002-rabbitmq.md)                                     | RabbitMQ                                       | Target choice; application integration not implemented         |
+
+| [ADR-0003](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0003-service-owned-persistence.md)                    | Service-owned persistence                      | Accepted                                                       |
+
+| [ADR-0004](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0004-hexagonal-architecture-and-adapter-selection.md) | Hexagonal Architecture and adapter selection   | Accepted                                                       |
+
+| [ADR-0005](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0005-http-api-contracts-and-error-semantics.md)       | HTTP API contracts and error semantics         | Accepted standard; public routes not yet implemented           |
+
+| [ADR-0006](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0006-reliable-event-delivery.md)                      | Reliable event delivery                        | Target design; outbox/inbox/publisher/consumer not implemented |
+
+| [ADR-0007](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0007-tenant-context-and-service-authorization.md)     | Tenant context and service-level authorization | Accepted target model; not implemented                         |
+
+| [ADR-0008](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0008-opentelemetry-instrumentation.md)                | OpenTelemetry instrumentation                  | Target standard; SDKs/exporters/dashboards not implemented     |
 
 The ADR index and full decisions are maintained under `docs/architecture/decisions/`.
 
