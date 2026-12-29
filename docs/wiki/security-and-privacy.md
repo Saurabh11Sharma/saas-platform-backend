@@ -21,7 +21,7 @@ CI verifies a real hash, correct-password verification, and wrong-password rejec
 
 ## Identity account lifecycle threat model
 
-The [Identity Account Lifecycle Threat Model](../security/identity-account-lifecycle-threat-model.md) records the current verified boundary, trust zones, lifecycle threats, required controls, open architecture decisions, and release gates. It is a design baseline, not an implementation or compliance claim. Update it with each public Identity lifecycle slice.
+The [Identity Account Lifecycle Threat Model](../security/identity-account-lifecycle-threat-model.md) records the current verified boundary, trust zones, lifecycle threats, required controls, and release gates. [ADR-0009](../architecture/decisions/0009-browser-first-authentication-and-server-sessions.md) selects a first-party browser client through a same-origin BFF with opaque server-side sessions; native/mobile, CLI and partner clients are deferred for separate review. This is design only: no login, session, BFF, CSRF, or principal propagation implementation exists. Neither document is an implementation or compliance claim. Update both with each reviewed Identity lifecycle slice.
 
 ## Authentication, authorization and tenancy
 
