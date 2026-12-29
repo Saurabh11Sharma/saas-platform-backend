@@ -12,6 +12,7 @@ Significant and long-lived architecture decisions are recorded as numbered Markd
 - [ADR-0006: Reliable event delivery](0006-reliable-event-delivery.md)
 - [ADR-0007: Tenant context and service-level authorization](0007-tenant-context-and-service-authorization.md)
 - [ADR-0008: OpenTelemetry instrumentation and telemetry export boundary](0008-opentelemetry-instrumentation.md)
+- [ADR-0009: Browser-first authentication and server-side sessions](0009-browser-first-authentication-and-server-sessions.md)
 
 ## When to write an ADR
 
