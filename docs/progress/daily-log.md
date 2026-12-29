@@ -2240,3 +2240,13 @@ the password-hashing and HTTP abuse-control requirements are also verified.
 - **History:** At this review checkpoint, `main` remains at 107 reachable commits and 44 merged pull requests through PR #52. PR #53 is open and is not part of the merged history. GitHub Releases and semantic-version tags remain absent; the changelog continues to use `Unreleased`.
 - **Issue alignment:** Issue #22 is the documentation-programme owner. Issues #40 and #41 remain the authentication/session and cross-service trust design gates; #43 remains the Field Operations product tracker; #44 remains the just-in-time platform-foundation tracker. Their technical acceptance criteria are unchanged because this documentation work does not implement those application capabilities.
 - **Verification status:** Link and source checks are being completed on this branch. Exact-head CI, post-merge `main` CI and the Wiki publication run must pass before the Hindi edition is considered live. No application behavior or database schema was changed.
+
+## 2026-12-29 — Hindi Wiki publication and post-merge history reconciliation
+
+- **PR #53 merged:** The separate simple-Hindi edition and documentation alignment were merged into `main` as `71b91e62fe94346fb0d85db9322c3593d99c8096`.
+- **Exact-head CI:** Run [#52524446677](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52524446677) passed Node 22.12.0, Node 26 and Docker Compose on the exact PR #53 head `4bda416f34af9f749bf2d3abb5fd81e5a1458e3f`.
+- **Wiki publication:** Run [#52524805878](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52524805878) succeeded. It cloned the initialized Wiki, copied all 18 maintained pages plus `_Sidebar.md`, committed the 12 changed Wiki files and pushed Wiki commit `bf706ed`.
+- **Post-merge main CI:** Run [#52524806007](https://github.com/Saurabh11Sharma/saas-platform-backend/actions/runs/52524806007) passed all three required jobs on merge commit `71b91e62fe94346fb0d85db9322c3593d99c8096`.
+- **History reconciliation:** After PR #53, `main` had 108 reachable commits and 45 merged PRs. This follow-up PR #54 records the post-reconciliation state of 109 reachable commits and 46 merged PRs through PR #54.
+- **Release status:** No GitHub Release or semantic-version tag exists; the project remains pre-release and the root changelog continues to use `Unreleased`.
+- **Issue alignment:** Issue #22 remains the documentation-programme owner; its Hindi-edition acceptance criteria and publication evidence are updated after this history reconciliation.
