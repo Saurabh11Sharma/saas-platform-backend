@@ -58,19 +58,31 @@ The default values are disposable local-development credentials only. Never reus
 
 ## Useful root scripts
 
-| Script | Purpose |
-| --- | --- |
-| `npm run dev:gateway` | Start the API Gateway |
-| `npm run dev:identity` | Start Identity |
-| `npm run dev:tenant` | Start Tenant shell |
-| `npm run dev:project` | Start Project shell |
-| `npm run dev:billing` | Start Billing shell |
+| Script                   | Purpose                                                         |
+
+| ------------------------ | --------------------------------------------------------------- |
+
+| `npm run dev:gateway`    | Start the API Gateway                                           |
+
+| `npm run dev:identity`   | Start Identity                                                  |
+
+| `npm run dev:tenant`     | Start Tenant shell                                              |
+
+| `npm run dev:project`    | Start Project shell                                             |
+
+| `npm run dev:billing`    | Start Billing shell                                             |
+
 | `npm run smoke:services` | Start/check implemented service processes and gateway readiness |
-| `npm run smoke:compose` | Check the Compose runtime and gateway integration |
-| `npm run format:check` | Verify Prettier formatting |
-| `npm run typecheck` | Type-check configured workspaces |
-| `npm run build` | Build configured workspaces |
-| `npm test` | Run configured unit suites |
+
+| `npm run smoke:compose`  | Check the Compose runtime and gateway integration               |
+
+| `npm run format:check`   | Verify Prettier formatting                                      |
+
+| `npm run typecheck`      | Type-check configured workspaces                                |
+
+| `npm run build`          | Build configured workspaces                                     |
+
+| `npm test`               | Run configured unit suites                                      |
 
 ## Database integration suites
 
