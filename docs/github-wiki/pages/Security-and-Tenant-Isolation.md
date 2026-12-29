@@ -5,12 +5,14 @@
 The repository does not yet expose public tenant-scoped business APIs. Do not treat persisted tenant data as safe for public access simply because database policies and tests exist.
 
 ### Identity
+
 - Identity has a registration domain/application foundation.
 - Identity owns a PostgreSQL database and least-privileged runtime role.
 - Argon2id hashing and verification live behind an application-owned port.
 - There is no public login/session/refresh-token endpoint.
 
 ### Tenant and Field Operations
+
 - Tenant is still a health-only service shell.
 - Tenant membership and authorization persistence are not implemented.
 - Field Operations has no running process or authenticated inbound API.
