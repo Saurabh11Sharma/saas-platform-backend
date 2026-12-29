@@ -37,17 +37,17 @@
 - Checklists, labour, evidence metadata, verification और Asset service history।
 
 ### 29 दिसम्बर: documentation और हिन्दी section
-- English GitHub Wiki के नौ pages प्रकाशित किए गए।
+- GitHub Wiki के नौ मूल pages प्रकाशित किए गए।
 - Wiki pages को repository से अपने आप sync करने वाला GitHub Actions workflow बनाया गया।
 - सरल हिन्दी के लिए अलग landing page, आठ हिन्दी guides और अलग sidebar section जोड़ा गया।
-- English और हिन्दी articles को अलग रखा गया; केवल language चुनने के लिए अलग entry point दिया गया।
+- हिन्दी के लेखों के लिए अलग मुख्य पृष्ठ और अलग menu बनाया गया।
 - Changelog और roadmap को repository की latest history से मिलाया गया।
 
 इस update का PR [#53](https://github.com/Saurabh11Sharma/saas-platform-backend/pull/53) है। इसके merge होने के बाद कुल history 108 commits और 45 merged PRs की होगी।
 
 ## सभी PR की पूरी सूची
 
-सभी merged pull requests की तारीख और विवरण English [Release History and Changelog](Release-History-and-Changelog) page और repository के [CHANGELOG.md](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/CHANGELOG.md) में दिए गए हैं।
+सभी merged pull requests की तारीख और जानकारी repository के [Merged Pull Requests](https://github.com/Saurabh11Sharma/saas-platform-backend/pulls?q=is%3Apr+is%3Amerged) पृष्ठ पर देखें।
 
 ## आगे से इतिहास कैसे update होगा?
 
@@ -55,7 +55,7 @@
 1. PR number, तारीख और result लिखें।
 2. Exact-head CI और main verification links जोड़ें।
 3. कौन सा feature बना और क्या बाकी है, साफ लिखें।
-4. English और हिन्दी के संबंधित Wiki pages एक साथ update करें।
+4. दोनों भाषाओं के संबंधित लेख एक ही बदलाव में update करें।
 5. Root `CHANGELOG.md`, `docs/roadmap.md` और `docs/progress/daily-log.md` update करें।
 6. इससे जुड़े GitHub Issues की checklist और status भी मिलाएँ।
 7. Official release tag बने बिना नया version number न लिखें।
