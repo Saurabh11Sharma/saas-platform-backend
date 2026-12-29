@@ -18,6 +18,14 @@ The repository does not yet expose public tenant-scoped business APIs. Do not tr
 - Field Operations has no running process or authenticated inbound API.
 - No user/session principal is propagated into Field Operations today.
 
+## Initial browser authentication direction
+
+The first planned user client is the first-party Web application through a same-origin BFF. The selected design is an opaque server-side session; the browser will receive only a Secure, HttpOnly, SameSite=Lax cookie. Browser code must not store bearer tokens or session secrets. State-changing requests require CSRF protection and Origin validation. The initial design targets 30 minutes idle and 12 hours absolute expiry, subject to validation before release.
+
+Mobile, CLI, desktop-native and partner clients are deferred until a separate client and protocol review. The browser cookie is not a general API token. The BFF must authenticate its workload separately and pass a verifiable principal assertion; the browser cookie is never forwarded to internal services.
+
+This direction is documented in [ADR-0009](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0009-browser-first-authentication-and-server-sessions.md). It is not implemented: no login, session store, BFF, CSRF middleware, or principal propagation exists.
+
 ## Non-negotiable rules
 
 - Never trust client-supplied `X-User-ID`, `X-Tenant-ID`, role headers or request-body tenant identity as proof.
@@ -39,5 +47,6 @@ Field Operations uses forced row-level security and transaction-local `app.tenan
 - [Issue #41](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/41): service/workload authentication, downstream assertion validation, tenant selection, membership source/freshness/revocation and fail-closed semantics.
 - [Issue #43](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/43): complete Field Operations product workflow and authenticated release boundary.
 - [ADR-0007](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0007-tenant-context-and-service-authorization.md): service-level authorization model.
+- [ADR-0009](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/architecture/decisions/0009-browser-first-authentication-and-server-sessions.md): initial browser client and server-side session direction.
 
 No public tenant data until identity, membership, resource ownership and negative cross-tenant tests pass.
