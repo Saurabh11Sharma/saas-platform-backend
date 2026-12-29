@@ -38,7 +38,7 @@
 - Checklists, labour, evidence metadata, verification और Asset service history।
 
 ### 29 दिसम्बर: documentation और हिन्दी section
-- GitHub Wiki के नौ मूल pages प्रकाशित किए गए।
+- Wiki के पहले नौ परिचय और तकनीकी pages प्रकाशित किए गए।
 - Wiki pages को repository से अपने आप sync करने वाला GitHub Actions workflow बनाया गया।
 - सरल हिन्दी के लिए अलग landing page, आठ हिन्दी guides और अलग sidebar section जोड़ा गया।
 - हिन्दी के लेखों के लिए अलग मुख्य पृष्ठ और अलग menu बनाया गया।
