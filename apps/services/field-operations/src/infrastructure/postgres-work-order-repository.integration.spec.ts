@@ -106,7 +106,7 @@ it('creates work orders atomically from triaged requests and applies SLA targets
     assert.equal(started.version, 2);
     await assert.rejects(
       useCases.complete(tenantId, workOrderId),
-      /Work Order completion requires an approved verification/,
+      /Work Order completion requires the latest verification to be approved/,
     );
     const remainsInProgress = await useCases.find(tenantId, workOrderId);
     assert.equal(remainsInProgress.status, 'in_progress');
