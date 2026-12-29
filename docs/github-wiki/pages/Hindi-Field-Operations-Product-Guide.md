@@ -26,6 +26,7 @@ Customer → Site → Asset → Service Request → Work Order → Technician �
 ## Work Order कब complete हो सकता है?
 
 Database कुछ ज़रूरी शर्तें लागू करता है:
+
 - सभी जरूरी checklists submit होनी चाहिए।
 - Labour और evidence metadata उपलब्ध होना चाहिए।
 - Latest verification approve होनी चाहिए।
