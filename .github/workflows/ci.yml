@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -69,34 +69,6 @@ jobs:
 
       - name: Verify Field Operations migration and tenant isolation
         run: bash scripts/ci/smoke-postgres-field-operations.sh
-
-      - name: Apply repository formatting to the current PR branch (temporary)
-        if: matrix.node-version == '26' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          BRANCH_NAME: ${{ github.head_ref }}
-        run: |
-          git fetch origin "$BRANCH_NAME"
-          git checkout -B "$BRANCH_NAME" "origin/$BRANCH_NAME"
-          npm exec -- prettier --write \
-            apps/services/field-operations/src/infrastructure/postgres-field-execution-repository.integration.spec.ts \
-            apps/services/field-operations/src/infrastructure/postgres-field-execution-repository.ts \
-            packages/field-operations-domain/src/application/field-execution-use-cases.spec.ts \
-            packages/field-operations-domain/src/application/field-execution-use-cases.ts \
-            packages/field-operations-domain/src/domain/field-execution.spec.ts \
-            packages/field-operations-domain/src/domain/field-execution.ts
-          if ! git diff --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add \
-              apps/services/field-operations/src/infrastructure/postgres-field-execution-repository.integration.spec.ts \
-              apps/services/field-operations/src/infrastructure/postgres-field-execution-repository.ts \
-              packages/field-operations-domain/src/application/field-execution-use-cases.spec.ts \
-              packages/field-operations-domain/src/application/field-execution-use-cases.ts \
-              packages/field-operations-domain/src/domain/field-execution.spec.ts \
-              packages/field-operations-domain/src/domain/field-execution.ts
-            git commit -m "style(field-operations): apply Prettier formatting"
-            git push origin "HEAD:$BRANCH_NAME"
-          fi
 
       - name: Check formatting
         run: npm run format:check
