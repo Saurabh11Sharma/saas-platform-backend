@@ -15,6 +15,10 @@ Welcome to the engineering and product wiki for the **SaaS Platform** reference 
 - [References and Architecture Decisions](References-and-Architecture-Decisions) — ADRs, standards and external references.
 - [Roadmap and Ongoing Updates](Roadmap-and-Ongoing-Updates) — current work, issues and documentation update process.
 
+## Other language edition
+
+For readers who prefer simple Hindi, use the separate [सरल हिन्दी section](Hindi-Home). Its guides have their own landing page and navigation; the English articles remain English-only.
+
 ## Source of truth
 
 The wiki is a navigation and learning layer, not a replacement for implementation evidence.
