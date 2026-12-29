@@ -7,8 +7,8 @@ As of **29 December 2026**:
 - GitHub Releases: **none published**.
 - Git tags: **none found**.
 - Semantic versions: **none published**.
-- Repository history: created **12 November 2026**; 108 reachable commits through 29 December 2026.
-- Merged pull requests in the verified history: **45**.
+- Repository history: created **12 November 2026**; 107 reachable commits on `main` through 29 December 2026.
+- Merged pull requests in the verified history: **44**, through PR #52.
 
 The project is still in pre-release development. No `v0.1.0` or `v1.0.0` should be inferred from the package's internal version fields. See the repository [CHANGELOG.md](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/CHANGELOG.md).
 
@@ -38,7 +38,7 @@ The project is still in pre-release development. No `v0.1.0` or `v1.0.0` should 
 
 - Published the reader-facing Wiki with nine maintained pages covering overview, architecture, setup, Field Operations, security, release history, references and ongoing updates.
 - Added the repository's Unreleased changelog and a GitHub Actions workflow that keeps the Wiki synchronized with source-controlled pages.
-- Recorded the complete merge history through PR #53; no formal version tags or GitHub Releases have been published.
+- The verified merged history on `main` currently ends at PR #52. PR #53 proposes the separate Hindi edition and remains open; it is not included in merged history.
 - Added a separate simple-Hindi edition with its own home page, eight Hindi guides and a dedicated sidebar group. English articles remain English-only.
 
 ### 28–29 December — Field Service & Asset Operations
@@ -95,6 +95,5 @@ The project is still in pre-release development. No `v0.1.0` or `v1.0.0` should 
 - **[#50](https://github.com/Saurabh11Sharma/saas-platform-backend/pull/50)** — 2026-12-29: Field Operations roadmap/documentation alignment
 - **[#51](https://github.com/Saurabh11Sharma/saas-platform-backend/pull/51)** — 2026-12-29: GitHub Wiki publication and automated synchronization
 - **[#52](https://github.com/Saurabh11Sharma/saas-platform-backend/pull/52)** — 2026-12-29: Complete repository history reconciliation after Wiki publication
-- **[#53](https://github.com/Saurabh11Sharma/saas-platform-backend/pull/53)** — 2026-12-29: Separate simple-Hindi Wiki edition, language sidebar and documentation alignment
 
 For the chronological engineering log, use [daily-log.md](https://github.com/Saurabh11Sharma/saas-platform-backend/blob/main/docs/progress/daily-log.md). It records implementation decisions, test evidence, and handoffs beyond the merged-PR index.
