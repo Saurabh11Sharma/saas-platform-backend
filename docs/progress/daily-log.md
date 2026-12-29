@@ -2250,3 +2250,14 @@ the password-hashing and HTTP abuse-control requirements are also verified.
 - **History reconciliation:** After PR #53, `main` had 108 reachable commits and 45 merged PRs. This follow-up PR #54 records the post-reconciliation state of 109 reachable commits and 46 merged PRs through PR #54.
 - **Release status:** No GitHub Release or semantic-version tag exists; the project remains pre-release and the root changelog continues to use `Unreleased`.
 - **Issue alignment:** Issue #22 remains the documentation-programme owner; its Hindi-edition acceptance criteria and publication evidence are updated after this history reconciliation.
+
+
+## 2026-12-29 — Browser-first Identity and session architecture decision
+
+- **Decision:** Accepted the first-party browser Web application as the initial supported end-user client, accessed through a same-origin BFF. Native/mobile, CLI, desktop-native, partner and third-party clients are deferred for a separate protocol and threat review.
+- **Session direction:** Selected opaque server-side browser sessions. The browser receives only a Secure, HttpOnly, SameSite=Lax host-only cookie; Identity stores a verifier of at least 256-bit random session material. Initial target expiry is 30 minutes idle / 12 hours absolute, to be validated against the first real workflow before release. CSRF and Origin validation, server-side rotation/revocation, and no-store responses are mandatory.
+- **Trust separation:** The browser cookie is never forwarded to internal services. The BFF must authenticate its workload independently and pass a verifiable, audience-restricted principal context under the coordinated Issues #40/#41 contract. The downstream assertion format and workload credential remain undecided because deployment/runtime requirements are not yet established.
+- **Files changed:** ADR-0009, Identity Account Lifecycle Threat Model, ADR index, roadmap, README, Project Engineering Handbook security guide, English Wiki security page and separate simple-Hindi Wiki security page.
+- **Implementation boundary:** No login endpoint, session persistence, BFF, CSRF middleware, workload authentication, principal propagation, membership or authorization code was added. No public endpoint is authorized by this decision.
+- **Validation:** Documentation-only change. No shell, formatter, build, unit, integration, security or browser test was executed in this session. Exact-head CI and post-merge Wiki publication remain required.
+- **Next:** Resolve the downstream assertion and workload identity contract with Issue #41, complete the remaining Identity release gates in Issue #40, then implement a browser authentication vertical slice with real persistence, abuse controls, session lifecycle, and negative authorization tests.

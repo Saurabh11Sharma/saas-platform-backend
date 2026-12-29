@@ -1,6 +1,6 @@
 # Identity Account Lifecycle Threat Model
 
-> **Status:** Design baseline for future Identity account-lifecycle work. This document is not evidence that the described controls or endpoints are implemented. Last reviewed: 2026-12-11.
+> **Status:** Design baseline with an accepted browser-first client/session direction; no authentication controls or endpoints are implemented. Last reviewed: 2026-12-29.
 
 ## Purpose and scope
 
@@ -40,11 +40,21 @@ The current registration use case returns an identity ID, normalized email, and 
 
 The current 15-code-point minimum aligns with the NIST SP 800-63B-4 minimum for a password used as a single authentication factor. The existing 128-code-point maximum exceeds NIST's recommendation that verifiers permit a maximum length of at least 64 characters. Do not describe the implementation as NIST-conformant: the product has not selected an assurance target, and important requirements such as compromised-password blocklisting, online throttling, recovery, and session controls remain unimplemented.
 
+## Accepted initial client and session direction
+
+The initial supported end-user client is the first-party browser Web application, using a same-origin Backend-for-Frontend (BFF) and an opaque server-side session. Native mobile, CLI, desktop-native, partner, and third-party clients are deferred until their actual requirements justify a separately reviewed OAuth 2.1/OIDC-compatible flow. They must not reuse the browser cookie session as a bearer API.
+
+The browser receives only a Secure, HttpOnly, SameSite=Lax, host-only session cookie. Identity stores a verifier of at least 256-bit random session material, not the raw cookie. The initial target is 30 minutes idle and 12 hours absolute expiry; these are product defaults to validate against the first workflow, not a compliance claim. Rotate sessions after authentication, reauthentication, recovery, and privilege changes; revoke server-side on logout and account-security events. Use same-origin BFF requests, CSRF tokens and Origin validation for state-changing requests, Cache-Control: no-store, and never place credentials in browser storage or URLs.
+
+The BFF authenticates its workload separately and forwards a short-lived, audience-restricted principal assertion under the coordinated Issue #40/#41 contract. The browser session cookie is never forwarded to internal services. This decision does not choose the downstream assertion format, workload credential, signing/key infrastructure, or production deployment mechanism. Resource-owning services still validate workload and user identity independently and enforce authorization locally.
+
+See [ADR-0009: Browser-first authentication and server-side sessions](../architecture/decisions/0009-browser-first-authentication-and-server-sessions.md). This is a design decision only: no login, session, CSRF, BFF, service-authentication, or authorization implementation is claimed.
+
 ## System context and trust boundaries
 
 The following is a target security model, not a diagram of currently running authentication flows.
 
-1. **Client boundary:** Browser, mobile application, CLI, and third-party clients are untrusted. They can be modified, replay requests, submit arbitrary identifiers, and hold stolen credentials.
+1. **Client boundary:** The initial supported end-user client is the first-party browser Web application. Browser code is untrusted and can be modified, replay requests, submit arbitrary identifiers, and hold stolen credentials. Native mobile, CLI, desktop-native, partner, and third-party clients are deferred and require a separately reviewed protocol.
 2. **Public edge boundary:** The future Gateway/BFF may terminate public traffic, apply coarse ingress controls, and route requests. It must not become the sole authority for resource authorization.
 3. **Identity boundary:** Identity owns account credentials, authenticator bindings, authentication decisions, recovery state, and any session/token lifecycle assigned to it. It must validate every untrusted request and keep provider-specific details inside Infrastructure.
 4. **Persistence boundary:** Identity connects only to its own database using its least-privilege runtime identity. Database bootstrap/owner credentials must never be used by the service at runtime.
@@ -128,9 +138,11 @@ Assume attackers can send concurrent requests, distribute traffic across IP addr
 
 ### Sessions and tokens
 
-No session, access-token, or refresh-token format is selected in this design increment.
+ADR-0009 selects an opaque, server-side session for the initial first-party browser client. It does not select an Identity-issued downstream principal assertion or a service-to-service credential. Those are coordinated with Issue #41 and must not be conflated with the browser cookie.
 
-Before implementation, document supported clients, browser origin model, native/mobile requirements, revocation latency, service-to-service use cases, and whether an external identity provider will issue tokens. Do not introduce JWTs solely because the system is composed of microservices.
+The browser uses a same-origin BFF and receives only a Secure, HttpOnly, SameSite=Lax, host-only cookie. The server stores a verifier of at least 256-bit random session material. Initial target expiry is 30 minutes idle and 12 hours absolute, subject to validation against the first product workflow. Rotate on authentication, reauthentication, recovery, and privilege changes; revoke on logout and security events. Use CSRF tokens and Origin validation for state-changing requests, no-store responses, and no browser-readable token storage. Do not introduce JWTs solely because the system is composed of microservices.
+
+Native/mobile, CLI, and third-party client flows remain deferred. If refresh tokens are later selected for those clients, they must be rotated on use, reuse must be detected, and the affected token family must be revoked.
 
 Regardless of format:
 
@@ -176,10 +188,10 @@ The following are intentionally open. Resolve them with product/security input a
 
 | Decision                        | Why it matters                                                                                                     | Required outcome                                                                                                          |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| Supported client types          | Browser-only, mobile, CLI, and partner clients have different storage, CSRF, CORS, and token requirements.         | A supported-client inventory and trust/origin model.                                                                      |
+| Supported client types          | Browser-only, mobile, CLI, and partner clients have different storage, CSRF, CORS, and token requirements.         | **Decided in ADR-0009:** first-party browser Web client via same-origin BFF for the initial release; other clients deferred pending separate protocol review. |
 | Identity provider/federation    | A first-party credential store and external OIDC provider create different responsibility and recovery boundaries. | Decide what Identity owns and what is delegated; document issuer/audience/key ownership.                                  |
 | Contact verification            | Email-only, email-plus-phone, invitation, and enterprise federation have different proof and onboarding needs.     | Define which channel must be verified and when an account may access protected workflows.                                 |
-| Session/token model             | Opaque sessions and self-contained access tokens differ in revocation, scaling, and data exposure.                 | Choose a model based on clients and revocation objectives; specify refresh rotation and key lifecycle if tokens are used. |
+| Session/token model             | Opaque sessions and self-contained access tokens differ in revocation, scaling, and data exposure.                 | **Partially decided in ADR-0009:** opaque server-side session for browser; downstream principal assertion and workload credentials remain coordinated with Issue #41. |
 | MFA/passkey policy              | User populations and risk differ by workload.                                                                      | Define optional/required factors by risk, supported recovery, phishing-resistance expectations, and step-up triggers.     |
 | Assurance target                | NIST AALs imply a complete set of authenticator and lifecycle requirements.                                        | Select a target only if justified; do not use AAL labels as marketing shorthand.                                          |
 | Delivery and recovery provider  | Email/SMS reliability and security affect verification and account recovery.                                       | Choose adapters, secret/webhook handling, retry/reconciliation, abuse limits, and operational owner.                      |
@@ -189,7 +201,7 @@ The following are intentionally open. Resolve them with product/security input a
 
 ## Implementation sequence and release gates
 
-1. **Decide the trust model:** supported clients, public edge, identity issuer, service authentication, contact verification, assurance target (if any), and tenant context.
+1. **Decide the remaining trust model:** downstream principal assertion, workload authentication, contact verification, assurance target (if any), and tenant context. Browser-first client scope and opaque server-side browser sessions are decided in ADR-0009.
 2. **Complete registration prerequisites:** compromised-password screening, enumeration-safe response design, abuse/rate controls, contact verification, and an account-state model. Add tests before a public endpoint.
 3. **Implement authentication as a complete slice:** credential verification, generic failure behavior, distributed throttling, account state handling, security events, and capacity limits.
 4. **Choose and implement sessions/tokens:** storage, cookie or bearer behavior, rotation, revocation, timeouts, CSRF/CORS, signing-key lifecycle where applicable, and multi-service validation.
