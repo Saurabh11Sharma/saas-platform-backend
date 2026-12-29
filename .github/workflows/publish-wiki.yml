@@ -36,7 +36,7 @@ jobs:
           cd "$RUNNER_TEMP/wiki"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- Home.md Project-Overview.md Architecture-and-Project-Structure.md Development-Setup-and-Usage.md Field-Operations-Product-Guide.md Security-and-Tenant-Isolation.md Release-History-and-Changelog.md References-and-Architecture-Decisions.md Roadmap-and-Ongoing-Updates.md
+          git add -- _Sidebar.md Home.md Project-Overview.md Architecture-and-Project-Structure.md Development-Setup-and-Usage.md Field-Operations-Product-Guide.md Security-and-Tenant-Isolation.md Release-History-and-Changelog.md References-and-Architecture-Decisions.md Roadmap-and-Ongoing-Updates.md Hindi-Home.md Hindi-Project-Overview.md Hindi-Architecture-and-Project-Structure.md Hindi-Development-Setup-and-Usage.md Hindi-Field-Operations-Product-Guide.md Hindi-Security-and-Tenant-Isolation.md Hindi-Release-History-and-Changelog.md Hindi-References-and-Architecture-Decisions.md Hindi-Roadmap-and-Ongoing-Updates.md
           if git diff --cached --quiet; then
             echo "GitHub Wiki is already up to date."
             exit 0

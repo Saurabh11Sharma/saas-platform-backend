@@ -10,7 +10,11 @@ All notable repository milestones are recorded here. This project has not publis
 - Framework-independent Field Operations domain/application package with PostgreSQL adapters and migrations 001–007.
 - Identity registration foundation, dedicated PostgreSQL persistence and Argon2id password-hashing/verification adapter.
 - Project Engineering handbook, architecture decision records, security threat model, API contract standards, operational guidance and CI quality gates.
-- Source pack for the repository GitHub Wiki, covering overview, architecture, setup, product capabilities, security, release history, references and ongoing updates.
+- Separate English and simple-Hindi source packs for the repository GitHub Wiki, with independent home pages, navigation groups and matching reader guides.
+- A dedicated Wiki sidebar with separate English and सरल हिन्दी groups, plus a single language entry point from the English Home page.
+
+- A separate **सरल हिन्दी** Wiki edition with its own Hindi home page, eight Hindi guides and a dedicated sidebar group; English articles remain English-only.
+- Automated publishing of both language editions from the same reviewed source tree.
 
 ### Changed
 
@@ -28,7 +32,7 @@ All notable repository milestones are recorded here. This project has not publis
 
 ## Delivery history
 
-The repository was created on **12 November 2026**. GitHub's reachable commit history contains **107 commits** through **29 December 2026**. The **44 merged pull requests** below are the verified delivery record. The PR links contain the full descriptions, review/merge details and supporting CI evidence.
+The repository was created on **12 November 2026**. GitHub's reachable commit history on `main` contains **107 commits** through **29 December 2026**. The **44 merged pull requests through PR #52** below are the verified delivery record. PR #53 is still open and is not included in this merged history. The PR links contain the full descriptions, review/merge details and supporting CI evidence.
 
 ### Repository and Identity foundations — November 2026
 
