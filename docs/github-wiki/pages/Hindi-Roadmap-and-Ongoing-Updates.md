@@ -27,6 +27,7 @@
 ## Wiki और documents update करने का नियम
 
 हर छोटे commit पर Wiki update करना ज़रूरी नहीं। किसी meaningful feature या PR के merge होने पर:
+
 1. PR number, तारीख और result लिखें।
 2. CI के exact-head और main verification links जोड़ें।
 3. कौन सा feature बना और क्या बाकी है, साफ लिखें।
