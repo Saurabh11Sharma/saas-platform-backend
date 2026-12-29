@@ -74,6 +74,14 @@ The target architecture and release gate are documented in [Reliable Data and Ev
 
 Add structured logs, correlation/trace propagation, OpenTelemetry, metrics/dashboards, SLOs, alerting, runbooks, load/security testing, infrastructure-as-code, release/rollback design, and deployment only after environment and cost controls exist.
 
+## Documentation and language editions
+
+- **English reader-facing Wiki — published:** nine maintained pages cover overview, architecture, setup, Field Operations, security, history, references and roadmap.
+- **Simple Hindi reader-facing Wiki — added as a separate edition:** an independent Hindi home page and eight Hindi guides use their own navigation group. English articles remain English-only; the two sections are connected only through a language entry point.
+- **Source of truth:** English and Hindi page sources are maintained under `docs/github-wiki/pages/`; the separate Engineering Handbook remains under `docs/wiki/`.
+- **Publishing:** `.github/workflows/publish-wiki.yml` copies maintained pages and the Wiki sidebar to the initialized GitHub Wiki when source pages change on `main`.
+- **History and tracking:** the root `CHANGELOG.md`, Wiki release-history page, daily log and Issue #22 record merged documentation milestones and verification evidence. No formal release versions are created until an actual release/tag is published.
+
 ## Completion rules
 
 A milestone is complete only when:
