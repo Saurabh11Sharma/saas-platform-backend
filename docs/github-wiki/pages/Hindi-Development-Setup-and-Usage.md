@@ -88,4 +88,3 @@ docker compose down
 ## अभी क्या नहीं चल सकता?
 
 Field Operations का database और business logic मौजूद है, लेकिन उसका running application process और public HTTP API अभी नहीं है। Public login/session और user-facing Web application भी अभी उपलब्ध नहीं हैं।
-
