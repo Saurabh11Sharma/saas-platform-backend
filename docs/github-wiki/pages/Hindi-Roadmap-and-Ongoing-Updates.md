@@ -11,7 +11,7 @@
 
 ## अभी खुले मुख्य issues
 
-- [Issue #22 — Documentation programme](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/22): English और हिन्दी docs, Wiki, security और operations guidance को सही रखना।
+- [Issue #22 — Documentation programme](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/22): दोनों भाषाओं के दस्तावेज़, सुरक्षा और संचालन से जुड़ी जानकारी सही रखना।
 - [Issue #40 — Identity login और session design](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/40)।
 - [Issue #41 — service trust और membership contract](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/41)।
 - [Issue #43 — Field Service & Asset Operations](https://github.com/Saurabh11Sharma/saas-platform-backend/issues/43)।
@@ -30,7 +30,7 @@
 1. PR number, तारीख और result लिखें।
 2. CI के exact-head और main verification links जोड़ें।
 3. कौन सा feature बना और क्या बाकी है, साफ लिखें।
-4. English और हिन्दी के संबंधित Wiki pages एक साथ update करें।
+4. दोनों भाषाओं के संबंधित लेख एक ही बदलाव में update करें।
 5. Root `CHANGELOG.md`, `docs/roadmap.md` और `docs/progress/daily-log.md` update करें।
 6. इससे जुड़े GitHub Issues की checklist और status भी मिलाएँ।
-7. English और हिन्दी sections की navigation अलग-अलग verify करें।
+7. दोनों भाषा-समूहों के menu और page links अलग-अलग जाँचें।
