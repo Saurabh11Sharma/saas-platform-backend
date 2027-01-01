@@ -44,7 +44,9 @@ async function collectSourceFiles(directory) {
 
 function isForbiddenModule(specifier) {
   const isKnownPackage = forbiddenPackages.has(specifier);
-  const isKnownPrefix = forbiddenPrefixes.some((prefix) => specifier.startsWith(prefix));
+  const isKnownPrefix = forbiddenPrefixes.some((prefix) =>
+    specifier.startsWith(prefix),
+  );
   return isKnownPackage || isKnownPrefix;
 }
 
