@@ -23,7 +23,7 @@
     "dev:audit": "npm run dev --workspace=@saas/audit-service",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present",
+    "test": "node --test scripts/ci/check-architecture-boundaries.spec.mjs && npm run test --workspaces --if-present",
     "check:architecture": "node scripts/ci/check-architecture-boundaries.mjs",
     "smoke:services": "node scripts/ci/smoke-services.mjs",
     "format": "prettier --write .",

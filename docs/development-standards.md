@@ -45,3 +45,9 @@ This file is the concise repository-level ruleset. The [Project Engineering Wiki
 Every non-trivial change should include the problem statement, scope, design/ADR references, acceptance criteria, tests, migration/event compatibility notes, security/privacy impact, operational impact, and rollback approach. CI must be green before merge. Update the roadmap and relevant docs with verified status only.
 
 See [Project management and delivery](wiki/project-management-and-delivery.md), [Testing strategy](wiki/testing-and-quality.md), and [Architecture Decision Records](architecture/decisions/README.md).
+
+### Domain and Application dependency guard
+
+The CI source check discovers directories named `domain` or `application` beneath the configured package and service roots and scans their JavaScript/TypeScript source files. It rejects direct imports of the listed framework, database, broker, cache, document-store and cloud SDK packages, plus relative imports that point into Infrastructure, Interface, Presentation or Transport directories. Fixture tests cover the current package/service layouts and representative allowed and forbidden imports.
+
+This is a source-level guard, not a complete TypeScript module-graph or runtime dependency proof. It does not resolve TypeScript path aliases, inspect transitive dependencies, or evaluate dynamically constructed module specifiers. Keep aliases from Domain/Application to outward layers prohibited by review and avoid treating this check as proof of runtime isolation.
