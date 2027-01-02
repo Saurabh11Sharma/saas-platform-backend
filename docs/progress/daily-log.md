@@ -2278,3 +2278,13 @@ the password-hashing and HTTP abuse-control requirements are also verified.
   for the next eligible morning review. The next product increment is field execution (parts
   used/returned, labour, checklists and completion evidence) within the same Field Operations
   bounded context, while preserving the no-public-tenant-data gate.
+## 2027-01-02 — Architecture boundary guard regression coverage
+
+- **Shared PR:** Continued the existing draft PR [#48](https://github.com/Saurabh11Sharma/saas-platform-backend/pull/48) on branch `saurabh/saas-platform-2026-12-28-review`; no competing PR was opened.
+- **Implemented:** Refactored the source-level architecture guard into an importable scanner that discovers every directory named `domain` or `application` under the configured package/service roots. Added fixture tests for framework, database, broker, cloud SDK and relative outward-layer imports; allowed application-owned ports and type-only imports; and coverage of package and service layouts. Wired the fixture suite into the root test command and documented the guard's alias, transitive-dependency and dynamic-import limits.
+- **Changed paths:** `scripts/ci/check-architecture-boundaries.mjs`, `scripts/ci/check-architecture-boundaries.spec.mjs`, `package.json`, `docs/development-standards.md`.
+- **Commit:** `e211af5a837e132c2eed259e4dbc377fae850506` — test(ci): cover architecture boundary guard.
+- **Tests authored vs executed:** Added four Node.js fixture tests. No local shell or test commands were available/executed. The exact head `e211af5a837e132c2eed259e4dbc377fae850506` currently reports only the GitGuardian secret scan as successful; no CI workflow run or required Node/Docker job results are recorded. Do not treat this head as validated.
+- **Branch coordination:** The PR branch remains 6 commits ahead and 6 behind current `main` (`c6c5223521b8d6ed251188cfdc7e1d5f23885bd2`). Repository metadata reports `allow_update_branch: false`; the normal update-branch mechanism is unavailable. No history was rewritten and no force update was attempted. The PR remains draft and not mergeable.
+- **Security/architecture:** The guard is deliberately a source-level direct-import check, not a complete TypeScript module-graph or runtime dependency proof. Alias and transitive dependency policy remains enforced by review; the tests do not claim to resolve aliases.
+- **Next handoff:** Preserve the PR's inventory upper-bound migration and PostgreSQL regression assertion. A safe non-rewriting refresh against current `main`, exact-head CI for all three required jobs, and full diff review remain mandatory before the PR can be considered for merge.
