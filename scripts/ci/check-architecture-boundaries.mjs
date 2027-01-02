@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const sourceExtensions = /\\.(?:[cm]?tsx?|jsx?)$/;
+const sourceExtensions = /\.(?:[cm]?tsx?|jsx?)$/;
 const forbiddenPackages = new Set([
   'postgres',
   'pg',
@@ -19,9 +19,9 @@ const forbiddenPackages = new Set([
 ]);
 const forbiddenPrefixes = ['@nestjs/', '@prisma/', '@aws-sdk/'];
 const forbiddenLayerPath =
-  /(?:^|\\/)(?:infrastructure|interfaces?|presentation|transport)(?:\\/|$)/;
+  /(?:^|\/)(?:infrastructure|interfaces?|presentation|transport)(?:\/|$)/;
 const importPattern =
-  /\\b(?:from\\s*|import\\s*(?:\\(\\s*)?|require\\s*\\(\\s*)['"]([^'"]+)['"]/g;
+  /\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)['"]([^'"]+)['"]/g;
 
 async function collectSourceFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -64,8 +64,10 @@ async function collectLayerDirectories(directory) {
 }
 
 function isForbiddenModule(specifier) {
-  return forbiddenPackages.has(specifier) ||
-    forbiddenPrefixes.some((prefix) => specifier.startsWith(prefix));
+  return (
+    forbiddenPackages.has(specifier) ||
+    forbiddenPrefixes.some((prefix) => specifier.startsWith(prefix))
+  );
 }
 
 export async function scanArchitectureBoundaries(roots) {
@@ -123,6 +125,9 @@ async function main() {
   );
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+) {
   await main();
 }
